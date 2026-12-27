@@ -219,21 +219,47 @@
             <div id="folderRail" class="p-2 space-y-1"></div>
           </div>
 
-          <div class="bg-white rounded-xl border dense-card p-4 space-y-3">
-            <div class="font-bold text-xs text-slate-900">Koneksi Langsung Google Drive (GitHub Pages)</div>
-            <p class="text-[11px] text-slate-500">Pilih <strong>Google OAuth Client ID (GIS)</strong> untuk unggah langsung dari browser ke Drive, atau tempel URL <strong>Google Apps Script Web App</strong> untuk 1 Drive terpusat RSUD.</p>
-            <div>
-              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">OAuth Client ID (GIS Browser)</label>
-              <input id="drvClientId" placeholder="xxxx.apps.googleusercontent.com" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+          <div class="bg-white rounded-xl border border-emerald-200/90 dense-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-xs text-slate-900">☁️ Hubungkan Google Drive</div>
+              <span id="drvConnPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Vault Lokal</span>
             </div>
-            <div>
-              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Apps Script Webhook URL (Opsional)</label>
-              <input id="drvGasUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+
+            <!-- Jalur 1 (Disarankan): Google Apps Script (Tanpa OAuth / Tanpa Google Cloud) -->
+            <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-extrabold text-emerald-900">Cara 1 (Disarankan): Google Apps Script</span>
+                <button type="button" onclick="RadAdmin.switchTab('sync')" class="text-[10.5px] font-bold text-emerald-700 underline cursor-pointer">Panduan &amp; Code.gs &rarr;</button>
+              </div>
+              <p class="text-[10.5px] text-emerald-800/90 leading-snug">Gratis &amp; paling mudah: tanpa Google Cloud Console / OAuth. Cukup tempel URL Web App (<code class="font-mono">.../exec</code>).</p>
+              <input id="drvGasUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs font-mono" />
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="RadAdmin.connectGasFromTab1()" class="flex-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">☁️ Hubungkan Drive (Apps Script)</button>
+                <a id="drvOpenFolderBtn" href="#" target="_blank" rel="noopener" class="hidden px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold">Buka Drive ↗</a>
+              </div>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="RadAdmin.saveDriveCfg()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Simpan</button>
-              <button type="button" onclick="RadAdmin.connectGisDrive()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Hubungkan Drive (OAuth)</button>
-            </div>
+
+            <!-- Live Diagnostic Box -->
+            <div id="drvDiagBox" class="hidden rounded-xl px-3 py-2 text-[11px] leading-snug"></div>
+
+            <!-- Jalur 2 (Opsional): OAuth Client ID (GIS Browser) -->
+            <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
+              <summary class="text-[11px] font-bold text-slate-700 cursor-pointer select-none">Cara 2 (Opsional): OAuth Client ID (GIS Browser)</summary>
+              <div class="mt-2.5 space-y-2">
+                <div class="text-[10.5px] text-slate-500 leading-snug">
+                  Wajib menambahkan origin ini ke <em>Authorized JavaScript origins</em> di Google Cloud Console:
+                  <div class="mt-1 flex items-center gap-1.5">
+                    <code id="drvOriginHint" class="flex-1 px-2 py-1 rounded bg-white border border-slate-200 font-mono text-[10px] text-slate-800 truncate">https://dottoroike.github.io</code>
+                    <button type="button" onclick="RadAdmin.copyOrigin()" class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 text-[10px] font-bold text-slate-700 cursor-pointer">Salin</button>
+                  </div>
+                </div>
+                <input id="drvClientId" placeholder="xxxx.apps.googleusercontent.com" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="RadAdmin.saveDriveCfg()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold cursor-pointer">Simpan</button>
+                  <button type="button" onclick="RadAdmin.connectGisDrive()" class="flex-1 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">Login Google OAuth</button>
+                </div>
+              </div>
+            </details>
           </div>
         </aside>
 
@@ -803,7 +829,7 @@
         updateKpis();
       }
 
-      const INLINE_GAS_CODE = "/**\n * ============================================================================\n * SIRadSINJAI \u2014 Google Apps Script Cloud Sync & Drive Vault Backend (GRATIS)\n * Instalasi Radiologi RSUD Sinjai\n * ============================================================================\n * CARA DEPLOY (3 MENIT):\n * 1. Buka https://script.google.com -> Proyek Baru -> beri nama \"SIRadSINJAI_CloudSync\"\n * 2. Hapus isi default, lalu tempel seluruh kode ini -> Simpan (Ctrl+S)\n * 3. (Opsional) Ubah API_SECRET di bawah jika ingin memakai kunci sinkronisasi\n * 4. Klik \"Terapkan\" (Deploy) -> \"Deployment baru\" -> Jenis: \"Aplikasi Web\"\n *    - Jalankan sebagai: Saya (akun Google Anda)\n *    - Yang memiliki akses: Siapa saja (Anyone)\n * 5. Klik \"Terapkan\" -> Izinkan akses Sheets & Drive -> Salin \"URL aplikasi web\"\n * 6. Tempel URL tersebut di Modul 8 Admin -> Tab \"6. Sync Multi-PC (Apps Script)\"\n * ============================================================================\n */\n\nconst API_SECRET = ''; // Opsional: isi token rahasia misal 'SINJAI2026' (kosongkan jika tanpa token)\nconst ROOT_FOLDER_NAME = 'SIRadSINJAI_RSUD_Sinjai';\nconst DB_SHEET_NAME = 'SIRadSINJAI_Cloud_DB';\n\nconst FOLDER_MAP = {\n  rekap: '01_Rekapitulasi_SIMRS',\n  laporan: '02_Pelaporan_PDF',\n  sdm: '03_SDM_Kinerja_Jadwal',\n  akreditasi: '04_Akreditasi_STARKES',\n  logistik: '05_Logistik_BHP_Kontras',\n  inventaris: '06_Inventaris_ASPAK_PM',\n  jasa: '07_Jasa_Pelayanan',\n  klinis: '08_Klinis_TLD_Kontras_Surat'\n};\n\nfunction jsonOut(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction checkSecret(provided) {\n  if (!API_SECRET) return true;\n  return String(provided || '') === String(API_SECRET);\n}\n\nfunction getOrCreateRootFolder() {\n  const props = PropertiesService.getScriptProperties();\n  const savedId = props.getProperty('SIRAD_ROOT_FOLDER_ID');\n  if (savedId) {\n    try { return DriveApp.getFolderById(savedId); } catch (e) {}\n  }\n  const iter = DriveApp.getFoldersByName(ROOT_FOLDER_NAME);\n  const folder = iter.hasNext() ? iter.next() : DriveApp.createFolder(ROOT_FOLDER_NAME);\n  props.setProperty('SIRAD_ROOT_FOLDER_ID', folder.getId());\n  return folder;\n}\n\nfunction getOrCreateSubfolder(folderKey) {\n  const root = getOrCreateRootFolder();\n  const name = FOLDER_MAP[folderKey] || FOLDER_MAP.akreditasi;\n  const iter = root.getFoldersByName(name);\n  return iter.hasNext() ? iter.next() : root.createFolder(name);\n}\n\nfunction getOrCreateDb() {\n  const props = PropertiesService.getScriptProperties();\n  const savedId = props.getProperty('SIRAD_DB_SHEET_ID');\n  let ss = null;\n  if (savedId) {\n    try { ss = SpreadsheetApp.openById(savedId); } catch (e) {}\n  }\n  if (!ss) {\n    const root = getOrCreateRootFolder();\n    const files = root.getFilesByName(DB_SHEET_NAME);\n    if (files.hasNext()) {\n      ss = SpreadsheetApp.openById(files.next().getId());\n    } else {\n      ss = SpreadsheetApp.create(DB_SHEET_NAME);\n      const file = DriveApp.getFileById(ss.getId());\n      root.addFile(file);\n      try { DriveApp.getRootFolder().removeFile(file); } catch (e) {}\n    }\n    props.setProperty('SIRAD_DB_SHEET_ID', ss.getId());\n  }\n\n  let stateSheet = ss.getSheetByName('StateStore');\n  if (!stateSheet) {\n    stateSheet = ss.insertSheet('StateStore');\n    stateSheet.appendRow(['Key', 'ValueJSON', 'UpdatedAt', 'UpdatedBy']);\n  }\n  let vaultSheet = ss.getSheetByName('DriveVault');\n  if (!vaultSheet) {\n    vaultSheet = ss.insertSheet('DriveVault');\n    vaultSheet.appendRow(['FileId', 'Title', 'FileName', 'Folder', 'MimeType', 'Size', 'WebViewLink', 'UploadedAt', 'UploadedBy']);\n  }\n  let auditSheet = ss.getSheetByName('AuditLog');\n  if (!auditSheet) {\n    auditSheet = ss.insertSheet('AuditLog');\n    auditSheet.appendRow(['Timestamp', 'Action', 'Device', 'Detail']);\n  }\n  return { ss: ss, stateSheet: stateSheet, vaultSheet: vaultSheet, auditSheet: auditSheet };\n}\n\nfunction appendAudit(auditSheet, action, device, detail) {\n  auditSheet.appendRow([new Date().toISOString(), action, device || 'Web', detail || '']);\n  // Keep last 500 audit rows\n  if (auditSheet.getLastRow() > 505) {\n    auditSheet.deleteRows(2, auditSheet.getLastRow() - 501);\n  }\n}\n\nfunction doGet(e) {\n  try {\n    const p = (e && e.parameter) || {};\n    if (!checkSecret(p.secret)) {\n      return jsonOut({ ok: false, error: 'Token rahasia (secret) tidak cocok.' });\n    }\n    const action = p.action || 'ping';\n    const db = getOrCreateDb();\n    const root = getOrCreateRootFolder();\n\n    if (action === 'ping') {\n      return jsonOut({\n        ok: true,\n        app: 'SIRadSINJAI Cloud Sync',\n        spreadsheetUrl: db.ss.getUrl(),\n        driveFolderUrl: root.getUrl(),\n        keysCount: Math.max(0, db.stateSheet.getLastRow() - 1),\n        filesCount: Math.max(0, db.vaultSheet.getLastRow() - 1),\n        serverTime: new Date().toISOString()\n      });\n    }\n\n    if (action === 'pull') {\n      const state = {};\n      const stateRows = db.stateSheet.getDataRange().getValues();\n      for (let i = 1; i < stateRows.length; i++) {\n        const k = String(stateRows[i][0] || '').trim();\n        if (k) state[k] = String(stateRows[i][1] || '');\n      }\n\n      const files = [];\n      const vaultRows = db.vaultSheet.getDataRange().getValues();\n      for (let i = 1; i < vaultRows.length; i++) {\n        if (!vaultRows[i][0]) continue;\n        files.push({\n          driveId: vaultRows[i][0],\n          title: vaultRows[i][1],\n          name: vaultRows[i][2],\n          folder: vaultRows[i][3],\n          mimeType: vaultRows[i][4],\n          size: Number(vaultRows[i][5] || 0),\n          driveLink: vaultRows[i][6],\n          createdAt: vaultRows[i][7],\n          uploadedBy: vaultRows[i][8]\n        });\n      }\n\n      const audits = [];\n      const auditRows = db.auditSheet.getDataRange().getValues();\n      const start = Math.max(1, auditRows.length - 30);\n      for (let i = auditRows.length - 1; i >= start; i--) {\n        if (!auditRows[i][0]) continue;\n        audits.push({\n          time: auditRows[i][0],\n          action: auditRows[i][1],\n          device: auditRows[i][2],\n          detail: auditRows[i][3]\n        });\n      }\n\n      return jsonOut({\n        ok: true,\n        state: state,\n        files: files,\n        audits: audits,\n        spreadsheetUrl: db.ss.getUrl(),\n        driveFolderUrl: root.getUrl(),\n        serverTime: new Date().toISOString()\n      });\n    }\n\n    return jsonOut({ ok: false, error: 'Action GET tidak dikenal: ' + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    const body = JSON.parse(raw);\n    if (!checkSecret(body.secret)) {\n      return jsonOut({ ok: false, error: 'Token rahasia (secret) tidak cocok.' });\n    }\n    const action = body.action || 'push';\n    const device = String(body.device || 'PC Radiologi').slice(0, 80);\n    const db = getOrCreateDb();\n\n    if (action === 'push') {\n      const incoming = body.state || {};\n      const keys = Object.keys(incoming).filter(function (k) {\n        return k.indexOf('radrekap_') === 0 || k.indexOf('radjaspel_') === 0;\n      });\n      const existingRows = db.stateSheet.getDataRange().getValues();\n      const rowIndexByKey = {};\n      for (let i = 1; i < existingRows.length; i++) {\n        rowIndexByKey[String(existingRows[i][0])] = i + 1;\n      }\n\n      const nowIso = new Date().toISOString();\n      let updated = 0;\n      keys.forEach(function (k) {\n        const val = String(incoming[k] || '');\n        // Google Sheets cell limit is 50,000 chars\n        if (val.length > 49500) return;\n        const rIdx = rowIndexByKey[k];\n        if (rIdx) {\n          db.stateSheet.getRange(rIdx, 2, 1, 3).setValues([[val, nowIso, device]]);\n        } else {\n          db.stateSheet.appendRow([k, val, nowIso, device]);\n        }\n        updated++;\n      });\n\n      appendAudit(db.auditSheet, 'CLOUD_PUSH', device, updated + ' dataset disinkronkan (' + (body.note || 'Manual') + ')');\n      return jsonOut({\n        ok: true,\n        updatedKeys: updated,\n        spreadsheetUrl: db.ss.getUrl(),\n        serverTime: nowIso\n      });\n    }\n\n    if (action === 'upload') {\n      const b64 = String(body.base64 || '');\n      const fileName = String(body.fileName || 'dokumen.pdf').slice(0, 140);\n      const mimeType = String(body.mimeType || 'application/octet-stream');\n      const folderKey = String(body.folder || 'akreditasi');\n      const title = String(body.title || fileName).slice(0, 160);\n      if (!b64) return jsonOut({ ok: false, error: 'Konten file kosong.' });\n\n      const bytes = Utilities.base64Decode(b64);\n      const blob = Utilities.newBlob(bytes, mimeType, fileName);\n      const folder = getOrCreateSubfolder(folderKey);\n      const created = folder.createFile(blob);\n      const nowIso = new Date().toISOString();\n\n      db.vaultSheet.appendRow([\n        created.getId(),\n        title,\n        fileName,\n        folderKey,\n        mimeType,\n        bytes.length,\n        created.getUrl(),\n        nowIso,\n        device\n      ]);\n      appendAudit(db.auditSheet, 'DRIVE_UPLOAD', device, title + ' -> ' + folder.getName());\n\n      return jsonOut({\n        ok: true,\n        file: {\n          driveId: created.getId(),\n          title: title,\n          name: fileName,\n          folder: folderKey,\n          size: bytes.length,\n          driveLink: created.getUrl(),\n          createdAt: nowIso\n        }\n      });\n    }\n\n    return jsonOut({ ok: false, error: 'Action POST tidak dikenal: ' + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });\n  }\n}\n";
+      const INLINE_GAS_CODE = "/**\n * ============================================================================\n * SIRadSINJAI \u2014 Google Apps Script Cloud Sync & Drive Vault Backend (GRATIS)\n * Instalasi Radiologi RSUD Sinjai\n * ============================================================================\n * CARA DEPLOY (3 MENIT):\n * 1. Buka https://script.google.com -> Proyek Baru -> beri nama \"SIRadSINJAI_CloudSync\"\n * 2. Hapus isi default, lalu tempel seluruh kode ini -> Simpan (Ctrl+S)\n * 3. (Opsional) Ubah API_SECRET di bawah jika ingin memakai kunci sinkronisasi\n * 4. Klik \"Terapkan\" (Deploy) -> \"Deployment baru\" -> Jenis: \"Aplikasi Web\"\n *    - Jalankan sebagai: Saya (akun Google Anda)\n *    - Yang memiliki akses: Siapa saja (Anyone)\n * 5. Klik \"Terapkan\" -> Izinkan akses Sheets & Drive -> Salin \"URL aplikasi web\"\n * 6. Tempel URL tersebut di Modul 8 Admin -> Tab \"6. Sync Multi-PC (Apps Script)\"\n * ============================================================================\n */\n\nconst API_SECRET = ''; // Opsional: isi token rahasia misal 'SINJAI2026' (kosongkan jika tanpa token)\nconst ROOT_FOLDER_NAME = 'SIRadSINJAI_RSUD_Sinjai';\nconst DB_SHEET_NAME = 'SIRadSINJAI_Cloud_DB';\n\nconst FOLDER_MAP = {\n  rekap: '01_Rekapitulasi_SIMRS',\n  laporan: '02_Pelaporan_PDF',\n  sdm: '03_SDM_Kinerja_Jadwal',\n  akreditasi: '04_Akreditasi_STARKES',\n  logistik: '05_Logistik_BHP_Kontras',\n  inventaris: '06_Inventaris_ASPAK_PM',\n  jasa: '07_Jasa_Pelayanan',\n  klinis: '08_Klinis_TLD_Kontras_Surat'\n};\n\nfunction jsonOut(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction checkSecret(provided) {\n  if (!API_SECRET) return true;\n  return String(provided || '') === String(API_SECRET);\n}\n\nfunction getOrCreateRootFolder() {\n  const props = PropertiesService.getScriptProperties();\n  const savedId = props.getProperty('SIRAD_ROOT_FOLDER_ID');\n  if (savedId) {\n    try { return DriveApp.getFolderById(savedId); } catch (e) {}\n  }\n  const iter = DriveApp.getFoldersByName(ROOT_FOLDER_NAME);\n  const folder = iter.hasNext() ? iter.next() : DriveApp.createFolder(ROOT_FOLDER_NAME);\n  props.setProperty('SIRAD_ROOT_FOLDER_ID', folder.getId());\n  return folder;\n}\n\nfunction getOrCreateSubfolder(folderKey) {\n  const root = getOrCreateRootFolder();\n  const name = FOLDER_MAP[folderKey] || FOLDER_MAP.akreditasi;\n  const iter = root.getFoldersByName(name);\n  return iter.hasNext() ? iter.next() : root.createFolder(name);\n}\n\nfunction getOrCreateDb() {\n  const props = PropertiesService.getScriptProperties();\n  const savedId = props.getProperty('SIRAD_DB_SHEET_ID');\n  let ss = null;\n  if (savedId) {\n    try { ss = SpreadsheetApp.openById(savedId); } catch (e) {}\n  }\n  if (!ss) {\n    const root = getOrCreateRootFolder();\n    const files = root.getFilesByName(DB_SHEET_NAME);\n    if (files.hasNext()) {\n      ss = SpreadsheetApp.openById(files.next().getId());\n    } else {\n      ss = SpreadsheetApp.create(DB_SHEET_NAME);\n      const file = DriveApp.getFileById(ss.getId());\n      try { file.moveTo(root); } catch (e) {}\n    }\n    props.setProperty('SIRAD_DB_SHEET_ID', ss.getId());\n  }\n\n  let stateSheet = ss.getSheetByName('StateStore');\n  if (!stateSheet) {\n    stateSheet = ss.insertSheet('StateStore');\n    stateSheet.appendRow(['Key', 'ValueJSON', 'UpdatedAt', 'UpdatedBy']);\n  }\n  let vaultSheet = ss.getSheetByName('DriveVault');\n  if (!vaultSheet) {\n    vaultSheet = ss.insertSheet('DriveVault');\n    vaultSheet.appendRow(['FileId', 'Title', 'FileName', 'Folder', 'MimeType', 'Size', 'WebViewLink', 'UploadedAt', 'UploadedBy']);\n  }\n  let auditSheet = ss.getSheetByName('AuditLog');\n  if (!auditSheet) {\n    auditSheet = ss.insertSheet('AuditLog');\n    auditSheet.appendRow(['Timestamp', 'Action', 'Device', 'Detail']);\n  }\n  return { ss: ss, stateSheet: stateSheet, vaultSheet: vaultSheet, auditSheet: auditSheet };\n}\n\nfunction appendAudit(auditSheet, action, device, detail) {\n  auditSheet.appendRow([new Date().toISOString(), action, device || 'Web', detail || '']);\n  // Keep last 500 audit rows\n  if (auditSheet.getLastRow() > 505) {\n    auditSheet.deleteRows(2, auditSheet.getLastRow() - 501);\n  }\n}\n\nfunction doGet(e) {\n  try {\n    const p = (e && e.parameter) || {};\n    if (!checkSecret(p.secret)) {\n      return jsonOut({ ok: false, error: 'Token rahasia (secret) tidak cocok.' });\n    }\n    const action = p.action || 'ping';\n    const db = getOrCreateDb();\n    const root = getOrCreateRootFolder();\n\n    if (action === 'ping') {\n      return jsonOut({\n        ok: true,\n        app: 'SIRadSINJAI Cloud Sync',\n        spreadsheetUrl: db.ss.getUrl(),\n        driveFolderUrl: root.getUrl(),\n        keysCount: Math.max(0, db.stateSheet.getLastRow() - 1),\n        filesCount: Math.max(0, db.vaultSheet.getLastRow() - 1),\n        serverTime: new Date().toISOString()\n      });\n    }\n\n    if (action === 'pull') {\n      const state = {};\n      const stateRows = db.stateSheet.getDataRange().getValues();\n      for (let i = 1; i < stateRows.length; i++) {\n        const k = String(stateRows[i][0] || '').trim();\n        if (k) state[k] = String(stateRows[i][1] || '');\n      }\n\n      const files = [];\n      const vaultRows = db.vaultSheet.getDataRange().getValues();\n      for (let i = 1; i < vaultRows.length; i++) {\n        if (!vaultRows[i][0]) continue;\n        files.push({\n          driveId: vaultRows[i][0],\n          title: vaultRows[i][1],\n          name: vaultRows[i][2],\n          folder: vaultRows[i][3],\n          mimeType: vaultRows[i][4],\n          size: Number(vaultRows[i][5] || 0),\n          driveLink: vaultRows[i][6],\n          createdAt: vaultRows[i][7],\n          uploadedBy: vaultRows[i][8]\n        });\n      }\n\n      const audits = [];\n      const auditRows = db.auditSheet.getDataRange().getValues();\n      const start = Math.max(1, auditRows.length - 30);\n      for (let i = auditRows.length - 1; i >= start; i--) {\n        if (!auditRows[i][0]) continue;\n        audits.push({\n          time: auditRows[i][0],\n          action: auditRows[i][1],\n          device: auditRows[i][2],\n          detail: auditRows[i][3]\n        });\n      }\n\n      return jsonOut({\n        ok: true,\n        state: state,\n        files: files,\n        audits: audits,\n        spreadsheetUrl: db.ss.getUrl(),\n        driveFolderUrl: root.getUrl(),\n        serverTime: new Date().toISOString()\n      });\n    }\n\n    return jsonOut({ ok: false, error: 'Action GET tidak dikenal: ' + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    const body = JSON.parse(raw);\n    if (!checkSecret(body.secret)) {\n      return jsonOut({ ok: false, error: 'Token rahasia (secret) tidak cocok.' });\n    }\n    const action = body.action || 'push';\n    const device = String(body.device || 'PC Radiologi').slice(0, 80);\n    const db = getOrCreateDb();\n\n    if (action === 'push') {\n      const incoming = body.state || {};\n      const keys = Object.keys(incoming).filter(function (k) {\n        return k.indexOf('radrekap_') === 0 || k.indexOf('radjaspel_') === 0;\n      });\n      const existingRows = db.stateSheet.getDataRange().getValues();\n      const rowIndexByKey = {};\n      for (let i = 1; i < existingRows.length; i++) {\n        rowIndexByKey[String(existingRows[i][0])] = i + 1;\n      }\n\n      const nowIso = new Date().toISOString();\n      let updated = 0;\n      keys.forEach(function (k) {\n        const val = String(incoming[k] || '');\n        // Google Sheets cell limit is 50,000 chars\n        if (val.length > 49500) return;\n        const rIdx = rowIndexByKey[k];\n        if (rIdx) {\n          db.stateSheet.getRange(rIdx, 2, 1, 3).setValues([[val, nowIso, device]]);\n        } else {\n          db.stateSheet.appendRow([k, val, nowIso, device]);\n        }\n        updated++;\n      });\n\n      appendAudit(db.auditSheet, 'CLOUD_PUSH', device, updated + ' dataset disinkronkan (' + (body.note || 'Manual') + ')');\n      return jsonOut({\n        ok: true,\n        updatedKeys: updated,\n        spreadsheetUrl: db.ss.getUrl(),\n        serverTime: nowIso\n      });\n    }\n\n    if (action === 'upload') {\n      const b64 = String(body.base64 || '');\n      const fileName = String(body.fileName || 'dokumen.pdf').slice(0, 140);\n      const mimeType = String(body.mimeType || 'application/octet-stream');\n      const folderKey = String(body.folder || 'akreditasi');\n      const title = String(body.title || fileName).slice(0, 160);\n      if (!b64) return jsonOut({ ok: false, error: 'Konten file kosong.' });\n\n      const bytes = Utilities.base64Decode(b64);\n      const blob = Utilities.newBlob(bytes, mimeType, fileName);\n      const folder = getOrCreateSubfolder(folderKey);\n      const created = folder.createFile(blob);\n      const nowIso = new Date().toISOString();\n\n      db.vaultSheet.appendRow([\n        created.getId(),\n        title,\n        fileName,\n        folderKey,\n        mimeType,\n        bytes.length,\n        created.getUrl(),\n        nowIso,\n        device\n      ]);\n      appendAudit(db.auditSheet, 'DRIVE_UPLOAD', device, title + ' -> ' + folder.getName());\n\n      return jsonOut({\n        ok: true,\n        file: {\n          driveId: created.getId(),\n          title: title,\n          name: fileName,\n          folder: folderKey,\n          size: bytes.length,\n          driveLink: created.getUrl(),\n          createdAt: nowIso\n        }\n      });\n    }\n\n    return jsonOut({ ok: false, error: 'Action POST tidak dikenal: ' + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });\n  }\n}\n";
       let gasCodeCache = INLINE_GAS_CODE;
       async function loadGasCodePreview() {
         const pre = $('gasCodePreview');
@@ -868,14 +894,60 @@
         loadGasCodePreview();
       }
 
+      function showDriveDiag(msg, isErr) {
+        const el = $('drvDiagBox');
+        if (!el) return;
+        if (!msg) { el.classList.add('hidden'); return; }
+        el.textContent = msg;
+        el.className = 'rounded-xl px-3 py-2 text-[11px] leading-snug font-semibold border ' +
+          (isErr ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200');
+        el.classList.remove('hidden');
+      }
+
+      function getGasDriveActive() {
+        if (!window.SiradSync) return { active: false, url: '', folderUrl: '' };
+        const g = SiradSync.getConfig();
+        const url = (g.webAppUrl || '').trim();
+        return {
+          active: Boolean(url && (g.lastStatus === 'connected' || g.lastStatus === 'synced' || g.driveFolderUrl)),
+          configured: Boolean(url),
+          url,
+          folderUrl: g.driveFolderUrl || ''
+        };
+      }
+
       function updateKpis() {
         const files = loadJson(FILES_KEY, []);
         const synced = files.filter((f) => f.driveId).length;
-        $('kpiDriveStatus').textContent = gisAccessToken ? 'Google Drive Aktif' : 'Vault Lokal (IDB)';
-        $('kpiDriveStatus').className = 'text-lg font-extrabold mt-1 ' + (gisAccessToken ? 'text-emerald-600' : 'text-amber-600');
+        const gas = getGasDriveActive();
+        const driveReady = Boolean(gisAccessToken || gas.active);
+        const modeLabel = gisAccessToken
+          ? 'Google Drive Aktif (OAuth)'
+          : (gas.active ? 'Google Drive Aktif (Apps Script)' : (gas.configured ? 'Apps Script Siap Uji' : 'Vault Lokal (IDB)'));
+
+        $('kpiDriveStatus').textContent = modeLabel;
+        $('kpiDriveStatus').className = 'text-lg font-extrabold mt-1 ' + (driveReady ? 'text-emerald-600' : (gas.configured ? 'text-sky-600' : 'text-amber-600'));
         $('kpiDriveSub').textContent = `${files.length} berkas (${synced} di Drive)`;
-        $('uploadModeBadge').textContent = gisAccessToken ? 'Langsung ke Google Drive ✓' : 'Vault Lokal (Siap Sync Drive)';
-        $('uploadModeBadge').className = 'px-2 py-0.5 rounded-full text-[10.5px] font-bold ' + (gisAccessToken ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+        $('uploadModeBadge').textContent = gisAccessToken
+          ? 'Langsung ke Google Drive (OAuth) ✓'
+          : (gas.configured ? 'Langsung ke Google Drive (Apps Script) ✓' : 'Vault Lokal (Hubungkan Drive di Kiri)');
+        $('uploadModeBadge').className = 'px-2 py-0.5 rounded-full text-[10.5px] font-bold ' + ((gisAccessToken || gas.configured) ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+
+        if ($('drvConnPill')) {
+          $('drvConnPill').textContent = driveReady ? 'Terhubung ✓' : (gas.configured ? 'Perlu Uji Koneksi' : 'Vault Lokal');
+          $('drvConnPill').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (driveReady ? 'bg-emerald-100 text-emerald-800' : (gas.configured ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'));
+        }
+        if ($('drvOpenFolderBtn')) {
+          if (gas.folderUrl) {
+            $('drvOpenFolderBtn').href = gas.folderUrl;
+            $('drvOpenFolderBtn').classList.remove('hidden');
+          } else {
+            $('drvOpenFolderBtn').classList.add('hidden');
+          }
+        }
+        if ($('drvOriginHint')) {
+          $('drvOriginHint').textContent = window.location.origin;
+        }
 
         const sLogs = loadJson(SIMRS_LOGS_KEY, []);
         if (sLogs.length) {
@@ -893,8 +965,8 @@
         if (window.SiradSync && $('kpiGasStatus')) {
           const gCfg = SiradSync.getConfig();
           if (gCfg.webAppUrl) {
-            $('kpiGasStatus').textContent = gCfg.lastSyncAt ? 'Cloud Aktif ✓' : 'Siap Ping';
-            $('kpiGasStatus').className = 'text-lg font-extrabold mt-1 ' + (gCfg.lastSyncAt ? 'text-emerald-700' : 'text-sky-700');
+            $('kpiGasStatus').textContent = (gCfg.lastSyncAt || gCfg.lastStatus === 'connected') ? 'Cloud Aktif ✓' : 'Siap Ping';
+            $('kpiGasStatus').className = 'text-lg font-extrabold mt-1 ' + ((gCfg.lastSyncAt || gCfg.lastStatus === 'connected') ? 'text-emerald-700' : 'text-sky-700');
             $('kpiGasSub').textContent = gCfg.lastSyncAt ? `Sync: ${new Date(gCfg.lastSyncAt).toLocaleTimeString('id-ID')}` : gCfg.deviceName;
           } else {
             $('kpiGasStatus').textContent = 'Belum Setup';
@@ -921,8 +993,9 @@
           sel.innerHTML = FOLDERS.map((fl) => `<option value="${fl.key}">${fl.name} (${fl.ref})</option>`).join('');
         }
         const drvCfg = loadJson(DRV_CFG_KEY, {});
+        const gasCfg = window.SiradSync ? SiradSync.getConfig() : {};
         $('drvClientId').value = drvCfg.clientId || '';
-        $('drvGasUrl').value = drvCfg.gasUrl || '';
+        $('drvGasUrl').value = gasCfg.webAppUrl || drvCfg.gasUrl || '';
       }
 
       function renderFiles() {
@@ -1060,33 +1133,104 @@
         },
         selectFolder(k) { selectedFolder = k; renderFolders(); renderFiles(); },
         saveDriveCfg() {
-          saveJson(DRV_CFG_KEY, { clientId: $('drvClientId').value.trim(), gasUrl: $('drvGasUrl').value.trim() });
+          const clientId = ($('drvClientId')?.value || '').trim();
+          const gasUrl = ($('drvGasUrl')?.value || '').trim();
+          saveJson(DRV_CFG_KEY, { clientId, gasUrl });
+          if (window.SiradSync && gasUrl) {
+            SiradSync.saveConfig({ webAppUrl: gasUrl });
+          }
           addAudit('DRIVE_CFG_SAVED', 'Konfigurasi Google Drive disimpan');
+          renderAll();
           toast('Konfigurasi Google Drive disimpan.');
         },
+        async copyOrigin() {
+          try {
+            await navigator.clipboard.writeText(window.location.origin);
+            toast(`Origin ${window.location.origin} disalin ke clipboard ✓`);
+          } catch {
+            toast(window.location.origin);
+          }
+        },
+        async connectGasFromTab1() {
+          const url = ($('drvGasUrl')?.value || '').trim();
+          if (!url) {
+            showDriveDiag('Tempel URL Web App Google Apps Script (berakhiran /exec) terlebih dahulu. Klik "Panduan & Code.gs →" untuk membuatnya dalam 3 menit gratis.', true);
+            toast('Tempel URL Apps Script terlebih dahulu.', true);
+            return;
+          }
+          if (!window.SiradSync) {
+            showDriveDiag('Skrip sirad-sync.js belum termuat. Silakan refresh halaman (Ctrl+Shift+R).', true);
+            return;
+          }
+          try {
+            showDriveDiag('Menghubungkan ke Google Drive via Apps Script...', false);
+            saveJson(DRV_CFG_KEY, { clientId: ($('drvClientId')?.value || '').trim(), gasUrl: url });
+            SiradSync.saveConfig({ webAppUrl: url });
+            const res = await SiradSync.ping(url);
+            addAudit('DRIVE_GAS_OK', `Google Drive terhubung via Apps Script (${res.filesCount || 0} berkas)`);
+            renderAll();
+            showDriveDiag(`✓ Google Drive Terhubung! Folder SIRadSINJAI_RSUD_Sinjai siap (${res.filesCount || 0} berkas Drive, ${res.keysCount || 0} dataset Sheets).`, false);
+            toast('Google Drive berhasil terhubung via Apps Script ✓');
+          } catch (err) {
+            const msg = err?.message || String(err);
+            showDriveDiag('Gagal terhubung: ' + msg, true);
+            toast('Gagal koneksi Drive: ' + msg, true);
+          }
+        },
         connectGisDrive() {
-          const clientId = $('drvClientId').value.trim();
-          if (!clientId) { toast('Isi OAuth Client ID terlebih dahulu.', true); return; }
+          const clientId = ($('drvClientId')?.value || '').trim();
+          const gasUrl = ($('drvGasUrl')?.value || '').trim();
+          if (!clientId) {
+            if (gasUrl) { RadAdmin.connectGasFromTab1(); return; }
+            showDriveDiag('Isi OAuth Client ID (xxxx.apps.googleusercontent.com), atau gunakan Cara 1 (Google Apps Script) yang lebih mudah tanpa OAuth.', true);
+            toast('Isi OAuth Client ID terlebih dahulu.', true);
+            return;
+          }
+          if (!clientId.includes('.apps.googleusercontent.com')) {
+            showDriveDiag('Format OAuth Client ID tidak valid — harus berakhiran ".apps.googleusercontent.com".', true);
+            toast('Format OAuth Client ID tidak valid.', true);
+            return;
+          }
           if (!window.google || !google.accounts || !google.accounts.oauth2) {
-            toast('Pustaka Google Identity Services belum termuat (cek koneksi internet).', true);
+            showDriveDiag('Pustaka Google Identity Services gagal termuat (cek koneksi internet atau matikan pemblokir skrip/AdBlock).', true);
+            toast('Pustaka Google Identity Services belum termuat.', true);
             return;
           }
           RadAdmin.saveDriveCfg();
-          const client = google.accounts.oauth2.initTokenClient({
-            client_id: clientId,
-            scope: 'https://www.googleapis.com/auth/drive.file',
-            callback: (resp) => {
-              if (resp && resp.access_token) {
-                gisAccessToken = resp.access_token;
-                addAudit('DRIVE_OAUTH_OK', 'Terhubung ke Google Drive API v3 (GIS Browser)');
-                updateKpis();
-                toast('Google Drive berhasil terhubung!');
-              } else {
-                toast('Otorisasi Google Drive dibatalkan.', true);
+          showDriveDiag('Membuka jendela login Google OAuth...', false);
+          try {
+            const client = google.accounts.oauth2.initTokenClient({
+              client_id: clientId,
+              scope: 'https://www.googleapis.com/auth/drive.file',
+              callback: (resp) => {
+                if (resp && resp.access_token) {
+                  gisAccessToken = resp.access_token;
+                  addAudit('DRIVE_OAUTH_OK', 'Terhubung ke Google Drive API v3 (GIS Browser)');
+                  updateKpis();
+                  showDriveDiag('✓ Google Drive berhasil terhubung via OAuth Browser! Semua unggahan berkas akan langsung masuk ke Google Drive Anda.', false);
+                  toast('Google Drive berhasil terhubung!');
+                } else if (resp && resp.error) {
+                  showDriveDiag(`OAuth ditolak (${resp.error}). Pastikan origin "${window.location.origin}" terdaftar di Authorized JavaScript origins & email Anda masuk Test Users.`, true);
+                  toast('OAuth Google Drive gagal: ' + resp.error, true);
+                } else {
+                  showDriveDiag('Otorisasi Google Drive dibatalkan.', true);
+                  toast('Otorisasi Google Drive dibatalkan.', true);
+                }
+              },
+              error_callback: (err) => {
+                const etype = err?.type || 'unknown';
+                const hint = etype === 'popup_failed_to_open'
+                  ? 'Pop-up login diblokir browser. Izinkan pop-up untuk situs ini lalu klik lagi.'
+                  : (etype === 'popup_closed' ? 'Jendela login Google ditutup sebelum selesai.' : `Error OAuth (${etype}). Pastikan origin "${window.location.origin}" sudah didaftarkan di Google Cloud Console, atau gunakan Cara 1 (Google Apps Script).`);
+                showDriveDiag(hint, true);
+                toast(hint, true);
               }
-            }
-          });
-          client.requestAccessToken();
+            });
+            client.requestAccessToken({ prompt: 'consent' });
+          } catch (err) {
+            showDriveDiag('Gagal inisialisasi OAuth: ' + (err?.message || err), true);
+            toast('Gagal inisialisasi OAuth.', true);
+          }
         },
         async uploadFile(e) {
           e.preventDefault();
@@ -1096,25 +1240,48 @@
           const folderObj = FOLDERS.find((x) => x.key === folder) || FOLDERS[0];
           const title = $('upTitle').value.trim();
           const list = loadJson(FILES_KEY, []);
+          const gas = getGasDriveActive();
+          let cloudCount = 0;
 
           for (const f of files) {
             const id = 'adm_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6);
             await idbPut(id, f);
-            let driveRes = null;
+            let driveId = null;
+            let driveLink = null;
+            const docTitle = files.length === 1 && title ? title : f.name;
+
             if (gisAccessToken) {
-              try { driveRes = await uploadToGoogleDriveDirect(f, folderObj.name); } catch (err) { toast('Upload Drive gagal, disimpan di Vault Lokal.', true); }
+              try {
+                const res = await uploadToGoogleDriveDirect(f, folderObj.name);
+                driveId = res?.id || null;
+                driveLink = res?.webViewLink || null;
+                if (driveId) cloudCount++;
+              } catch (err) {
+                showDriveDiag('Upload OAuth Drive gagal: ' + (err?.message || err) + ' — disimpan di Vault Lokal.', true);
+              }
+            } else if (gas.configured && window.SiradSync) {
+              try {
+                toast(`Mengunggah ${f.name} ke Google Drive...`);
+                const res = await SiradSync.uploadToDrive(f, folder, docTitle, true);
+                driveId = res?.driveId || null;
+                driveLink = res?.driveLink || null;
+                if (driveId) cloudCount++;
+              } catch (err) {
+                showDriveDiag('Upload Drive (Apps Script) gagal: ' + (err?.message || err) + ' — disimpan di Vault Lokal.', true);
+              }
             }
+
             list.unshift({
-              id, folder, title: files.length === 1 && title ? title : f.name, name: f.name, size: f.size,
-              driveId: driveRes?.id || null, driveLink: driveRes?.webViewLink || null, createdAt: new Date().toISOString()
+              id, folder, title: docTitle, name: f.name, size: f.size,
+              driveId, driveLink, createdAt: new Date().toISOString()
             });
           }
           saveJson(FILES_KEY, list);
           $('upInput').value = '';
           $('upTitle').value = '';
-          addAudit('UPLOAD_FILE', `${files.length} berkas ke ${folderObj.name}`);
+          addAudit('UPLOAD_FILE', `${files.length} berkas ke ${folderObj.name} (${cloudCount} ke Google Drive)`);
           renderAll();
-          toast(`${files.length} berkas berhasil disimpan${gisAccessToken ? ' ke Google Drive ✓' : ' ke Vault Lokal'}.`);
+          toast(cloudCount > 0 ? `${cloudCount}/${files.length} berkas tersimpan langsung di Google Drive ✓` : `${files.length} berkas disimpan ke Vault Lokal.`);
         },
         async downloadFile(id) {
           const f = loadJson(FILES_KEY, []).find((x) => x.id === id);

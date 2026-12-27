@@ -75,8 +75,7 @@ function getOrCreateDb() {
     } else {
       ss = SpreadsheetApp.create(DB_SHEET_NAME);
       const file = DriveApp.getFileById(ss.getId());
-      root.addFile(file);
-      try { DriveApp.getRootFolder().removeFile(file); } catch (e) {}
+      try { file.moveTo(root); } catch (e) {}
     }
     props.setProperty('SIRAD_DB_SHEET_ID', ss.getId());
   }

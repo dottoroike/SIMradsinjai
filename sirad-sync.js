@@ -93,21 +93,49 @@
     return baseUrl + sep + qs;
   }
 
+  function validateGasUrl(url) {
+    const u = String(url || '').trim();
+    if (!u) throw new Error('URL Web App Google Apps Script belum diisi.');
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(u)) {
+      if (u.includes('/dev')) {
+        throw new Error('Anda menempel URL "/dev" (uji coba). Gunakan URL Deployment produksi yang berakhiran "/exec".');
+      }
+      if (!u.startsWith('https://script.google.com/')) {
+        throw new Error('URL harus berasal dari Google Apps Script (https://script.google.com/macros/s/.../exec).');
+      }
+    }
+    return u;
+  }
+
+  async function safeParseJson(res) {
+    const text = await res.text();
+    const trimmed = text.trim();
+    if (trimmed.startsWith('<') || trimmed.toLowerCase().includes('accounts.google.com')) {
+      throw new Error('Google Apps Script meminta login Google. Di script.google.com → Terapkan → Kelola deployment → ubah "Yang memiliki akses" menjadi "Siapa saja (Anyone)", lalu deploy versi baru.');
+    }
+    try {
+      return JSON.parse(trimmed);
+    } catch (e) {
+      throw new Error('Respon Apps Script bukan JSON valid: ' + trimmed.slice(0, 120));
+    }
+  }
+
   async function ping(overrideUrl, overrideSecret) {
     const cfg = getConfig();
-    const url = (overrideUrl !== undefined ? overrideUrl : cfg.webAppUrl || '').trim();
+    const url = validateGasUrl(overrideUrl !== undefined ? overrideUrl : cfg.webAppUrl);
     const secret = (overrideSecret !== undefined ? overrideSecret : cfg.secret || '').trim();
-    if (!url) throw new Error('URL Web App Google Apps Script belum diisi.');
 
     const res = await fetch(buildGetUrl(url, { action: 'ping', secret }), {
       method: 'GET',
       redirect: 'follow'
     });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' dari Google Apps Script');
+    const data = await safeParseJson(res);
     if (!data.ok) throw new Error(data.error || 'Respon server tidak valid');
 
     saveConfig({
+      webAppUrl: url,
+      secret,
       lastStatus: 'connected',
       spreadsheetUrl: data.spreadsheetUrl || cfg.spreadsheetUrl,
       driveFolderUrl: data.driveFolderUrl || cfg.driveFolderUrl
@@ -118,8 +146,7 @@
 
   async function pushAll(note) {
     const cfg = getConfig();
-    const url = (cfg.webAppUrl || '').trim();
-    if (!url) throw new Error('URL Web App Google Apps Script belum dikonfigurasi di Modul 8 Admin.');
+    const url = validateGasUrl(cfg.webAppUrl);
 
     const state = collectLocalState();
     const payload = {
@@ -130,7 +157,6 @@
       state
     };
 
-    // Content-Type text/plain avoids CORS preflight on script.google.com
     const res = await fetch(url, {
       method: 'POST',
       redirect: 'follow',
@@ -138,7 +164,7 @@
       body: JSON.stringify(payload)
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
+    const data = await safeParseJson(res);
     if (!data.ok) throw new Error(data.error || 'Gagal push data ke Google Sheets');
 
     const now = new Date().toISOString();
@@ -154,15 +180,14 @@
 
   async function pullAll() {
     const cfg = getConfig();
-    const url = (cfg.webAppUrl || '').trim();
-    if (!url) throw new Error('URL Web App Google Apps Script belum dikonfigurasi di Modul 8 Admin.');
+    const url = validateGasUrl(cfg.webAppUrl);
 
     const res = await fetch(buildGetUrl(url, { action: 'pull', secret: cfg.secret || '' }), {
       method: 'GET',
       redirect: 'follow'
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
+    const data = await safeParseJson(res);
     if (!data.ok) throw new Error(data.error || 'Gagal menarik data dari Google Sheets');
 
     let restored = 0;
@@ -175,7 +200,6 @@
       });
     }
 
-    // Merge Drive file index
     if (Array.isArray(data.files) && data.files.length) {
       const existing = loadJson(FILES_KEY, []);
       const seen = new Set(existing.map((f) => f.driveId).filter(Boolean));
@@ -222,10 +246,9 @@
     });
   }
 
-  async function uploadToDrive(file, folderKey, title) {
+  async function uploadToDrive(file, folderKey, title, skipSaveList) {
     const cfg = getConfig();
-    const url = (cfg.webAppUrl || '').trim();
-    if (!url) throw new Error('URL Web App Google Apps Script belum dikonfigurasi.');
+    const url = validateGasUrl(cfg.webAppUrl);
     if (file.size > 12 * 1024 * 1024) {
       throw new Error('Ukuran file maksimal 12 MB untuk upload langsung via Apps Script.');
     }
@@ -247,21 +270,23 @@
       })
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
+    const data = await safeParseJson(res);
     if (!data.ok) throw new Error(data.error || 'Upload Drive gagal');
 
-    const files = loadJson(FILES_KEY, []);
-    files.unshift({
-      id: 'gas_' + (data.file?.driveId || Date.now()),
-      folder: folderKey || 'akreditasi',
-      title: title || file.name,
-      name: file.name,
-      size: file.size,
-      driveId: data.file?.driveId || null,
-      driveLink: data.file?.driveLink || null,
-      createdAt: data.file?.createdAt || new Date().toISOString()
-    });
-    saveJson(FILES_KEY, files);
+    if (!skipSaveList) {
+      const files = loadJson(FILES_KEY, []);
+      files.unshift({
+        id: 'gas_' + (data.file?.driveId || Date.now()),
+        folder: folderKey || 'akreditasi',
+        title: title || file.name,
+        name: file.name,
+        size: file.size,
+        driveId: data.file?.driveId || null,
+        driveLink: data.file?.driveLink || null,
+        createdAt: data.file?.createdAt || new Date().toISOString()
+      });
+      saveJson(FILES_KEY, files);
+    }
     logLocalAudit('GAS_DRIVE_UPLOAD', `${title || file.name} tersimpan ke Google Drive`, true);
     return data.file;
   }
