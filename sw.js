@@ -1,4 +1,4 @@
-const CACHE_NAME = 'siradsinjai-pwa-v3';
+const CACHE_NAME = 'siradsinjai-pwa-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,7 +9,6 @@ const APP_SHELL = [
   './RadRekap_Modular_2.html',
   './RadRekap_Modular_3.html',
   './RadRekap_Modular_4_Admin.html',
-  './RadRekap_Modular_5_Klinis.html',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];

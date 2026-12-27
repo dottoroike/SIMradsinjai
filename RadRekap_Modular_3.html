@@ -196,10 +196,9 @@
               <a href="RadRekap_Modular_1.html?mod=modul2" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">2. Pelaporan</a>
               <a href="RadRekap_Modular_1.html?mod=modul3&sub=master" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">3. Kinerja Staf</a>
               <a href="RadRekap_Modular_1.html?mod=modul4&tab=standar" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">4. Akreditasi</a>
-              <a href="RadRekap_Modular_2.html?mod=modul5&tab=stok" class="px-2.5 py-1 rounded-md text-indigo-700 hover:bg-indigo-50 transition whitespace-nowrap">5. Logistik</a>
-              <a href="RadRekap_Modular_2.html?mod=modul6&tab=aset" class="px-2.5 py-1 rounded-md text-indigo-700 hover:bg-indigo-50 transition whitespace-nowrap">6. Inventaris</a>
-              <span class="px-2.5 py-1 rounded-md bg-rose-600 text-white shadow-sm whitespace-nowrap">7. Jasa 🔒</span>
-              <a href="RadRekap_Modular_4_Admin.html?tab=drive&module=jasa" class="px-2.5 py-1 rounded-md text-emerald-700 hover:bg-emerald-50 transition whitespace-nowrap">8. Admin 🔒</a>
+              <a href="RadRekap_Modular_2.html?mod=modul5&tab=stok" class="px-2.5 py-1 rounded-md text-indigo-700 hover:bg-indigo-50 transition whitespace-nowrap">5. Logistik &amp; Inventaris</a>
+              <span class="px-2.5 py-1 rounded-md bg-rose-600 text-white shadow-sm whitespace-nowrap">6. Jasa 🔒</span>
+              <a href="RadRekap_Modular_4_Admin.html?tab=drive&module=jasa" class="px-2.5 py-1 rounded-md text-emerald-700 hover:bg-emerald-50 transition whitespace-nowrap">7. Admin 🔒</a>
         </div>
       </div>
 
@@ -1259,13 +1258,27 @@
       }
     }
 
+    function getJasaCreds() {
+      try {
+        const raw = localStorage.getItem('radrekap_jasa_cred_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.user && parsed.pass) {
+            return { user: String(parsed.user).trim().toLowerCase(), pass: String(parsed.pass) };
+          }
+        }
+      } catch (e) {}
+      return { user: LOGIN_AUTH_SPEC.user, pass: LOGIN_AUTH_SPEC.pass };
+    }
+
     function handleLoginSubmit(event) {
       if (event) event.preventDefault();
-      const userVal = (document.getElementById('loginUserInput')?.value || '').trim();
+      const userVal = (document.getElementById('loginUserInput')?.value || '').trim().toLowerCase();
       const passVal = (document.getElementById('loginPassInput')?.value || '').trim();
       const errEl = document.getElementById('loginErrorMsg');
+      const cred = getJasaCreds();
 
-      if (userVal === LOGIN_AUTH_SPEC.user && passVal === LOGIN_AUTH_SPEC.pass) {
+      if (userVal === cred.user && passVal === cred.pass) {
         if (errEl) errEl.classList.add('hidden');
         try {
           sessionStorage.setItem(LOGIN_AUTH_SPEC.sessionKey, '1');

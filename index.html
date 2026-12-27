@@ -324,15 +324,9 @@
           <span>📲 Install</span>
         </button>
 
-        <!-- Tombol Modul 8 Admin -->
+        <!-- Tombol Modul Admin -->
         <button type="button" onclick="RadHub.open('admin','tab=drive')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-sm shadow-emerald-600/20 transition cursor-pointer">
           <span>Admin 🔒</span>
-        </button>
-
-        <!-- Tombol Opsi -->
-        <button type="button" onclick="RadHub.openSettings()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-white/75 hover:bg-white text-slate-700 hover:text-lime-900 border border-white/90 shadow-sm transition cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-lime-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span class="hidden lg:inline">Opsi</span>
         </button>
 
         <!-- Tombol Keluar -->
@@ -546,57 +540,14 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- GRID 8 MODUL INFORMATIF GLASSMORPHISM                               -->
+    <!-- GRID 7 MODUL TERINTEGRASI GLASSMORPHISM                             -->
     <!-- =================================================================== -->
     <section aria-label="Daftar Modul" class="space-y-2.5">
       <div class="flex items-center justify-between px-1">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Navigasi Cepat 8 Modul Terintegrasi</h3>
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Navigasi Cepat 7 Modul Terintegrasi</h3>
         <span class="text-[11px] font-medium text-slate-500">Klik kartu atau tekan <kbd class="px-1 py-0.5 rounded bg-white/80 border border-slate-200 font-mono text-[10px]">Ctrl+K</kbd></span>
       </div>
       <div id="moduleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- MODUL 9: PERANGKAT KLINIS, QR LABEL, KONTRAS, TLD & SURAT DINAS     -->
-    <!-- =================================================================== -->
-    <section aria-label="Perangkat Klinis & Keselamatan Radiasi" class="space-y-2.5">
-      <div class="flex items-center justify-between px-1">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[9.5px] font-extrabold tracking-wider">BARU • MODUL 9</span>
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Klinis, QR Inventaris/BHP, Proteksi Radiasi &amp; Surat Dinas</h3>
-        </div>
-        <button type="button" onclick="RadHub.open('klinis','tab=qr')" class="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">Buka Modul 9 &rarr;</button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <button type="button" onclick="RadHub.open('klinis','tab=qr')" class="mod-card rounded-2xl p-3.5 text-left flex items-center gap-3 hover:border-sky-400 cursor-pointer group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-base shadow-md shrink-0">🏷️</div>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-slate-900 group-hover:text-sky-700">QR Label Alat &amp; BHP</div>
-            <div class="text-[10.5px] text-slate-500 truncate">Stiker QR offline &amp; scan inspeksi HP</div>
-          </div>
-        </button>
-        <button type="button" onclick="RadHub.open('klinis','tab=kontras')" class="mod-card rounded-2xl p-3.5 text-left flex items-center gap-3 hover:border-emerald-400 cursor-pointer group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-base shadow-md shrink-0">💉</div>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-slate-900 group-hover:text-emerald-700">Kalkulator eGFR &amp; Kontras</div>
-            <div class="text-[10.5px] text-slate-500 truncate">CKD-EPI 2021, dosis BB &amp; skrining</div>
-          </div>
-        </button>
-        <button type="button" onclick="RadHub.open('klinis','tab=tld')" class="mod-card rounded-2xl p-3.5 text-left flex items-center gap-3 hover:border-amber-400 cursor-pointer group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-base shadow-md shrink-0">☢️</div>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-slate-900 group-hover:text-amber-700">Dosis TLD &amp; BAPETEN</div>
-            <div class="text-[10.5px] text-slate-500 truncate">Grafik NBD 20 mSv &amp; laporan PPR</div>
-          </div>
-        </button>
-        <button type="button" onclick="RadHub.open('klinis','tab=surat')" class="mod-card rounded-2xl p-3.5 text-left flex items-center gap-3 hover:border-violet-400 cursor-pointer group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center text-base shadow-md shrink-0">📄</div>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-slate-900 group-hover:text-violet-700">Surat Dinas Kop RSUD</div>
-            <div class="text-[10.5px] text-slate-500 truncate">BA Downtime, BHP &amp; Laporan PDF</div>
-          </div>
-        </button>
-      </div>
     </section>
 
     <!-- =================================================================== -->
@@ -688,51 +639,6 @@
     SIRadSINJAI &bull; Instalasi Radiologi RSUD Sinjai &bull; Glassmorphism + NumberFlow Dashboard
   </footer>
 
-  <!-- Modal Opsi -->
-  <div id="opsiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-md p-4">
-    <div class="bg-white/90 backdrop-blur-2xl rounded-2xl shadow-2xl border border-white max-w-md w-full overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200/70 flex items-center justify-between bg-lime-50/60">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-lime-600"></span>
-          <h3 class="text-sm font-bold text-slate-900">Opsi Aplikasi</h3>
-        </div>
-        <button type="button" onclick="RadHub.closeSettings()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer text-lg leading-none">&times;</button>
-      </div>
-      <div class="p-5 space-y-4 text-xs">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-2">Warna Ambient (10 Mood)</label>
-          <div id="moodPickerModal" class="grid grid-cols-5 gap-2"></div>
-        </div>
-        <div class="pt-3 border-t border-slate-200/70 space-y-2.5">
-          <div class="text-[11px] font-bold text-slate-700">Tautan File Layanan</div>
-          <div>
-            <label class="block text-[10.5px] text-slate-500 mb-0.5">Kelompok 1–4</label>
-            <input type="text" id="cfgM1Url" class="w-full px-3 py-1.5 font-mono text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
-          </div>
-          <div>
-            <label class="block text-[10.5px] text-slate-500 mb-0.5">Kelompok 5–6</label>
-            <input type="text" id="cfgM2Url" class="w-full px-3 py-1.5 font-mono text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
-          </div>
-          <div>
-            <label class="block text-[10.5px] text-slate-500 mb-0.5">Kelompok 7</label>
-            <input type="text" id="cfgM3Url" class="w-full px-3 py-1.5 font-mono text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
-          </div>
-          <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
-            <input type="checkbox" id="cfgOpenNewTab" class="rounded border-slate-300 text-lime-600" />
-            <span>Buka di tab baru</span>
-          </label>
-        </div>
-      </div>
-      <div class="px-5 py-3 border-t border-slate-200/70 bg-slate-50/70 flex justify-between items-center gap-2">
-        <button type="button" onclick="RadHub.resetConfig()" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 cursor-pointer">Reset</button>
-        <div class="flex gap-2">
-          <button type="button" onclick="RadHub.closeSettings()" class="px-3.5 py-1.5 text-xs font-medium rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">Tutup</button>
-          <button type="button" onclick="RadHub.saveSettings()" class="px-4 py-1.5 text-xs font-semibold rounded-xl bg-lime-600 hover:bg-lime-700 text-white shadow-sm cursor-pointer">Simpan</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Hub Toast -->
   <div id="hubToast" class="fixed bottom-4 right-4 z-[70] hidden">
     <div class="bg-slate-900/95 backdrop-blur-md text-white border border-slate-700/70 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-semibold">
@@ -748,12 +654,12 @@
     <div class="w-full max-w-xl bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white overflow-hidden" style="background:rgba(255,255,255,0.97);">
       <div class="px-4 py-3.5 border-b border-slate-200/80 flex items-center gap-3">
         <svg class="w-5 h-5 text-lime-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-        <input id="cmdInput" type="text" autocomplete="off" oninput="RadHub.filterCmd(this.value)" placeholder="Cari modul, staf radiologi, alat ASPAK, BHP, QR, Kontras, Mode TV..." class="flex-1 bg-transparent text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none" />
+        <input id="cmdInput" type="text" autocomplete="off" oninput="RadHub.filterCmd(this.value)" placeholder="Cari modul, staf radiologi, alat ASPAK, BHP, QR Label, Password, Mode TV..." class="flex-1 bg-transparent text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none" />
         <kbd class="px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-mono font-bold text-slate-600">ESC</kbd>
       </div>
       <div id="cmdResults" class="max-h-[55vh] overflow-y-auto p-2 space-y-1"></div>
       <div class="px-4 py-2 bg-slate-50/80 border-t border-slate-200/60 flex items-center justify-between text-[10.5px] text-slate-500">
-        <span>Navigasi cepat lintas 9 modul SIRadSINJAI</span>
+        <span>Navigasi cepat lintas 7 modul SIRadSINJAI</span>
         <span class="font-mono">&uarr;&darr; Pilih &bull; Enter Buka</span>
       </div>
     </div>
@@ -964,8 +870,7 @@
       m1Url: 'RadRekap_Modular_1.html',
       m2Url: 'RadRekap_Modular_2.html',
       m3Url: 'RadRekap_Modular_3.html',
-      adminUrl: 'RadRekap_Modular_4_Admin.html',
-      klinisUrl: 'RadRekap_Modular_5_Klinis.html'
+      adminUrl: 'RadRekap_Modular_4_Admin.html'
     };
 
     const MODULES = [
@@ -994,25 +899,24 @@
         tagCls: 'bg-sky-500/12 text-sky-800', arrow: 'text-sky-600'
       },
       {
-        num: '5', title: 'Logistik', sub: 'BHP, Kontras, FEFO & B3', group: 'm2', params: 'mod=modul5&tab=stok',
-        badgeId: 'modBadge5',
-        border: 'hover:border-indigo-400/90', pill: 'bg-gradient-to-br from-indigo-500 to-indigo-700 text-white',
-        tagCls: 'bg-indigo-500/12 text-indigo-800', arrow: 'text-indigo-600'
+        num: '5', title: 'Logistik & Inventaris', sub: 'BHP, Kontras, Alat ASPAK, PM & QR Label', group: 'm2', params: 'mod=modul5&tab=stok',
+        badgeId: 'modBadge5', wide: true,
+        border: 'hover:border-indigo-400/90', pill: 'bg-gradient-to-br from-indigo-500 to-violet-700 text-white',
+        tagCls: 'bg-indigo-500/12 text-indigo-800', arrow: 'text-indigo-600',
+        quickLinks: [
+          { label: '📦 Stok BHP', params: 'mod=modul5&tab=stok' },
+          { label: '🩺 Alat ASPAK', params: 'mod=modul6&tab=aset' },
+          { label: '🏷️ QR Label Alat', params: 'mod=qr' }
+        ]
       },
       {
-        num: '6', title: 'Inventaris', sub: 'Alat ASPAK, PM & Uptime', group: 'm2', params: 'mod=modul6&tab=aset',
-        badgeId: 'modBadge6',
-        border: 'hover:border-violet-400/90', pill: 'bg-gradient-to-br from-violet-500 to-indigo-700 text-white',
-        tagCls: 'bg-violet-500/12 text-violet-800', arrow: 'text-violet-600'
-      },
-      {
-        num: '7', title: 'Jasa 🔒', sub: 'RadJaspel Zero-Sum 3P', group: 'm3', params: 'tab=1',
+        num: '6', title: 'Jasa 🔒', sub: 'RadJaspel Zero-Sum 3P', group: 'm3', params: 'tab=1',
         badgeId: 'modBadge7',
         border: 'hover:border-rose-400/90', pill: 'bg-gradient-to-br from-rose-500 to-rose-700 text-white',
         tagCls: 'bg-rose-500/12 text-rose-800', arrow: 'text-rose-600'
       },
       {
-        num: '8', title: 'Admin 🔒', sub: 'Drive, SIMRS & Pengaturan', group: 'admin', params: 'tab=drive',
+        num: '7', title: 'Admin 🔒', sub: 'Drive, SIMRS, Sync & Sandi', group: 'admin', params: 'tab=drive',
         badgeId: 'modBadge8',
         border: 'hover:border-emerald-500/90', pill: 'bg-gradient-to-br from-emerald-600 to-teal-700 text-white',
         tagCls: 'bg-emerald-500/12 text-emerald-800', arrow: 'text-emerald-600'
@@ -1031,13 +935,7 @@
       try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch(e){ return fb; }
     };
 
-    const loadCfg = () => {
-      try {
-        const r = localStorage.getItem(CFG_KEY);
-        if (r) return Object.assign({ m1Url: DEFAULT_URLS.m1Url, m2Url: DEFAULT_URLS.m2Url, m3Url: DEFAULT_URLS.m3Url, openNewTab: false }, JSON.parse(r));
-      } catch(e){}
-      return { m1Url: DEFAULT_URLS.m1Url, m2Url: DEFAULT_URLS.m2Url, m3Url: DEFAULT_URLS.m3Url, openNewTab: false };
-    };
+    const loadCfg = () => ({ m1Url: DEFAULT_URLS.m1Url, m2Url: DEFAULT_URLS.m2Url, m3Url: DEFAULT_URLS.m3Url, openNewTab: false });
 
     let cfg = loadCfg();
     let activeMood = 'lime';
@@ -1058,22 +956,35 @@
       const el2 = document.getElementById('moodPickerMobile');
       if (el1) el1.innerHTML = dotsHtml;
       if (el2) el2.innerHTML = dotsHtml;
-
-      const el3 = document.getElementById('moodPickerModal');
-      if (el3) {
-        el3.innerHTML = MOODS.map(m =>
-          `<button type="button" onclick="RadHub.setMood('${m.id}')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border cursor-pointer transition ${activeMood === m.id ? 'border-lime-700 bg-lime-50/70' : 'border-slate-200 hover:bg-slate-50'}">
-            <span class="w-5 h-5 rounded-full" style="background:${m.dot}"></span>
-            <span class="text-[10px] font-semibold text-slate-600">${m.label}</span>
-          </button>`
-        ).join('');
-      }
     };
 
     const renderGrid = () => {
       const grid = document.getElementById('moduleGrid');
       if (!grid) return;
-      grid.innerHTML = MODULES.map(m => `
+      grid.innerHTML = MODULES.map(m => {
+        if (m.wide && Array.isArray(m.quickLinks)) {
+          return `
+          <div onclick="RadHub.open('${m.group}','${m.params}')"
+            class="mod-card group rounded-2xl ${m.border} p-4 text-left flex flex-col justify-between gap-3 cursor-pointer sm:col-span-2">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-xl ${m.pill} font-extrabold text-sm flex items-center justify-center shrink-0 shadow-md">${m.num}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold tracking-tight text-slate-900 truncate">${m.title}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${m.sub}</div>
+                </div>
+              </div>
+              <svg class="w-4 h-4 ${m.arrow} opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 transition shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+            <div class="pt-2 border-t border-slate-200/50 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+              <span id="${m.badgeId}" class="px-2 py-0.5 rounded-full font-bold font-mono ${m.tagCls}">Siap</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${m.quickLinks.map(q => `<button type="button" onclick="event.stopPropagation(); RadHub.open('${m.group}','${q.params}')" class="px-2 py-0.5 rounded-lg bg-indigo-50/90 hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-200/80 font-bold transition cursor-pointer">${q.label}</button>`).join('')}
+              </div>
+            </div>
+          </div>`;
+        }
+        return `
         <button type="button" onclick="RadHub.open('${m.group}','${m.params}')"
           class="mod-card group rounded-2xl ${m.border} p-4 text-left flex flex-col justify-between gap-3 cursor-pointer">
           <div class="flex items-start justify-between gap-2.5">
@@ -1090,8 +1001,8 @@
             <span id="${m.badgeId}" class="px-2 py-0.5 rounded-full font-bold font-mono ${m.tagCls}">Siap</span>
             <span class="text-slate-400 font-semibold group-hover:text-slate-700 transition">Buka &rarr;</span>
           </div>
-        </button>
-      `).join('');
+        </button>`;
+      }).join('');
     };
 
     const daysLeft = (dStr) => {
@@ -1185,8 +1096,7 @@
 
       // Update Module Badges
       const setModBadge = (id, text) => { const e = document.getElementById(id); if (e) e.textContent = text; };
-      setModBadge('modBadge5', logTotal ? `${logTotal} BHP • ${logLow} tipis` : 'Kartu Stok');
-      setModBadge('modBadge6', invTotal ? `${invTotal} Alat • ${uptimePct}%` : 'ASPAK & PM');
+      setModBadge('modBadge5', (logTotal || invTotal) ? `${logTotal} BHP • ${invTotal} Alat (${uptimePct}%)` : 'BHP, ASPAK & QR');
       setModBadge('modBadge7', 'Zero-Sum 🔒');
       setModBadge('modBadge8', `${totalArchiveFiles} Arsip 🔒`);
 
@@ -1679,7 +1589,7 @@
     };
 
     /* ===================================================================== */
-    /* COMMAND PALETTE (CTRL+K) — LINTAS 9 MODUL, STAF, ALAT & BHP           */
+    /* COMMAND PALETTE (CTRL+K) — LINTAS 7 MODUL, STAF, ALAT, BHP & QR       */
     /* ===================================================================== */
     let cmdItems = [];
     let cmdActiveIdx = 0;
@@ -1690,17 +1600,14 @@
         { icon: '2️⃣', title: 'Modul 2 — Pelaporan Grafik & PDF Kop', cat: 'Modul', run: () => open('m1', 'mod=modul2') },
         { icon: '3️⃣', title: 'Modul 3 — Kinerja Staf, Absensi & Jadwal Jaga', cat: 'Modul', run: () => open('m1', 'mod=modul3&sub=master') },
         { icon: '4️⃣', title: 'Modul 4 — Akreditasi STARKES & Vault PDF', cat: 'Modul', run: () => open('m1', 'mod=modul4&tab=standar') },
-        { icon: '5️⃣', title: 'Modul 5 — Logistik BHP, Kontras & FEFO', cat: 'Modul', run: () => open('m2', 'mod=modul5&tab=stok') },
-        { icon: '6️⃣', title: 'Modul 6 — Inventaris Alat ASPAK, PM & Downtime', cat: 'Modul', run: () => open('m2', 'mod=modul6&tab=aset') },
-        { icon: '7️⃣', title: 'Modul 7 — Jasa Pelayanan (RadJaspel 🔒)', cat: 'Terkunci', run: () => open('m3', 'tab=1') },
-        { icon: '8️⃣', title: 'Modul 8 — Admin Drive, SIMRS & Pengaturan 🔒', cat: 'Terkunci', run: () => open('admin', 'tab=drive') },
+        { icon: '5️⃣', title: 'Modul 5 — Logistik BHP, Kontras & FEFO', cat: 'Logistik & Inv', run: () => open('m2', 'mod=modul5&tab=stok') },
+        { icon: '🩺', title: 'Modul 5 — Inventaris Alat ASPAK, PM & Downtime', cat: 'Logistik & Inv', run: () => open('m2', 'mod=modul6&tab=aset') },
+        { icon: '🏷️', title: 'Modul 5 — Generator QR Label Alat & BHP', cat: 'QR Label', run: () => open('m2', 'mod=qr') },
+        { icon: '6️⃣', title: 'Modul 6 — Jasa Pelayanan (RadJaspel 🔒)', cat: 'Terkunci', run: () => open('m3', 'tab=1') },
+        { icon: '7️⃣', title: 'Modul 7 — Admin Drive, SIMRS & Pengaturan 🔒', cat: 'Terkunci', run: () => open('admin', 'tab=drive') },
+        { icon: '🔐', title: 'Ubah Seluruh Password Web (Beranda, Jasa & Admin)', cat: 'Admin', run: () => open('admin', 'tab=keamanan') },
         { icon: '☁️', title: 'Sync Multi-PC Google Sheets & Drive (Apps Script)', cat: 'Cloud Sync', run: () => open('admin', 'tab=sync') },
-        { icon: '🏷️', title: 'Modul 9 — QR Code Label Alat Medis & BHP', cat: 'Klinis', run: () => open('klinis', 'tab=qr') },
-        { icon: '💉', title: 'Modul 9 — Kalkulator eGFR (CKD-EPI) & Dosis Kontras', cat: 'Klinis', run: () => open('klinis', 'tab=kontras') },
-        { icon: '☢️', title: 'Modul 9 — Monitoring Dosis Radiasi TLD & BAPETEN', cat: 'Klinis', run: () => open('klinis', 'tab=tld') },
-        { icon: '📄', title: 'Modul 9 — Generator Surat Dinas Kop RSUD Sinjai', cat: 'Klinis', run: () => open('klinis', 'tab=surat') },
-        { icon: '📺', title: 'Buka Mode TV / Wallboard Ruang Radiologi', cat: 'Aksi', run: () => openTvMode() },
-        { icon: '⚙️', title: 'Pengaturan Tema Ambient & Tautan Modul (Opsi)', cat: 'Aksi', run: () => openSettings() }
+        { icon: '📺', title: 'Buka Mode TV / Wallboard Ruang Radiologi', cat: 'Aksi', run: () => openTvMode() }
       ];
       // Dynamic Staff, Assets & BHP
       const staff = readLS(STAFF_KEY, []);
@@ -1712,7 +1619,7 @@
       const assets = readLS('radrekap_m6_inv_assets_v1', []);
       if (Array.isArray(assets)) {
         assets.slice(0, 20).forEach(a => {
-          list.push({ icon: '🩺', title: `${a.nama} — ${a.kondisi || 'Alat'}`, cat: 'Alat', run: () => open('klinis', 'tab=qr') });
+          list.push({ icon: '🩺', title: `${a.nama} — ${a.kondisi || 'Alat'}`, cat: 'Alat', run: () => open('m2', 'mod=qr') });
         });
       }
       const bhps = readLS('radrekap_m5_log_items_v1', []);
@@ -1998,37 +1905,20 @@
       document.getElementById('pwaInstallBtn')?.classList.add('hidden');
     };
 
-    const openSettings = () => {
-      document.getElementById('cfgM1Url').value = cfg.m1Url;
-      document.getElementById('cfgM2Url').value = cfg.m2Url;
-      document.getElementById('cfgM3Url').value = cfg.m3Url;
-      document.getElementById('cfgOpenNewTab').checked = Boolean(cfg.openNewTab);
-      const m = document.getElementById('opsiModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    };
-    const closeSettings = () => {
-      const m = document.getElementById('opsiModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    };
-    const saveSettings = () => {
-      cfg = {
-        m1Url: document.getElementById('cfgM1Url').value.trim() || DEFAULT_URLS.m1Url,
-        m2Url: document.getElementById('cfgM2Url').value.trim() || DEFAULT_URLS.m2Url,
-        m3Url: document.getElementById('cfgM3Url').value.trim() || DEFAULT_URLS.m3Url,
-        openNewTab: Boolean(document.getElementById('cfgOpenNewTab').checked)
-      };
-      try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch(e){}
-      closeSettings();
-    };
-    const resetConfig = () => {
-      cfg = { m1Url: DEFAULT_URLS.m1Url, m2Url: DEFAULT_URLS.m2Url, m3Url: DEFAULT_URLS.m3Url, openNewTab: false };
-      try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch(e){}
-      openSettings();
-    };
-
     const AUTH_KEY = 'radrekap_hub_auth_v1';
+    const HUB_CRED_KEY = 'radrekap_hub_cred_v1';
+    const getHubCreds = () => {
+      try {
+        const r = localStorage.getItem(HUB_CRED_KEY);
+        if (r) {
+          const parsed = JSON.parse(r);
+          if (parsed && parsed.user && parsed.pass) {
+            return { user: String(parsed.user).trim().toLowerCase(), pass: String(parsed.pass) };
+          }
+        }
+      } catch(e){}
+      return { user: 'admin', pass: 'admin' };
+    };
     const isAuthed = () => {
       try { return sessionStorage.getItem(AUTH_KEY) === '1' || localStorage.getItem(AUTH_KEY) === '1'; }
       catch(e){ return false; }
@@ -2051,12 +1941,13 @@
       }
     };
     const login = () => {
-      const u = (document.getElementById('loginUser')?.value || '').trim();
+      const u = (document.getElementById('loginUser')?.value || '').trim().toLowerCase();
       const p = (document.getElementById('loginPass')?.value || '').trim();
       const rem = Boolean(document.getElementById('loginRemember')?.checked);
       const err = document.getElementById('loginError');
       const card = document.getElementById('loginCard');
-      if (u === 'admin' && p === 'admin') {
+      const cred = getHubCreds();
+      if (u === cred.user && p === cred.pass) {
         try {
           sessionStorage.setItem(AUTH_KEY, '1');
           if (rem) localStorage.setItem(AUTH_KEY, '1');
@@ -2096,7 +1987,7 @@
     };
 
     window.RadHub = Object.freeze({
-      open, setMood: applyMood, openSettings, closeSettings, saveSettings, resetConfig,
+      open, setMood: applyMood,
       login, logout, togglePass,
       openCmd, closeCmd, filterCmd, execCmd,
       openTvMode, closeTvMode, toggleTvFullscreen,
@@ -2139,10 +2030,7 @@
           else if (e.key === 'Escape') { e.preventDefault(); closeCmd(); }
           return;
         }
-        if (e.key === 'Escape') {
-          if (tvOpen) closeTvMode();
-          else closeSettings();
-        }
+        if (e.key === 'Escape' && tvOpen) closeTvMode();
       });
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         navigator.serviceWorker.register('sw.js').catch(() => {});

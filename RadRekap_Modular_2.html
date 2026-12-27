@@ -18,13 +18,18 @@
     }
   </script>
 
-  <!-- Pustaka Opsional (Chart.js, SheetJS, jsPDF) -->
+  <!-- Pustaka Opsional (Chart.js, SheetJS, jsPDF) & QR Offline ISO-18004 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+  <script src="vendor/qr-offline.js"></script>
 
   <style>
+    @media print {
+      .qr-sticker-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 10px !important; }
+      .qr-sticker { break-inside: avoid; border: 1.5px dashed #334155 !important; background: #fff !important; box-shadow: none !important; }
+    }
     :root { --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02); }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -101,10 +106,9 @@
               <a href="RadRekap_Modular_1.html?mod=modul2" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">2. Pelaporan</a>
               <a href="RadRekap_Modular_1.html?mod=modul3&sub=master" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">3. Kinerja Staf</a>
               <a href="RadRekap_Modular_1.html?mod=modul4&tab=standar" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">4. Akreditasi</a>
-              <button type="button" id="navM2Mod5" onclick="RadMod2.switchModule('modul5')" class="px-2.5 py-1 rounded-md bg-indigo-600 text-white shadow-sm transition cursor-pointer whitespace-nowrap">5. Logistik</button>
-              <button type="button" id="navM2Mod6" onclick="RadMod2.switchModule('modul6')" class="px-2.5 py-1 rounded-md text-indigo-700 hover:bg-indigo-50 transition cursor-pointer whitespace-nowrap">6. Inventaris</button>
-              <a href="RadRekap_Modular_3.html?tab=1" class="px-2.5 py-1 rounded-md text-rose-700 hover:bg-rose-50 transition whitespace-nowrap">7. Jasa 🔒</a>
-              <a href="RadRekap_Modular_4_Admin.html?tab=drive&module=logistik" class="px-2.5 py-1 rounded-md text-emerald-700 hover:bg-emerald-50 transition whitespace-nowrap">8. Admin 🔒</a>
+              <span class="px-2.5 py-1 rounded-md bg-indigo-600 text-white shadow-sm whitespace-nowrap">5. Logistik &amp; Inventaris</span>
+              <a href="RadRekap_Modular_3.html?tab=1" class="px-2.5 py-1 rounded-md text-rose-700 hover:bg-rose-50 transition whitespace-nowrap">6. Jasa 🔒</a>
+              <a href="RadRekap_Modular_4_Admin.html?tab=drive&module=logistik" class="px-2.5 py-1 rounded-md text-emerald-700 hover:bg-emerald-50 transition whitespace-nowrap">7. Admin 🔒</a>
         </div>
       </div>
 
@@ -115,15 +119,28 @@
         <button type="button" onclick="RadMod2.downloadPdf()" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 transition cursor-pointer">
           <span>Unduh PDF</span>
         </button>
-        <button type="button" onclick="RadMod2.openBridge()" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 transition cursor-pointer">
-          <span>Opsi</span>
-        </button>
+        <a href="index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-lime-600 hover:bg-lime-700 text-white shadow-sm transition">
+          <span>Beranda</span>
+        </a>
       </div>
     </div>
   </header>
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="flex-1 max-w-[1560px] w-full mx-auto px-3 sm:px-5 py-3 space-y-3">
+
+    <!-- UNIFIED SWITCHER: MODUL 5 LOGISTIK, INVENTARIS ALAT & QR LABEL -->
+    <section class="bg-white/95 backdrop-blur-md rounded-xl border border-indigo-200/80 dense-card px-3 py-2 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">Modul 5 Terpadu</span>
+        <span class="text-xs font-extrabold text-slate-800">Logistik BHP, Inventaris Alat ASPAK &amp; Generator QR Label</span>
+      </div>
+      <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 gap-1 flex-wrap">
+        <button type="button" id="navM2Mod5" onclick="RadMod2.switchModule('modul5')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer whitespace-nowrap">📦 Logistik BHP &amp; Kontras</button>
+        <button type="button" id="navM2Mod6" onclick="RadMod2.switchModule('modul6')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap">🩺 Inventaris Alat (ASPAK &amp; PM)</button>
+        <button type="button" id="navM2Qr" onclick="RadMod2.switchModule('qr')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap">🏷️ QR Label Alat &amp; BHP</button>
+      </div>
+    </section>
 
     <!-- ======================================================================
          MODUL 5: LOGISTIK BHP & MEDIA KONTRAS RADIOLOGI
@@ -433,6 +450,88 @@
           </div>
         </div>
       </section>
+    </div>
+
+    <!-- ======================================================================
+         PANEL QR LABEL ALAT & BHP (GENERATOR QR OFFLINE ISO-18004)
+         ====================================================================== -->
+    <div id="m2QrContainer" class="hidden space-y-3">
+      <!-- Generator QR Kustom Instan + Kontrol Cetak -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 no-print">
+        <div class="lg:col-span-8 bg-white rounded-xl border border-indigo-200/80 dense-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">⚡ Generator QR Label Alat &amp; BHP (Langsung di Aplikasi)</h2>
+              <p class="text-[11px] text-slate-500">Semua alat dari tab <strong>Inventaris Alat</strong> &amp; item dari <strong>Logistik BHP</strong> otomatis dibuatkan QR-nya, atau buat label QR kustom baru di bawah ini.</p>
+            </div>
+            <span id="qrTotalBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">0 Label QR</span>
+          </div>
+
+          <form onsubmit="RadMod2.generateCustomQr(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-3">
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Kode Aset / BHP *</label>
+              <input type="text" id="qrInKode" required placeholder="Misal: ASPAK-CT-01" oninput="RadMod2.previewCustomQr()" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Nama Alat / Item *</label>
+              <input type="text" id="qrInNama" required placeholder="Misal: CT-Scan 16 Slice / Iopamidol" oninput="RadMod2.previewCustomQr()" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Kategori</label>
+              <select id="qrInKat" onchange="RadMod2.previewCustomQr()" class="w-full px-2 py-1.5 rounded-lg text-xs bg-slate-50 border border-slate-200">
+                <option value="ALAT">Alat ASPAK</option>
+                <option value="BHP">BHP / Kontras</option>
+                <option value="RUANG">Ruangan / Lain</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10.5px] font-bold text-slate-600 mb-1">Lokasi / Info PM / ED</label>
+              <input type="text" id="qrInMeta" placeholder="Ruang CT • PM Feb 2027" oninput="RadMod2.previewCustomQr()" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            </div>
+            <div class="sm:col-span-12 flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="qrFilAll" onclick="RadMod2.setQrFilter('all')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white cursor-pointer">Semua</button>
+                <button type="button" id="qrFilAst" onclick="RadMod2.setQrFilter('AST')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Alat ASPAK</button>
+                <button type="button" id="qrFilBhp" onclick="RadMod2.setQrFilter('BHP')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Logistik BHP</button>
+                <button type="button" id="qrFilCst" onclick="RadMod2.setQrFilter('CST')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">QR Kustom</button>
+                <input type="text" id="qrSearchInput" oninput="RadMod2.renderQrTab()" placeholder="Cari kode / nama..." class="px-2.5 py-1 rounded-lg text-xs bg-slate-50 border border-slate-200 w-40" />
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm cursor-pointer">⚡ Generate &amp; Simpan QR</button>
+                <button type="button" onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer">🖨 Cetak Stiker QR (A4)</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Preview Box -->
+        <div class="lg:col-span-4 bg-white rounded-xl border border-indigo-200/80 dense-card p-4 flex items-center gap-4">
+          <div id="qrLivePreviewSvg" class="w-28 h-28 shrink-0 bg-white rounded-xl p-1.5 border border-slate-200 shadow-inner flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"></div>
+          <div class="min-w-0 space-y-1">
+            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-100 text-emerald-800 uppercase">Live Preview QR</span>
+            <div id="qrPrevKode" class="font-mono text-xs font-extrabold text-indigo-700 truncate">ASPAK-RAD-01</div>
+            <div id="qrPrevNama" class="text-xs font-bold text-slate-900 line-clamp-2">Ketik nama alat/BHP di kiri untuk langsung men-generate QR Code</div>
+            <div id="qrPrevMeta" class="text-[10.5px] text-slate-500 truncate">Instalasi Radiologi RSUD Sinjai</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grid Stiker QR Siap Cetak / Unduh PNG / Scan -->
+      <section id="qrStickerGrid" class="qr-sticker-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></section>
+    </div>
+
+    <!-- Modal Hasil Scan QR Mobile -->
+    <div id="qrScanModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm no-print">
+      <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-emerald-950 text-white px-5 py-4 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-lime-300">Hasil Scan QR • SIRadSINJAI</div>
+            <h3 id="qrScanTitle" class="text-sm font-extrabold mt-0.5">Detail Item</h3>
+          </div>
+          <button type="button" onclick="RadMod2.closeModal('qrScanModal')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+        <div id="qrScanBody" class="p-4 space-y-3 text-xs"></div>
+      </div>
     </div>
 
     <!-- ======================================================================
@@ -1478,17 +1577,254 @@
       if (notify) toast(state.shared ? 'Data dari Modular 1 berhasil dimuat ulang.' : 'Belum ditemukan snapshot dari Modular 1.', state.shared ? 'success' : 'warn');
     };
 
+    /* =========================================================================
+     * QR CODE GENERATOR (100% OFFLINE ISO-18004 + PNG DOWNLOAD + SCAN MODAL)
+     * ========================================================================= */
+    const CUSTOM_QR_KEY = 'radrekap_m2_custom_qr_v1';
+    let qrFilter = 'all';
+
+    const getCustomQrs = () => loadJson(CUSTOM_QR_KEY, []);
+    const saveCustomQrs = (list) => saveJson(CUSTOM_QR_KEY, list);
+
+    const makeQrSvg = (text) => {
+      try {
+        if (typeof qrcode === 'function') {
+          const qr = qrcode(0, 'M');
+          qr.addData(String(text || 'SIRadSINJAI'));
+          qr.make();
+          return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+        }
+      } catch (e) {}
+      return '<div class="text-[10px] text-rose-500 font-bold text-center">QR lib belum termuat</div>';
+    };
+
+    const buildQrUrl = (type, id) => {
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?mod=qr&scan=${encodeURIComponent(type + ':' + id)}`;
+    };
+
+    const getAllQrRecords = () => {
+      const astList = (state.assets || []).map((a) => ({
+        type: 'AST',
+        id: a.kode || a.id,
+        rawId: a.id,
+        nama: a.nama || 'Alat Radiologi',
+        kat: 'ALAT ASPAK',
+        meta1: `${a.merk || '-'} • ${a.lokasi || 'Instalasi Radiologi'}`,
+        meta2: `Status: ${a.kondisi || 'Baik'} • PM: ${a.nextPm || '-'}`,
+        ref: a
+      }));
+      const bhpList = (state.items || []).map((b) => ({
+        type: 'BHP',
+        id: b.kode || b.id,
+        rawId: b.id,
+        nama: b.nama || 'Item BHP',
+        kat: 'BHP / KONTRAS',
+        meta1: `Stok: ${b.stok ?? 0} ${b.satuan || 'Unit'} • Min: ${b.min ?? 0}`,
+        meta2: `ED: ${b.exp || '-'} • ${b.lokasi || b.kategori || 'Logistik'}`,
+        ref: b
+      }));
+      const cstList = getCustomQrs().map((c) => ({
+        type: 'CST',
+        id: c.kode || c.id,
+        rawId: c.id,
+        nama: c.nama,
+        kat: c.kat || 'KUSTOM',
+        meta1: c.meta || 'Instalasi Radiologi RSUD Sinjai',
+        meta2: `Dibuat: ${c.createdAt ? new Date(c.createdAt).toLocaleDateString('id-ID') : '-'}`,
+        ref: c
+      }));
+      return [...cstList, ...astList, ...bhpList];
+    };
+
+    const previewCustomQr = () => {
+      const kode = ($('qrInKode')?.value || '').trim() || 'ASPAK-RAD-01';
+      const nama = ($('qrInNama')?.value || '').trim() || 'Ketik nama alat/BHP di kiri untuk langsung men-generate QR Code';
+      const meta = ($('qrInMeta')?.value || '').trim() || 'Instalasi Radiologi RSUD Sinjai';
+      const prevEl = $('qrLivePreviewSvg');
+      if (prevEl) prevEl.innerHTML = makeQrSvg(buildQrUrl('CST', kode));
+      setText('qrPrevKode', kode);
+      setText('qrPrevNama', nama);
+      setText('qrPrevMeta', meta);
+    };
+
+    const generateCustomQr = (e) => {
+      if (e) e.preventDefault();
+      const kode = ($('qrInKode')?.value || '').trim();
+      const nama = ($('qrInNama')?.value || '').trim();
+      const kat = $('qrInKat')?.value || 'ALAT';
+      const meta = ($('qrInMeta')?.value || '').trim() || 'Instalasi Radiologi RSUD Sinjai';
+      if (!kode || !nama) { toast('Isi Kode dan Nama Alat/BHP terlebih dahulu.', 'warn'); return; }
+      const list = getCustomQrs();
+      const rec = { id: 'cst_' + Date.now(), kode, nama, kat, meta, createdAt: new Date().toISOString() };
+      const idx = list.findIndex((x) => x.kode.toLowerCase() === kode.toLowerCase());
+      if (idx >= 0) list[idx] = rec; else list.unshift(rec);
+      saveCustomQrs(list);
+      if ($('qrInKode')) $('qrInKode').value = '';
+      if ($('qrInNama')) $('qrInNama').value = '';
+      if ($('qrInMeta')) $('qrInMeta').value = '';
+      renderQrTab();
+      toast(`QR Label "${kode} — ${nama}" berhasil di-generate & disimpan!`);
+    };
+
+    const deleteCustomQr = (rawId) => {
+      saveCustomQrs(getCustomQrs().filter((x) => x.id !== rawId));
+      renderQrTab();
+      toast('QR Kustom dihapus.');
+    };
+
+    const setQrFilter = (f) => {
+      qrFilter = f;
+      const map = { all: 'qrFilAll', AST: 'qrFilAst', BHP: 'qrFilBhp', CST: 'qrFilCst' };
+      Object.entries(map).forEach(([k, id]) => {
+        const b = $(id);
+        if (b) b.className = 'px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ' + (k === f ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
+      });
+      renderQrTab();
+    };
+
+    const downloadQrPng = (type, id) => {
+      const rec = getAllQrRecords().find((r) => r.type === type && r.id === id);
+      if (!rec || typeof qrcode !== 'function') { toast('Gagal membuat PNG QR.', 'error'); return; }
+      const qr = qrcode(0, 'M');
+      qr.addData(buildQrUrl(type, id));
+      qr.make();
+      const count = qr.getModuleCount();
+      const cell = 8;
+      const qrSize = count * cell;
+      const canvas = document.createElement('canvas');
+      canvas.width = qrSize + 80;
+      canvas.height = qrSize + 150;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+      ctx.fillStyle = '#14532d';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RSUD SINJAI • RADIOLOGI', canvas.width / 2, 34);
+      ctx.fillStyle = '#0f172a';
+      const ox = 40, oy = 48;
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) ctx.fillRect(ox + c * cell, oy + r * cell, cell, cell);
+        }
+      }
+      ctx.fillStyle = '#3730a3';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText(rec.id, canvas.width / 2, oy + qrSize + 28);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 14px sans-serif';
+      const titleShort = rec.nama.length > 32 ? rec.nama.slice(0, 31) + '…' : rec.nama;
+      ctx.fillText(titleShort, canvas.width / 2, oy + qrSize + 52);
+      ctx.fillStyle = '#475569';
+      ctx.font = '12px sans-serif';
+      ctx.fillText(rec.meta1.slice(0, 38), canvas.width / 2, oy + qrSize + 74);
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `QR_${rec.id.replace(/[^a-zA-Z0-9_-]/g, '_')}.png`;
+      a.click();
+      toast(`PNG QR "${rec.id}" berhasil diunduh!`);
+    };
+
+    const copyQrLink = async (type, id) => {
+      const url = buildQrUrl(type, id);
+      try { await navigator.clipboard.writeText(url); toast('Link QR berhasil disalin.'); } catch { toast(url); }
+    };
+
+    const openQrScanModal = (type, id) => {
+      const rec = getAllQrRecords().find((r) => r.type === type && r.id === id);
+      if (!rec) { toast('Item QR tidak ditemukan.', 'warn'); return; }
+      setText('qrScanTitle', rec.nama);
+      const body = $('qrScanBody');
+      if (body) {
+        body.innerHTML = `
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="w-20 h-20 shrink-0 bg-white rounded-lg p-1 border border-slate-200 [&>svg]:w-full [&>svg]:h-full">${makeQrSvg(buildQrUrl(type, id))}</div>
+            <div class="min-w-0 space-y-1">
+              <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-indigo-100 text-indigo-800">${esc(rec.kat)}</span>
+              <div class="font-mono font-extrabold text-indigo-700">${esc(rec.id)}</div>
+              <div class="text-[11px] text-slate-600">${esc(rec.meta1)}</div>
+              <div class="text-[11px] text-slate-600">${esc(rec.meta2)}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            ${type === 'AST' ? `<button type="button" onclick="RadMod2.closeModal('qrScanModal'); RadMod2.switchModule('modul6'); RadMod2.switchM6Tab('pm');" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 text-white font-bold cursor-pointer">Buka Jadwal PM</button>` : ''}
+            ${type === 'BHP' ? `<button type="button" onclick="RadMod2.closeModal('qrScanModal'); RadMod2.switchModule('modul5'); RadMod2.switchM5Tab('stok');" class="flex-1 py-2 px-3 rounded-xl bg-teal-600 text-white font-bold cursor-pointer">Buka Kartu Stok</button>` : ''}
+            <button type="button" onclick="RadMod2.downloadQrPng('${esc(type)}','${esc(id)}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">⬇ Unduh PNG</button>
+            <button type="button" onclick="RadMod2.closeModal('qrScanModal')" class="py-2 px-3.5 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer">Tutup</button>
+          </div>`;
+      }
+      openModal('qrScanModal');
+    };
+
+    const renderQrTab = () => {
+      previewCustomQr();
+      const all = getAllQrRecords();
+      setText('qrTotalBadge', `${all.length} Label QR Siap`);
+      const q = ($('qrSearchInput')?.value || '').trim().toLowerCase();
+      let list = qrFilter === 'all' ? all : all.filter((x) => x.type === qrFilter);
+      if (q) list = list.filter((x) => (x.id + ' ' + x.nama + ' ' + x.meta1 + ' ' + x.kat).toLowerCase().includes(q));
+      const grid = $('qrStickerGrid');
+      if (!grid) return;
+      const logoSrc = document.querySelector('header img')?.src || '';
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-xl border p-8 text-center text-slate-400 text-xs">Tidak ada label QR yang cocok.</div>';
+        return;
+      }
+      grid.innerHTML = list.map((rec) => {
+        const badgeCls = rec.type === 'AST' ? 'bg-violet-100 text-violet-800'
+          : (rec.type === 'BHP' ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800');
+        return `
+          <div class="qr-sticker bg-white rounded-xl border border-slate-200 dense-card p-3 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${logoSrc ? `<img src="${logoSrc}" alt="RSUD" class="w-4 h-4 object-contain shrink-0" />` : ''}
+                <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 truncate">RSUD SINJAI • RADIOLOGI</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${badgeCls}">${esc(rec.kat)}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-24 h-24 shrink-0 bg-white rounded-lg p-1 border border-slate-200 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full">
+                ${makeQrSvg(buildQrUrl(rec.type, rec.id))}
+              </div>
+              <div class="min-w-0 space-y-0.5">
+                <div class="font-mono text-[10.5px] font-extrabold text-indigo-700 truncate">${esc(rec.id)}</div>
+                <div class="text-xs font-extrabold text-slate-900 leading-snug line-clamp-2">${esc(rec.nama)}</div>
+                <div class="text-[10px] text-slate-500 leading-tight truncate">${esc(rec.meta1)}</div>
+                <div class="text-[10px] text-slate-500 leading-tight truncate">${esc(rec.meta2)}</div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5 no-print text-[11px]">
+              <button type="button" onclick="RadMod2.openQrScanModal('${esc(rec.type)}','${esc(rec.id)}')" class="font-bold text-indigo-700 hover:underline cursor-pointer">📱 Scan</button>
+              <button type="button" onclick="RadMod2.downloadQrPng('${esc(rec.type)}','${esc(rec.id)}')" class="font-bold text-emerald-700 hover:underline cursor-pointer">⬇ PNG</button>
+              <button type="button" onclick="RadMod2.copyQrLink('${esc(rec.type)}','${esc(rec.id)}')" class="font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">Salin Link</button>
+              ${rec.type === 'CST' ? `<button type="button" onclick="RadMod2.deleteCustomQr('${esc(rec.rawId)}')" class="font-bold text-rose-600 hover:underline cursor-pointer">Hapus</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    };
+
     const switchModule = (mod) => {
       state.activeModule = mod;
-      const map = { modul5: ['navM2Mod5', 'm2Mod5Container'], modul6: ['navM2Mod6', 'm2Mod6Container'], home: ['navM2Home', 'm2HomeContainer'] };
+      const map = {
+        modul5: ['navM2Mod5', 'm2Mod5Container'],
+        modul6: ['navM2Mod6', 'm2Mod6Container'],
+        qr: ['navM2Qr', 'm2QrContainer'],
+        home: ['navM2Home', 'm2HomeContainer']
+      };
       Object.entries(map).forEach(([k, [btnId, contId]]) => {
         const act = k === mod;
         const b = $(btnId); const c = $(contId);
-        if (b) b.className = act ? 'px-2.5 py-1 rounded-md bg-indigo-600 text-white shadow-sm transition cursor-pointer' : 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        if (b) b.className = act ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer whitespace-nowrap' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap';
         if (c) c.classList.toggle('hidden', !act);
       });
       if (mod === 'modul5') switchM5Tab(state.m5Tab);
       else if (mod === 'modul6') switchM6Tab(state.m6Tab);
+      else if (mod === 'qr') renderQrTab();
       else renderBridgeStatus();
     };
 
@@ -1525,6 +1861,8 @@
       openSuhuModal, saveSuhu, deleteSuhu, resetLogistikDefault,
       openAssetModal, saveAsset, deleteAsset, openPmModal, savePm, deletePm,
       openDowntimeModal, saveDowntime, cycleDtStatus, deleteDowntime, resetInvDefault,
+      renderQrTab, previewCustomQr, generateCustomQr, deleteCustomQr, setQrFilter,
+      downloadQrPng, copyQrLink, openQrScanModal,
       exportExcel, downloadPdf, refreshBridge, openBridge, closeBridge, saveBridgeConfig,
       openModular0, openModular1, importBridgeJson, closeModal, closeConfirm, execConfirm,
       getSharedData: () => state.shared
@@ -1535,10 +1873,15 @@
       const qs = new URLSearchParams(window.location.search);
       const qMod = qs.get('mod');
       const qTab = qs.get('tab');
-      const targetMod = ['modul5', 'modul6', 'home'].includes(qMod) ? qMod : 'modul5';
+      const qScan = qs.get('scan');
+      const targetMod = (qTab === 'qr' || qMod === 'qr') ? 'qr' : (['modul5', 'modul6', 'home'].includes(qMod) ? qMod : 'modul5');
       if (targetMod === 'modul5' && ['stok', 'mutasi', 'suhu'].includes(qTab)) state.m5Tab = qTab;
       if (targetMod === 'modul6' && ['aset', 'pm', 'downtime'].includes(qTab)) state.m6Tab = qTab;
       switchModule(targetMod);
+      if (qScan && qScan.includes(':')) {
+        const [t, ...rest] = qScan.split(':');
+        setTimeout(() => openQrScanModal(t, rest.join(':')), 120);
+      }
 
       window.addEventListener('storage', (ev) => {
         if (ev.key === KEYS.BRIDGE_SHARED || ev.key === KEYS.M1_STAFF || ev.key === KEYS.M1_SIGNERS) refreshBridge(false);
@@ -1546,10 +1889,11 @@
       window.addEventListener('load', () => {
         if (state.activeModule === 'modul5') renderMod5();
         else if (state.activeModule === 'modul6') renderMod6();
+        else if (state.activeModule === 'qr') renderQrTab();
       });
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        ['confirmModal', 'itemModal', 'mutasiModal', 'suhuModal', 'assetModal', 'pmModal', 'dtModal', 'm2BridgeModal'].forEach((id) => closeModal(id));
+        ['confirmModal', 'itemModal', 'mutasiModal', 'suhuModal', 'assetModal', 'pmModal', 'dtModal', 'm2BridgeModal', 'qrScanModal'].forEach((id) => closeModal(id));
       });
     };
 
