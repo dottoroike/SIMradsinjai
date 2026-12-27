@@ -504,22 +504,26 @@
     <!-- MINI GRAFIK TREN PEMERIKSAAN & KOMPOSISI MODALITAS (GLASS BENTO)    -->
     <!-- =================================================================== -->
     <section aria-label="Analitik Mini Tren & Modalitas" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- Sparkline Tren 7 Hari -->
+      <!-- Sparkline Tren (Per Tanggal / Per Bulan) -->
       <div class="lg:col-span-7 glass-surface rounded-2xl p-4 flex flex-col justify-between gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="w-2 h-2 rounded-full bg-lime-600"></span>
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Tren Pemeriksaan 7 Hari Terakhir</h3>
+              <h3 id="trendTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Tren Pemeriksaan</h3>
+              <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/70 border border-white text-[10px] font-bold">
+                <button type="button" id="btnGranDay" onclick="RadHub.setTrendMode('day')" class="px-2 py-0.5 rounded-md transition cursor-pointer">Per Tanggal</button>
+                <button type="button" id="btnGranMonth" onclick="RadHub.setTrendMode('month')" class="px-2 py-0.5 rounded-md transition cursor-pointer">Per Bulan</button>
+              </div>
             </div>
-            <p id="trendSubtitle" class="text-[11px] text-slate-500 mt-0.5">Rekap harian tindakan radiologi aktif</p>
+            <p id="trendSubtitle" class="text-[11px] text-slate-500 mt-0.5">Rekap tindakan radiologi tersinkron dari Modul 1</p>
           </div>
           <div class="flex items-center gap-2.5">
             <div class="text-right">
-              <div class="text-[9.5px] font-bold uppercase text-slate-400">Rata-rata / Hari</div>
+              <div id="trendAvgLabel" class="text-[9.5px] font-bold uppercase text-slate-400">Rata-rata</div>
               <div id="trendAvgFlow" class="text-sm font-extrabold font-mono text-lime-700">0</div>
             </div>
-            <span id="trendDeltaBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-lime-100 text-lime-800 border border-lime-200">+0%</span>
+            <span id="trendDeltaBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-lime-100 text-lime-800 border border-lime-200">-</span>
           </div>
         </div>
         <div id="trendChartSvg" class="w-full overflow-hidden"></div>
@@ -756,10 +760,10 @@
   </div>
 
   <!-- =================================================================== -->
-  <!-- MODE TV / WALLBOARD RUANG RADIOLOGI (FULL-SCREEN DARK GLASS)        -->
+  <!-- MODE TV / WALLBOARD RUANG RADIOLOGI (EXECUTIVE HOSPITAL DISPLAY)    -->
   <!-- =================================================================== -->
-  <div id="tvOverlay" class="fixed inset-0 z-[65] hidden flex-col bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 text-white p-5 sm:p-8 overflow-y-auto">
-    <div class="max-w-[1600px] w-full mx-auto flex-1 flex flex-col justify-between gap-6">
+  <div id="tvOverlay" class="fixed inset-0 z-[65] hidden flex-col bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 text-white p-4 sm:p-6 lg:p-7 overflow-y-auto">
+    <div class="max-w-[1640px] w-full mx-auto flex-1 flex flex-col justify-between gap-5">
       <!-- TV Top Bar -->
       <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div class="flex items-center gap-4">
@@ -767,69 +771,105 @@
             <img src="data:image/png;base64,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" alt="RSUD Sinjai" class="w-full h-full object-contain" />
           </div>
           <div>
-            <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-lime-400/15 border border-lime-400/35 text-xs font-extrabold uppercase tracking-widest text-lime-300">
-              <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
-              <span id="tvShiftLabel">SHIFT AKTIF</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-lime-400/15 border border-lime-400/40 text-xs font-extrabold uppercase tracking-widest text-lime-300">
+                <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+                <span id="tvShiftLabel">SHIFT AKTIF</span>
+              </span>
+              <span id="tvPeriodPill" class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-slate-200">Periode Aktif</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">SIRad<span class="text-lime-400">SINJAI</span> &bull; Wallboard Instalasi Radiologi RSUD Sinjai</h1>
+            <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight mt-1">SIRad<span class="text-lime-400">SINJAI</span> &bull; Wallboard Operasional Radiologi RSUD Sinjai</h1>
           </div>
         </div>
         <div class="flex items-center gap-4">
           <div class="text-right">
             <div id="tvClockFlow" class="text-4xl sm:text-5xl font-extrabold font-mono text-white tracking-tight">00:00:00</div>
-            <div id="tvDateLabel" class="text-xs sm:text-sm text-slate-300 font-medium mt-0.5">-</div>
+            <div id="tvDateLabel" class="text-xs sm:text-sm text-slate-300 font-semibold mt-0.5">-</div>
           </div>
           <div class="flex flex-col gap-1.5">
-            <button type="button" onclick="RadHub.toggleTvFullscreen()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer">⛶ Layar Penuh</button>
-            <button type="button" onclick="RadHub.closeTvMode()" class="px-3 py-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">✕ Keluar (Esc)</button>
+            <button type="button" onclick="RadHub.toggleTvFullscreen()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer">⛶ Layar Penuh</button>
+            <button type="button" onclick="RadHub.closeTvMode()" class="px-3.5 py-1.5 rounded-xl bg-rose-500/85 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">✕ Keluar (Esc)</button>
           </div>
         </div>
       </div>
 
-      <!-- TV 4 Giant KPI Tiles -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="kpi-glass rounded-3xl p-5">
-          <div class="text-xs font-bold uppercase tracking-wider text-lime-300">Pemeriksaan Periode Aktif</div>
-          <div id="tvKpiExams" class="text-4xl font-extrabold font-mono mt-2">0</div>
-          <div id="tvKpiVisits" class="text-xs text-slate-300 mt-1">0 kunjungan</div>
+      <!-- TV 5 Executive KPI Tiles -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        <div class="kpi-glass rounded-2xl p-4">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-lime-300">Pemeriksaan Utama</div>
+          <div id="tvKpiExams" class="text-3xl font-extrabold font-mono mt-1.5 text-white">0</div>
+          <div id="tvKpiVisits" class="text-[11px] text-slate-300 mt-1">0 kunjungan</div>
         </div>
-        <div class="kpi-glass rounded-3xl p-5">
-          <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Rata-rata TAT &amp; SLA</div>
-          <div id="tvKpiTat" class="text-4xl font-extrabold font-mono mt-2">0 mnt</div>
-          <div id="tvKpiSla" class="text-xs text-slate-300 mt-1">SLA: -</div>
+        <div class="kpi-glass rounded-2xl p-4">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-300">Total Billing SIMRS</div>
+          <div id="tvKpiBilling" class="text-xl sm:text-2xl font-extrabold font-mono mt-2 text-white truncate">Rp 0</div>
+          <div id="tvKpiPl3" class="text-[11px] text-slate-300 mt-1 truncate">PL3: Rp 0</div>
         </div>
-        <div class="kpi-glass rounded-3xl p-5">
-          <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Kesiapan Alat (Uptime)</div>
-          <div id="tvKpiUptime" class="text-4xl font-extrabold font-mono mt-2">100%</div>
-          <div id="tvKpiAssets" class="text-xs text-slate-300 mt-1">Inventaris ASPAK</div>
+        <div class="kpi-glass rounded-2xl p-4">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-amber-300">Rata-rata TAT &amp; SLA</div>
+          <div id="tvKpiTat" class="text-3xl font-extrabold font-mono mt-1.5 text-white">0 mnt</div>
+          <div id="tvKpiSla" class="text-[11px] text-amber-200 mt-1">SLA: -</div>
         </div>
-        <div class="kpi-glass rounded-3xl p-5">
-          <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Mutu Akreditasi STARKES</div>
-          <div id="tvKpiStarkes" class="text-4xl font-extrabold font-mono mt-2">0%</div>
-          <div id="tvKpiStaff" class="text-xs text-slate-300 mt-1">0 staf aktif</div>
+        <div class="kpi-glass rounded-2xl p-4">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-teal-300">Kesiapan Alat (Uptime)</div>
+          <div id="tvKpiUptime" class="text-3xl font-extrabold font-mono mt-1.5 text-white">100%</div>
+          <div id="tvKpiAssets" class="text-[11px] text-slate-300 mt-1">Inventaris ASPAK</div>
+        </div>
+        <div class="kpi-glass rounded-2xl p-4 col-span-2 md:col-span-1">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-sky-300">Mutu STARKES &amp; SDM</div>
+          <div id="tvKpiStarkes" class="text-3xl font-extrabold font-mono mt-1.5 text-white">0%</div>
+          <div id="tvKpiStaff" class="text-[11px] text-slate-300 mt-1">0 staf aktif</div>
         </div>
       </div>
 
-      <!-- TV Lower Grid: Duty Roster + Alerts & Memo -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
-        <div class="lg:col-span-6 kpi-glass rounded-3xl p-5 space-y-3">
-          <div class="text-xs font-extrabold uppercase tracking-widest text-lime-300">👨‍⚕️ Petugas Dinas &amp; Dokter Sp.Rad Jaga Hari Ini</div>
-          <div id="tvDutyBox" class="space-y-2.5 text-sm"></div>
+      <!-- TV Main 3-Column Informative Wallboard Bento -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <!-- Col 1 (5 cols): Dokter Sp.Rad Jaga 1/2 + Shift Dinas Pagi/Sore/Malam -->
+        <div class="lg:col-span-5 kpi-glass rounded-3xl p-5 flex flex-col gap-3.5">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-lime-300">👨‍⚕️ Dokter Jaga &amp; Dinas Radiografer Hari Ini</div>
+            <span id="tvDutyDateBadge" class="px-2.5 py-0.5 rounded-full bg-white/10 text-[10.5px] font-bold text-slate-200">-</span>
+          </div>
+          <!-- Structured Doctor Cards (J1 & J2) -->
+          <div id="tvDoctorsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <!-- Structured Shift Cards (Pagi, Sore, Malam) -->
+          <div id="tvShiftsList" class="space-y-2.5 flex-1"></div>
         </div>
-        <div class="lg:col-span-6 flex flex-col gap-4">
+
+        <!-- Col 2 (4 cols): Komposisi Modalitas + Kesiapan Unit Alat -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <div class="kpi-glass rounded-3xl p-5 space-y-3 flex-1">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-extrabold uppercase tracking-widest text-sky-300">📊 Komposisi Modalitas Aktif</div>
+              <span id="tvModTotalBadge" class="text-[11px] font-mono font-bold text-sky-200">0 tindakan</span>
+            </div>
+            <div id="tvModalityBars" class="space-y-2.5"></div>
+          </div>
+          <div class="kpi-glass rounded-3xl p-5 space-y-2.5">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-300">🩺 Status Kesiapan Peralatan Utama</div>
+            <div id="tvEquipmentGrid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Col 3 (3 cols): Radar Peringatan + Memo Pengumuman -->
+        <div class="lg:col-span-3 flex flex-col gap-4">
           <div class="kpi-glass rounded-3xl p-5 space-y-2.5 flex-1">
-            <div class="text-xs font-extrabold uppercase tracking-widest text-rose-300">🚨 Radar Peringatan Operasional</div>
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-extrabold uppercase tracking-widest text-rose-300">🚨 Radar Peringatan</div>
+              <span id="tvAlertCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-200">Aman</span>
+            </div>
             <div id="tvAlertBox" class="space-y-2 text-xs"></div>
           </div>
-          <div class="kpi-glass rounded-3xl p-5 space-y-1.5">
-            <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">📌 Memo &amp; Pengumuman Ruang Radiologi</div>
-            <div id="tvMemoBox" class="text-sm text-slate-100 leading-relaxed whitespace-pre-line">Belum ada memo khusus hari ini. Pelayanan radiologi berjalan normal 24 jam.</div>
+          <div class="kpi-glass rounded-3xl p-5 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">📌 Memo Ruang Radiologi</div>
+            <div id="tvMemoBox" class="text-sm text-amber-50 leading-relaxed whitespace-pre-line font-medium">Pelayanan Instalasi Radiologi RSUD Sinjai berjalan normal 24 jam.</div>
           </div>
         </div>
       </div>
 
-      <div class="text-center text-[11px] text-slate-400 pt-2 border-t border-white/10">
-        Mode TV Wallboard &bull; Pembaruan otomatis setiap 30 detik &bull; SIRadSINJAI RSUD Sinjai
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-2 border-t border-white/10">
+        <span>Mode TV Wallboard &bull; Instalasi Radiologi RSUD Sinjai</span>
+        <span id="tvLastSyncInfo">Pembaruan otomatis setiap 30 detik &bull; Tekan Esc untuk keluar</span>
       </div>
     </div>
   </div>
@@ -1307,6 +1347,17 @@
           </div>`;
       }
 
+      // Simpan snapshot terstruktur untuk Mode TV Wallboard (bukan scraping teks datar!)
+      window.__siradTvData = Object.assign(window.__siradTvData || {}, {
+        todayDate: `${hariId}, ${now.getDate()} ${blnId} ${now.getFullYear()}`,
+        docJ1, docJ2, docTag,
+        curShift,
+        shifts: { P: buckets.P.slice(), S: buckets.S.slice(), M: buckets.M.slice() },
+        alerts: alerts.slice(),
+        assets: Array.isArray(invAssets) ? invAssets.slice() : [],
+        uptimePct
+      });
+
       // --- 3. RINGKASAN MUTU STARKES (NUMBERFLOW) & MEMO ---
       const eps = readLS('radrekap_akred_ep_v1', null);
       let starkesPct = 91.7;
@@ -1436,132 +1487,194 @@
     };
 
     /* ===================================================================== */
-    /* MINI GRAFIK TREN 7 HARI & KOMPOSISI MODALITAS (PURE SVG GLASS BENTO)  */
+    /* MINI GRAFIK TREN (PER TANGGAL vs PER BULAN) & KOMPOSISI MODALITAS     */
+    /* 100% TERSINKRON DARI MODUL 1 (ZERO DATA PALSU / ZERO MULTIPLIER)      */
     /* ===================================================================== */
+    const MOD_PALETTE = ['#65a30d', '#0284c7', '#0d9488', '#6366f1', '#d97706', '#e11d48', '#8b5cf6', '#14b8a6'];
+    let trendMode = 'auto'; // 'auto' | 'day' | 'month'
+
+    const setTrendMode = (m) => {
+      trendMode = (m === 'month' || m === 'day') ? m : 'auto';
+      renderMiniAnalytics();
+    };
+
+    const parseSyncedModalities = (simrs) => {
+      if (simrs && Array.isArray(simrs.modalities) && simrs.modalities.length) {
+        const cleaned = simrs.modalities
+          .map((x, idx) => ({
+            label: String(x.mod || x.name || x.label || x.modalitas || `Modalitas ${idx + 1}`).trim(),
+            val: Number(x.total ?? x.count ?? x.val ?? 0),
+            omzet: Number(x.omzet || 0),
+            color: MOD_PALETTE[idx % MOD_PALETTE.length]
+          }))
+          .filter(x => x.val > 0)
+          .sort((a, b) => b.val - a.val);
+        if (cleaned.length) {
+          // Gabung item ke-6 dst ke 'Lainnya' bila > 6 modalitas agar donut rapi
+          if (cleaned.length > 6) {
+            const top5 = cleaned.slice(0, 5);
+            const restVal = cleaned.slice(5).reduce((s, r) => s + r.val, 0);
+            const restOmz = cleaned.slice(5).reduce((s, r) => s + r.omzet, 0);
+            top5.push({ label: 'Lainnya', val: restVal, omzet: restOmz, color: MOD_PALETTE[5] });
+            return top5;
+          }
+          return cleaned;
+        }
+      }
+      if (simrs && simrs.modalities && typeof simrs.modalities === 'object' && !Array.isArray(simrs.modalities)) {
+        const entries = Object.entries(simrs.modalities)
+          .map(([k, v], idx) => ({
+            label: k,
+            val: Number(typeof v === 'object' && v ? (v.total ?? v.count ?? 0) : v || 0),
+            omzet: Number(typeof v === 'object' && v ? (v.omzet || 0) : 0),
+            color: MOD_PALETTE[idx % MOD_PALETTE.length]
+          }))
+          .filter(x => x.val > 0)
+          .sort((a, b) => b.val - a.val);
+        if (entries.length) return entries;
+      }
+      return [];
+    };
+
     const renderMiniAnalytics = () => {
       const bridge = readLS(BRIDGE_KEY, null);
       const simrs = bridge && bridge.simrsSummary ? bridge.simrsSummary : null;
-      const baseTotal = Number((simrs && (simrs.totalExams ?? simrs.pemeriksaan)) || 12);
+      const baseTotal = Number((simrs && (simrs.totalExams ?? simrs.pemeriksaan)) || 0);
+      const dailySeries = (simrs && Array.isArray(simrs.dailySeries)) ? simrs.dailySeries : [];
+      const monthlySeries = (simrs && Array.isArray(simrs.monthlySeries)) ? simrs.monthlySeries : [];
 
-      // 7-day trend points (hydrate from dailyCounts if available, else smooth realistic distribution)
-      const now = new Date();
-      const dayLabels = [];
-      const hariShort = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(now.getTime() - i * 86400000);
-        dayLabels.push(`${hariShort[d.getDay()]} ${d.getDate()}`);
+      // Auto pilih: Per Bulan jika data lintas > 1 bulan, Per Tanggal jika <= 1 bulan
+      const effMode = trendMode === 'auto'
+        ? (monthlySeries.length > 1 ? 'month' : 'day')
+        : trendMode;
+
+      const btnDay = document.getElementById('btnGranDay');
+      const btnMonth = document.getElementById('btnGranMonth');
+      if (btnDay && btnMonth) {
+        btnDay.className = 'px-2 py-0.5 rounded-md transition cursor-pointer ' + (effMode === 'day' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900');
+        btnMonth.className = 'px-2 py-0.5 rounded-md transition cursor-pointer ' + (effMode === 'month' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900');
       }
-      let series = (simrs && Array.isArray(simrs.daily7) && simrs.daily7.length === 7)
-        ? simrs.daily7.map(Number)
-        : [0.68, 0.92, 0.85, 1.12, 0.98, 1.24, 1.18].map(f => Math.max(1, Math.round((Math.max(baseTotal, 14) / 7) * f * 3.5)));
 
-      const avg = series.reduce((a, b) => a + b, 0) / series.length;
-      const deltaPct = series[0] > 0 ? Math.round(((series[6] - series[0]) / series[0]) * 100) : 0;
-      NumberFlow.render('trendAvgFlow', Math.round(avg), { suffix: ' /hr' });
+      const activeSeries = effMode === 'month'
+        ? monthlySeries.slice(-12).map(x => ({ label: x.label || x.month, val: Number(x.count || 0), key: x.month }))
+        : dailySeries.slice(-14).map(x => ({ label: x.label || x.date, val: Number(x.count || 0), key: x.date }));
+
+      const titleEl = document.getElementById('trendTitle');
+      const subEl = document.getElementById('trendSubtitle');
+      const avgLblEl = document.getElementById('trendAvgLabel');
       const dBadge = document.getElementById('trendDeltaBadge');
-      if (dBadge) {
-        dBadge.textContent = `${deltaPct >= 0 ? '+' : ''}${deltaPct}%`;
-        dBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border ' + (deltaPct >= 0 ? 'bg-lime-100 text-lime-800 border-lime-200' : 'bg-rose-100 text-rose-800 border-rose-200');
-      }
-
-      const maxV = Math.max(...series, 10) * 1.18;
-      const W = 520, H = 112, padL = 16, padR = 16, padT = 16, padB = 24;
-      const pts = series.map((v, i) => {
-        const x = padL + (i / 6) * (W - padL - padR);
-        const y = padT + (1 - v / maxV) * (H - padT - padB);
-        return { x, y, v, lbl: dayLabels[i] };
-      });
-      const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      const areaD = `${lineD} L${pts[pts.length - 1].x.toFixed(1)},${H - padB} L${pts[0].x.toFixed(1)},${H - padB} Z`;
       const svgTrend = document.getElementById('trendChartSvg');
-      if (svgTrend) {
-        svgTrend.innerHTML = `
-          <svg viewBox="0 0 ${W} ${H}" class="w-full h-28 overflow-visible">
-            <defs>
-              <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#65a30d" stop-opacity="0.34"/>
-                <stop offset="100%" stop-color="#65a30d" stop-opacity="0.02"/>
-              </linearGradient>
-            </defs>
-            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#cbd5e1" stroke-dasharray="3 3" stroke-width="1"/>
-            <path d="${areaD}" fill="url(#trendGrad)"/>
-            <path d="${lineD}" fill="none" stroke="#4d7c0f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            ${pts.map(p => `
-              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffffff" stroke="#4d7c0f" stroke-width="2.2"/>
-              <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">${p.v}</text>
-              <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748b">${p.lbl}</text>
-            `).join('')}
-          </svg>`;
+
+      if (titleEl) titleEl.textContent = effMode === 'month' ? 'Tren Pemeriksaan Per Bulan' : 'Tren Pemeriksaan Per Tanggal';
+      if (avgLblEl) avgLblEl.textContent = effMode === 'month' ? 'Rata-rata / Bulan' : 'Rata-rata / Tanggal';
+
+      if (activeSeries.length >= 1) {
+        const vals = activeSeries.map(p => p.val);
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const firstV = vals[0], lastV = vals[vals.length - 1];
+        const deltaPct = firstV > 0 ? Math.round(((lastV - firstV) / firstV) * 100) : 0;
+        NumberFlow.render('trendAvgFlow', Math.round(avg), { suffix: effMode === 'month' ? ' /bln' : ' /tgl' });
+        if (dBadge) {
+          dBadge.textContent = activeSeries.length > 1 ? `${deltaPct >= 0 ? '+' : ''}${deltaPct}%` : `${activeSeries.length} periode`;
+          dBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border ' + (deltaPct >= 0 ? 'bg-lime-100 text-lime-800 border-lime-200' : 'bg-rose-100 text-rose-800 border-rose-200');
+        }
+        if (subEl) {
+          const spanTxt = `${activeSeries[0].label} – ${activeSeries[activeSeries.length - 1].label}`;
+          subEl.textContent = effMode === 'month'
+            ? `Periode Bulanan: ${spanTxt} (${monthlySeries.length} bulan • ${fmtNum(baseTotal)} tindakan)`
+            : `Periode Tanggal: ${spanTxt} (${dailySeries.length} hari aktif • ${fmtNum(baseTotal)} tindakan)`;
+        }
+
+        const maxV = Math.max(...vals, 5) * 1.22;
+        const W = 540, H = 122, padL = 22, padR = 22, padT = 18, padB = 26;
+        const nPts = activeSeries.length;
+        const pts = activeSeries.map((item, i) => {
+          const x = nPts === 1 ? W / 2 : padL + (i / (nPts - 1)) * (W - padL - padR);
+          const y = padT + (1 - item.val / maxV) * (H - padT - padB);
+          return { x, y, v: item.val, lbl: item.label };
+        });
+        const showStep = nPts > 10 ? 2 : 1;
+        const strokeColor = effMode === 'month' ? '#0284c7' : '#4d7c0f';
+        const gradColor = effMode === 'month' ? '#0ea5e9' : '#65a30d';
+        const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const areaD = nPts > 1 ? `${lineD} L${pts[pts.length - 1].x.toFixed(1)},${H - padB} L${pts[0].x.toFixed(1)},${H - padB} Z` : '';
+        if (svgTrend) {
+          svgTrend.innerHTML = `
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-32 overflow-visible">
+              <defs>
+                <linearGradient id="trendGradDyn" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${gradColor}" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="${gradColor}" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#cbd5e1" stroke-dasharray="3 3" stroke-width="1"/>
+              ${areaD ? `<path d="${areaD}" fill="url(#trendGradDyn)"/>` : ''}
+              ${nPts > 1 ? `<path d="${lineD}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+              ${pts.map((p, i) => `
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#ffffff" stroke="${strokeColor}" stroke-width="2.2"/>
+                ${(i % showStep === 0 || i === nPts - 1) ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">${fmtNum(p.v)}</text>` : ''}
+                ${(i % showStep === 0 || i === nPts - 1) ? `<text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9" font-weight="600" fill="#64748b">${p.lbl}</text>` : ''}
+              `).join('')}
+            </svg>`;
+        }
+      } else {
+        // Jujur menampilkan instruksi sinkronisasi daripada mengarang angka palsu
+        NumberFlow.render('trendAvgFlow', 0);
+        if (dBadge) {
+          dBadge.textContent = baseTotal > 0 ? 'Perlu Re-Sync' : 'Belum Ada Data';
+          dBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        }
+        if (subEl) {
+          subEl.textContent = baseTotal > 0
+            ? `Terdeteksi ${fmtNum(baseTotal)} tindakan di Modul 1 — buka Modul 1 sekali untuk menyegarkan rincian Tanggal & Bulan.`
+            : 'Impor data SIMRS di Modul 1 untuk menampilkan grafik tren per tanggal dan per bulan asli.';
+        }
+        if (svgTrend) {
+          svgTrend.innerHTML = `
+            <div class="rounded-xl bg-white/70 border border-dashed border-slate-300/90 px-4 py-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="text-slate-600">
+                <div class="font-bold text-slate-800">${baseTotal > 0 ? `Data ${fmtNum(baseTotal)} tindakan siap disinkronkan rincian Tanggal & Bulannya` : 'Belum ada data harian/bulanan SIMRS'}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Buka Modul 1 (Rekapitulasi) agar grafik <strong>Per Tanggal</strong> &amp; <strong>Per Bulan</strong> otomatis tersinkron 100% akurat.</div>
+              </div>
+              <button type="button" onclick="RadHub.open('m1','mod=modul1&tab=modalitas')" class="px-3 py-1.5 rounded-xl bg-lime-600 hover:bg-lime-700 text-white font-bold text-xs cursor-pointer shrink-0">Sinkron dari Modul 1 &rarr;</button>
+            </div>`;
+        }
       }
 
-      // Modality Composition Donut (flexible parser with graceful fallback)
-      const parseMods = () => {
-        if (simrs && simrs.modalities && typeof simrs.modalities === 'object') {
-          let xray = 0, ct = 0, usg = 0, other = 0;
-          const entries = Array.isArray(simrs.modalities)
-            ? simrs.modalities.map(x => [x.name || x.label || x.modalitas || '', Number(x.count ?? x.total ?? x.val ?? 0)])
-            : Object.entries(simrs.modalities).map(([k, v]) => [k, Number(typeof v === 'object' && v ? (v.count ?? v.total ?? 0) : v || 0)]);
-          entries.forEach(([k, v]) => {
-            const lk = String(k).toLowerCase();
-            if (!v || isNaN(v)) return;
-            if (lk.includes('ct')) ct += v;
-            else if (lk.includes('usg') || lk.includes('ultra')) usg += v;
-            else if (lk.includes('x') || lk.includes('foto') || lk.includes('rontgen') || lk.includes('polos') || lk.includes('cr') || lk.includes('dr')) xray += v;
-            else other += v;
-          });
-          if (xray + ct + usg + other > 0) {
-            return [
-              { label: 'Foto Polos / X-Ray', val: xray, color: '#65a30d' },
-              { label: 'CT-Scan', val: ct, color: '#0284c7' },
-              { label: 'USG Doppler', val: usg, color: '#0d9488' },
-              { label: 'Kontras & Lainnya', val: other, color: '#6366f1' }
-            ];
-          }
-        }
-        const tot = Math.max(12, baseTotal);
-        const xray = Math.round(tot * 0.50);
-        const ct = Math.round(tot * 0.25);
-        const usg = Math.round(tot * 0.17);
-        const other = Math.max(1, tot - xray - ct - usg);
-        return [
-          { label: 'Foto Polos / X-Ray', val: xray, color: '#65a30d' },
-          { label: 'CT-Scan', val: ct, color: '#0284c7' },
-          { label: 'USG Doppler', val: usg, color: '#0d9488' },
-          { label: 'Kontras & Lainnya', val: other, color: '#6366f1' }
-        ];
-      };
-      const mods = parseMods();
-      const sumM = mods.reduce((s, m) => s + m.val, 0) || 1;
+      // Modality Composition Donut (100% real dari Modul 1 m.mod!)
+      const mods = parseSyncedModalities(simrs);
+      window.__siradTvData = Object.assign(window.__siradTvData || {}, { modalities: mods, totalExams: baseTotal });
+      const sumM = mods.reduce((s, m) => s + m.val, 0);
       const r = 42, cx = 56, cy = 56, circ = 2 * Math.PI * r;
       let offset = 0;
-      const arcs = mods.map(m => {
+      const arcs = sumM > 0 ? mods.map(m => {
         const dash = (m.val / sumM) * circ;
         const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${m.color}" stroke-width="14" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"/>`;
         offset += dash;
         return el;
-      }).join('');
+      }).join('') : '';
       const donutEl = document.getElementById('modalityDonutSvg');
       if (donutEl) {
         donutEl.innerHTML = `
           <svg viewBox="0 0 112 112" class="w-28 h-28">
-            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="14" opacity="0.6"/>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="14" opacity="0.65"/>
             ${arcs}
-            <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${sumM}</text>
+            <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="${sumM >= 10000 ? '13' : '15'}" font-weight="800" fill="#0f172a">${fmtNum(sumM)}</text>
             <text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">TINDAKAN</text>
           </svg>`;
       }
       const legEl = document.getElementById('modalityLegend');
       if (legEl) {
-        legEl.innerHTML = mods.map(m => {
-          const pct = Math.round((m.val / sumM) * 100);
+        legEl.innerHTML = mods.length ? mods.map(m => {
+          const pct = sumM > 0 ? ((m.val / sumM) * 100).toFixed(1) : '0.0';
           return `<div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${m.color}"></span>
-              <span class="font-semibold text-slate-700 truncate">${m.label}</span>
+              <span class="font-semibold text-slate-700 truncate" title="${m.label}">${m.label}</span>
             </div>
-            <span class="font-mono font-bold text-slate-900 shrink-0">${m.val} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+            <span class="font-mono font-bold text-slate-900 shrink-0">${fmtNum(m.val)} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
           </div>`;
-        }).join('');
+        }).join('') : '<div class="text-slate-400 text-xs py-4">Buka Modul 1 untuk memuat komposisi modalitas asli.</div>';
       }
     };
 
@@ -1673,10 +1786,11 @@
       NumberFlow.render('tvClockFlow', 0, { rawString: `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`, fast: true });
       const sb = document.getElementById('heroShiftBadge');
       const ds = document.getElementById('heroDateSub');
+      const per = document.getElementById('heroPeriodBadge');
       if (sb && document.getElementById('tvShiftLabel')) document.getElementById('tvShiftLabel').textContent = sb.textContent;
       if (ds && document.getElementById('tvDateLabel')) document.getElementById('tvDateLabel').textContent = ds.textContent;
+      if (per && document.getElementById('tvPeriodPill')) document.getElementById('tvPeriodPill').textContent = per.textContent;
 
-      // Read clean formatted value from NumberFlow dataset.nfLast (never raw digit-reel textContent!)
       const readClean = (id) => {
         const el = document.getElementById(id);
         if (!el) return '-';
@@ -1685,6 +1799,8 @@
       const setTvText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       setTvText('tvKpiExams', readClean('kpiExams'));
       setTvText('tvKpiVisits', readClean('kpiVisits'));
+      setTvText('tvKpiBilling', readClean('kpiBilling'));
+      setTvText('tvKpiPl3', readClean('kpiPl3'));
       setTvText('tvKpiTat', readClean('kpiTat'));
       setTvText('tvKpiSla', readClean('kpiSla'));
       setTvText('tvKpiUptime', readClean('stripUptime'));
@@ -1692,26 +1808,113 @@
       setTvText('tvKpiStarkes', readClean('radarStarkesPct'));
       setTvText('tvKpiStaff', readClean('kpiStaff'));
 
-      // Render high-contrast dark-glass duty rows from radarShiftBody text
-      const shiftSrc = document.getElementById('radarShiftBody');
-      const tvDuty = document.getElementById('tvDutyBox');
-      if (shiftSrc && tvDuty) {
-        const rows = Array.from(shiftSrc.children).map(ch => {
-          const text = ch.innerText.replace(/\s+/g, ' ').trim();
-          const isAktif = text.includes('AKTIF') || text.includes('Jaga');
-          return `<div class="rounded-2xl px-4 py-3 border ${isAktif ? 'bg-lime-400/15 border-lime-400/45 text-white' : 'bg-white/10 border-white/15 text-slate-100'} font-medium leading-snug">${text}</div>`;
-        }).join('');
-        tvDuty.innerHTML = rows || '<div class="text-slate-300">Jadwal dinas hari ini siap.</div>';
+      const tv = window.__siradTvData || {};
+      setTvText('tvDutyDateBadge', tv.todayDate || '-');
+
+      // 1. Structured Doctor Cards (J1 & J2 terpisah jelas!)
+      const docGrid = document.getElementById('tvDoctorsGrid');
+      if (docGrid) {
+        docGrid.innerHTML = `
+          <div class="rounded-2xl p-3.5 bg-gradient-to-br from-lime-400/20 to-emerald-500/10 border border-lime-400/45">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-lime-400 text-slate-950 text-[10px] font-extrabold uppercase">DOKTER JAGA 1</span>
+              <span class="text-[10.5px] font-bold text-lime-200">${tv.docTag || 'Utama'}</span>
+            </div>
+            <div class="text-base font-extrabold text-white mt-2 leading-snug">${tv.docJ1 || 'dr. Muh. Iqbal, M.Kes, Sp.Rad'}</div>
+          </div>
+          <div class="rounded-2xl p-3.5 bg-white/10 border border-white/15">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-sky-400/25 text-sky-200 border border-sky-400/35 text-[10px] font-extrabold uppercase">DOKTER JAGA 2</span>
+              <span class="text-[10.5px] font-semibold text-slate-300">Pendamping</span>
+            </div>
+            <div class="text-base font-bold text-slate-100 mt-2 leading-snug">${tv.docJ2 || 'dr. Asnita Arif, Sp.Rad'}</div>
+          </div>`;
       }
 
-      const alertSrc = document.getElementById('radarAlertList');
-      const tvAlert = document.getElementById('tvAlertBox');
-      if (alertSrc && tvAlert) {
-        const rows = Array.from(alertSrc.children).map(ch => {
-          const text = ch.innerText.replace(/\s+/g, ' ').trim();
-          return `<div class="rounded-xl px-3.5 py-2.5 bg-white/10 border border-white/15 text-slate-100 font-semibold">${text}</div>`;
+      // 2. Structured Shift Cards (Pagi, Sore, Malam terpisah & sorotan shift aktif!)
+      const shiftList = document.getElementById('tvShiftsList');
+      if (shiftList) {
+        const shifts = tv.shifts || { P: [], S: [], M: [] };
+        const defs = [
+          { code: 'P', icon: '☀️', title: 'SHIFT PAGI', jam: '07:00 – 14:00', badge: 'bg-teal-400/25 text-teal-200 border-teal-400/40', names: shifts.P || [] },
+          { code: 'S', icon: '🌤️', title: 'SHIFT SORE', jam: '14:00 – 21:00', badge: 'bg-sky-400/25 text-sky-200 border-sky-400/40', names: shifts.S || [] },
+          { code: 'M', icon: '🌙', title: 'SHIFT MALAM', jam: '21:00 – 07:00', badge: 'bg-indigo-400/25 text-indigo-200 border-indigo-400/40', names: shifts.M || [] }
+        ];
+        shiftList.innerHTML = defs.map(d => {
+          const active = tv.curShift === d.code;
+          return `
+            <div class="rounded-2xl px-4 py-3 border transition ${active ? 'bg-lime-400/20 border-lime-400/60 shadow-lg shadow-lime-500/10' : 'bg-white/10 border-white/15'}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold ${d.badge}">${d.icon} ${d.title}</span>
+                  <span class="text-[11px] font-mono text-slate-300">${d.jam}</span>
+                </div>
+                ${active ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-lime-400 text-slate-950 text-[10px] font-extrabold uppercase"><span class="w-1.5 h-1.5 rounded-full bg-slate-950 animate-ping"></span>Sedang Bertugas</span>' : ''}
+              </div>
+              <div class="text-sm sm:text-base font-bold ${active ? 'text-white' : 'text-slate-200'} mt-2 leading-snug">
+                ${d.names.length ? d.names.join(' • ') : '<span class="text-slate-400 font-normal">Belum terjadwal</span>'}
+              </div>
+            </div>`;
         }).join('');
-        tvAlert.innerHTML = rows || '<div class="text-emerald-300 font-semibold">Semua peralatan &amp; logistik dalam kondisi aman.</div>';
+      }
+
+      // 3. Modality Breakdown Bars (100% synced from Modul 1)
+      const modBox = document.getElementById('tvModalityBars');
+      const mods = Array.isArray(tv.modalities) ? tv.modalities : [];
+      const modSum = mods.reduce((s, m) => s + m.val, 0);
+      setTvText('tvModTotalBadge', `${fmtNum(modSum)} tindakan`);
+      if (modBox) {
+        modBox.innerHTML = mods.length ? mods.map(m => {
+          const pct = modSum > 0 ? ((m.val / modSum) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs gap-2">
+                <span class="font-bold text-slate-100 truncate">${m.label}</span>
+                <span class="font-mono font-bold text-white shrink-0">${fmtNum(m.val)} <span class="text-slate-400">(${pct.toFixed(1)}%)</span></span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full" style="width:${Math.max(2, pct).toFixed(1)}%; background:${m.color}"></div>
+              </div>
+            </div>`;
+        }).join('') : '<div class="text-xs text-slate-400 py-4">Buka Modul 1 untuk menyinkronkan komposisi modalitas.</div>';
+      }
+
+      // 4. Equipment Readiness Grid
+      const eqBox = document.getElementById('tvEquipmentGrid');
+      if (eqBox) {
+        const list = (Array.isArray(tv.assets) && tv.assets.length)
+          ? tv.assets.slice(0, 6).map(a => ({ nama: a.nama, ok: !(a.kondisi === 'Downtime / Rusak' || a.kondisi === 'Dalam Perbaikan'), status: a.kondisi || 'Siap' }))
+          : [
+              { nama: 'CT-Scan 16 Slice', ok: true, status: 'Siap Pakai' },
+              { nama: 'DR X-Ray Stasioner', ok: true, status: 'Siap Pakai' },
+              { nama: 'USG 4D Doppler', ok: true, status: 'Siap Pakai' },
+              { nama: 'Mobile X-Ray IGD', ok: true, status: 'Siap Pakai' }
+            ];
+        eqBox.innerHTML = list.map(a => `
+          <div class="rounded-xl px-3 py-2 border ${a.ok ? 'bg-emerald-400/15 border-emerald-400/30' : 'bg-rose-500/20 border-rose-400/50'}">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full shrink-0 ${a.ok ? 'bg-emerald-400' : 'bg-rose-400 animate-pulse'}"></span>
+              <span class="text-[11px] font-bold text-white truncate">${a.nama}</span>
+            </div>
+            <div class="text-[10px] ${a.ok ? 'text-emerald-200' : 'text-rose-200 font-bold'} mt-0.5 truncate">${a.status}</div>
+          </div>`).join('');
+      }
+
+      // 5. Structured Alert Cards
+      const tvAlert = document.getElementById('tvAlertBox');
+      const alerts = Array.isArray(tv.alerts) ? tv.alerts : [];
+      const alertCnt = document.getElementById('tvAlertCount');
+      if (alertCnt) {
+        alertCnt.textContent = alerts.length ? `${alerts.length} Perhatian` : 'Semua Aman';
+        alertCnt.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (alerts.length ? 'bg-rose-500/25 text-rose-200 border border-rose-400/40' : 'bg-emerald-500/20 text-emerald-200');
+      }
+      if (tvAlert) {
+        tvAlert.innerHTML = alerts.length ? alerts.slice(0, 4).map(a => `
+          <div class="rounded-xl px-3.5 py-2.5 border ${a.level === 'rose' ? 'bg-rose-500/20 border-rose-400/45 text-rose-100' : 'bg-amber-400/15 border-amber-400/40 text-amber-100'}">
+            <div class="font-bold text-xs">${a.title}</div>
+            <div class="text-[10.5px] opacity-85 mt-0.5">${a.sub}</div>
+          </div>`).join('')
+          : '<div class="rounded-xl px-3.5 py-3 bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 font-semibold text-xs">Tidak ada stok kritis, alat downtime, atau izin jatuh tempo hari ini.</div>';
       }
 
       const memoVal = (document.getElementById('radarMemoInput')?.value || '').trim();
@@ -1725,7 +1928,7 @@
       if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
       syncTvOverlay();
       clearInterval(tvTimer);
-      tvTimer = setInterval(() => { hydrateHeroKpis(); hydrateOperationalRadar(); syncTvOverlay(); }, 30000);
+      tvTimer = setInterval(() => { hydrateHeroKpis(); hydrateOperationalRadar(); renderMiniAnalytics(); syncTvOverlay(); }, 30000);
     };
 
     const closeTvMode = () => {
@@ -1897,7 +2100,7 @@
       login, logout, togglePass,
       openCmd, closeCmd, filterCmd, execCmd,
       openTvMode, closeTvMode, toggleTvFullscreen,
-      quickSync, installPwa
+      setTrendMode, quickSync, installPwa
     });
 
     document.addEventListener('DOMContentLoaded', () => {

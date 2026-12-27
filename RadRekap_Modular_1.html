@@ -3399,7 +3399,11 @@
       if (!s || s === '-' || s.toLowerCase() === 'null') return null;
       let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
       if (m) {
-        const d = new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+        let p1 = +m[1], p2 = +m[2];
+        // Default Indonesia DD/MM/YYYY; otomatis tukar jika format MM/DD/YYYY (p2 > 12 dan p1 <= 12)
+        const day = (p2 > 12 && p1 <= 12) ? p2 : p1;
+        const mon = (p2 > 12 && p1 <= 12) ? p1 : p2;
+        const d = new Date(+m[3], mon - 1, day, +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
         return isNaN(d) ? null : d;
       }
       m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
@@ -8066,8 +8070,34 @@
 
     const buildBridgePayload = () => {
       const agg = state.lastAgg;
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      let dailySeries = [];
+      let monthlySeries = [];
+      let dateMin = null;
+      let dateMax = null;
+      if (agg && Array.isArray(agg.dailyKeys) && agg.dailyMap) {
+        const sortedDays = agg.dailyKeys.slice().sort();
+        dateMin = sortedDays[0] || null;
+        dateMax = sortedDays[sortedDays.length - 1] || null;
+        dailySeries = sortedDays.map((dk) => {
+          const parts = dk.split('-');
+          const dd = parts[2] || dk;
+          const mmIdx = Math.max(0, Math.min(11, (Number(parts[1]) || 1) - 1));
+          return { date: dk, label: `${dd} ${MONTHS_SHORT[mmIdx]}`, count: Number(agg.dailyMap[dk] || 0) };
+        });
+        const mMap = {};
+        sortedDays.forEach((dk) => {
+          const mk = dk.slice(0, 7);
+          mMap[mk] = (mMap[mk] || 0) + Number(agg.dailyMap[dk] || 0);
+        });
+        monthlySeries = Object.keys(mMap).sort().map((mk) => {
+          const parts = mk.split('-');
+          const mmIdx = Math.max(0, Math.min(11, (Number(parts[1]) || 1) - 1));
+          return { month: mk, label: `${MONTHS_SHORT[mmIdx]} ${parts[0]}`, count: mMap[mk] };
+        });
+      }
       return {
-        version: '1.0',
+        version: '1.1',
         source: 'RadRekap Modular 1 (Modul 1–4)',
         updatedAt: new Date().toISOString(),
         datasetLabel: $('activeDatasetLabel')?.textContent || '-',
@@ -8088,6 +8118,12 @@
           avgTat: agg.avgTat,
           medTat: agg.medTat,
           slaPct: Number(agg.slaPct.toFixed(1)),
+          dateMin,
+          dateMax,
+          daysCount: dailySeries.length,
+          monthsCount: monthlySeries.length,
+          dailySeries: dailySeries.slice(-90),
+          monthlySeries,
           modalities: agg.modalities.map((m) => ({ mod: m.mod, total: m.total, omzet: Math.round(m.omzet) })),
           carabayar: agg.carabayarList.map((c) => ({ cb: c.cb, count: c.count, alat: Math.round(c.alat), jasa: Math.round(c.jasa), total: Math.round(c.total) })),
           radiologists: agg.radList.map((d) => ({ nama: d.nama, count: d.count, pl3Count: d.pl3Count, jasa: Math.round(d.jasa) }))
