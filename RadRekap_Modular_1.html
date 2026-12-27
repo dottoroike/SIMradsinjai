@@ -3562,17 +3562,51 @@
       } catch { resolve(null); }
     });
 
+    const detectHeaderRow = (matrix) => {
+      if (!Array.isArray(matrix) || !matrix.length) return 0;
+      let bestIdx = 0;
+      let bestScore = -1;
+      const limit = Math.min(15, matrix.length);
+      for (let i = 0; i < limit; i++) {
+        const row = (matrix[i] || []).map((x) => safeStr(x));
+        const nonEmpty = row.filter((x) => x !== '').length;
+        if (nonEmpty < 3) continue;
+        const cm = detectColumnMap(row);
+        const matched = Object.values(cm).filter((v) => v >= 0).length;
+        if (matched > bestScore) {
+          bestScore = matched;
+          bestIdx = i;
+        }
+      }
+      if (bestScore >= 2) return bestIdx;
+      for (let i = 0; i < Math.min(8, matrix.length); i++) {
+        if ((matrix[i] || []).filter((x) => safeStr(x) !== '').length >= 4) return i;
+      }
+      return 0;
+    };
+
     const parseMatrixIntoSimrsRows = (matrix) => {
       if (!Array.isArray(matrix) || matrix.length < 2) return [];
       const hIdx = detectHeaderRow(matrix);
-      const headers = matrix[hIdx] || [];
-      const colMap = autoDetectColumns(headers);
+      const headers = (matrix[hIdx] || []).map((x) => safeStr(x));
+      const colMap = detectColumnMap(headers);
       // Verify it looks like a SIMRS radiology table (must match at least 2 core columns)
-      const matchedCore = ['tglMasuk', 'tindakanNama', 'tindakanId', 'tarifTindakan', 'pasienId', 'noPendaftaran'].filter((k) => colMap[k] >= 0).length;
+      const matchedCore = ['tglMasuk', 'tglPeriksa', 'tindakanNama', 'tindakanId', 'tarifTindakan', 'tarifSatuan', 'pasienId', 'noPendaftaran', 'pendaftaranId', 'dokterRad'].filter((k) => colMap[k] >= 0).length;
       if (matchedCore < 2) return [];
       const dataRows = matrix.slice(hIdx + 1).filter((r) => Array.isArray(r) && r.some((c) => safeStr(c) !== ''));
       return mapMatrixRowsToObjects(dataRows, colMap);
     };
+
+    const waitForXlsx = (ms = 4000) => new Promise((resolve) => {
+      if (typeof XLSX !== 'undefined') { resolve(true); return; }
+      const start = Date.now();
+      const t = setInterval(() => {
+        if (typeof XLSX !== 'undefined' || Date.now() - start >= ms) {
+          clearInterval(t);
+          resolve(typeof XLSX !== 'undefined');
+        }
+      }, 120);
+    });
 
     const parseArrayBufferToSimrsRows = async (fileName, ab) => {
       const ext = (String(fileName || '').split('.').pop() || '').toLowerCase();
@@ -3580,19 +3614,24 @@
       if (ext === 'csv' || ext === 'txt') {
         const text = new TextDecoder('utf-8').decode(new Uint8Array(ab));
         allMapped = parseMatrixIntoSimrsRows(parseDelimited(text));
-      } else if (typeof XLSX !== 'undefined') {
-        const wb = XLSX.read(ab, { type: 'array', cellDates: false });
-        wb.SheetNames.forEach((sn) => {
-          const mat = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' });
-          const rows = parseMatrixIntoSimrsRows(mat);
-          if (rows.length) allMapped = allMapped.concat(rows);
-        });
-      } else if (ext === 'xlsx') {
-        const wb = await readXlsxNative(ab);
-        (wb.sheetNames || []).forEach((sn) => {
-          const rows = parseMatrixIntoSimrsRows(wb.sheets[sn]);
-          if (rows.length) allMapped = allMapped.concat(rows);
-        });
+      } else {
+        await waitForXlsx(3500);
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.read(ab, { type: 'array', cellDates: false });
+          wb.SheetNames.forEach((sn) => {
+            const mat = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' });
+            const rows = parseMatrixIntoSimrsRows(mat);
+            if (rows.length) allMapped = allMapped.concat(rows);
+          });
+        } else if (ext === 'xlsx') {
+          const wb = await readXlsxNative(ab);
+          (wb.sheetNames || []).forEach((sn) => {
+            const rows = parseMatrixIntoSimrsRows(wb.sheets[sn]);
+            if (rows.length) allMapped = allMapped.concat(rows);
+          });
+        } else {
+          throw new Error(`Format .${ext} membutuhkan pustaka SheetJS (pastikan koneksi internet aktif atau simpan sebagai .xlsx/.csv).`);
+        }
       }
       return allMapped;
     };
@@ -3639,6 +3678,7 @@
       const currentSources = { ...(state.simrsSources || {}) };
       let addedCount = 0;
       let addedRows = 0;
+      const errors = [];
       const isDataExt = (name) => /\.(xlsx|xls|csv|txt)$/i.test(String(name || ''));
 
       try {
@@ -3650,15 +3690,19 @@
             const sKey = 'vault:' + (f.driveId || f.id || f.name);
             if (currentSources[sKey] && currentSources[sKey].rows?.length) continue;
             if (f.id) {
-              const blob = await readAdminVaultBlob(f.id);
-              if (blob && typeof blob.arrayBuffer === 'function') {
-                const ab = await blob.arrayBuffer();
-                const rows = await parseArrayBufferToSimrsRows(f.name, ab);
-                if (rows.length) {
-                  currentSources[sKey] = { key: sKey, name: f.name, origin: 'Admin Vault', updatedAt: f.createdAt || new Date().toISOString(), rows };
-                  addedCount++;
-                  addedRows += rows.length;
+              try {
+                const blob = await readAdminVaultBlob(f.id);
+                if (blob && typeof blob.arrayBuffer === 'function') {
+                  const ab = await blob.arrayBuffer();
+                  const rows = await parseArrayBufferToSimrsRows(f.name, ab);
+                  if (rows.length) {
+                    currentSources[sKey] = { key: sKey, name: f.name, origin: 'Admin Vault', updatedAt: f.createdAt || new Date().toISOString(), rows };
+                    addedCount++;
+                    addedRows += rows.length;
+                  }
                 }
+              } catch (vErr) {
+                errors.push(`${f.name}: ${vErr?.message || vErr}`);
               }
             }
           }
@@ -3672,20 +3716,24 @@
               const sKey = 'drive:' + df.driveId;
               const existing = currentSources[sKey];
               if (existing && existing.updatedAt === df.updatedAt && existing.rows?.length) continue;
-              const dl = await window.SiradSync.downloadDriveFile(df.driveId);
-              let rows = [];
-              if (dl.format === 'matrix' && dl.sheets) {
-                (dl.sheetNames || Object.keys(dl.sheets)).forEach((sn) => {
-                  const r = parseMatrixIntoSimrsRows(dl.sheets[sn]);
-                  if (r.length) rows = rows.concat(r);
-                });
-              } else if (dl.format === 'base64' && dl.base64) {
-                rows = await parseArrayBufferToSimrsRows(dl.fileName || df.name, base64ToArrayBuffer(dl.base64));
-              }
-              if (rows.length) {
-                currentSources[sKey] = { key: sKey, name: df.name, origin: 'Google Drive', updatedAt: df.updatedAt || new Date().toISOString(), rows };
-                addedCount++;
-                addedRows += rows.length;
+              try {
+                const dl = await window.SiradSync.downloadDriveFile(df.driveId);
+                let rows = [];
+                if (dl.format === 'matrix' && dl.sheets) {
+                  (dl.sheetNames || Object.keys(dl.sheets)).forEach((sn) => {
+                    const r = parseMatrixIntoSimrsRows(dl.sheets[sn]);
+                    if (r.length) rows = rows.concat(r);
+                  });
+                } else if (dl.format === 'base64' && dl.base64) {
+                  rows = await parseArrayBufferToSimrsRows(dl.fileName || df.name, base64ToArrayBuffer(dl.base64));
+                }
+                if (rows.length) {
+                  currentSources[sKey] = { key: sKey, name: df.name, origin: 'Google Drive', updatedAt: df.updatedAt || new Date().toISOString(), rows };
+                  addedCount++;
+                  addedRows += rows.length;
+                }
+              } catch (fErr) {
+                errors.push(`${df.name}: ${fErr?.message || fErr}`);
               }
             }
           } catch (driveErr) {
@@ -3697,6 +3745,8 @@
           await saveSimrsSourcesToIdb(currentSources);
           rebuildFromSources(currentSources, true);
           toast(`Otomatis memuat ${addedCount} file baru (${fmtNum(addedRows)} baris) dari Drive/Vault ✓`);
+        } else if (errors.length && notify) {
+          toast(`Sebagian file gagal dibaca: ${errors[0]}`, 'warn');
         } else if (notify) {
           const totFiles = Object.keys(currentSources).length;
           toast(totFiles > 0 ? `Data sudah mutakhir (${totFiles} file tersinkron).` : 'Belum ditemukan file Excel/CSV SIMRS di folder Drive 01_Rekapitulasi_SIMRS.', totFiles === 0 ? 'warn' : 'info');
@@ -3718,6 +3768,7 @@
       const mergeMode = isChecked('importMergeMode');
       const nextSources = mergeMode ? { ...(state.simrsSources || {}) } : {};
       let okFiles = 0; let totalRows = 0;
+      const failMsgs = [];
       for (const f of files) {
         try {
           const ab = await f.arrayBuffer();
@@ -3727,16 +3778,21 @@
             nextSources[sKey] = { key: sKey, name: f.name, origin: 'Import Multi-File', updatedAt: new Date().toISOString(), rows };
             okFiles++;
             totalRows += rows.length;
+          } else {
+            failMsgs.push(`${f.name} (kolom SIMRS tidak terdeteksi)`);
           }
-        } catch {}
+        } catch (err) {
+          failMsgs.push(`${f.name}: ${err?.message || err}`);
+        }
       }
       if (okFiles > 0) {
         await saveSimrsSourcesToIdb(nextSources);
         rebuildFromSources(nextSources, true);
         closeImport();
-        toast(`Berhasil memuat & menyimpan permanen ${okFiles} file (${fmtNum(totalRows)} baris) ✓`);
+        toast(`Berhasil memuat & menyimpan permanen ${okFiles}/${files.length} file (${fmtNum(totalRows)} baris) ✓`);
+        if (failMsgs.length) toast(`Catatan: ${failMsgs.join('; ')}`, 'warn');
       } else {
-        setImportStatus('Tidak ditemukan tabel SIMRS valid pada file yang dipilih.', 'error');
+        setImportStatus(`Gagal membaca file: ${failMsgs.join(' | ') || 'Format kolom SIMRS tidak terdeteksi.'}`, 'error');
       }
     };
 
