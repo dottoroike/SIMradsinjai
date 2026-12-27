@@ -86,8 +86,6 @@
     @view-transition { navigation: auto; }
     html { overflow-y: scroll; scrollbar-gutter: stable; }
     header { min-height: 54px; view-transition-name: sirad-header; }
-    main { animation: siradFadeIn 0.16s ease-out; }
-    @keyframes siradFadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
     /* 10 Ambient Mood Colors (default: lime khas RSUD Sinjai, synced across all pages) */
     html[data-mood="lime"],     body[data-mood="lime"]     { background: linear-gradient(135deg, #f3f9e8 0%, #f6f8fa 52%, #e9f5d8 100%) !important; }

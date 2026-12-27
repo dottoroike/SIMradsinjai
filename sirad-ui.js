@@ -67,9 +67,23 @@
   }
 
   /* -------------------------------------------------------------------------
-   * 3. SMOOTH PAGE TRANSITIONS BETWEEN MODULES
+   * 3. ZERO-BLINK SMOOTH NAVIGATION & HOVER PREFETCH BETWEEN MODULES
    * ------------------------------------------------------------------------- */
   let isNavigating = false;
+  const prefetchedUrls = new Set();
+
+  function prefetchUrl(href) {
+    if (!href || prefetchedUrls.has(href)) return;
+    prefetchedUrls.add(href);
+    try {
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.as = 'document';
+      link.href = href;
+      document.head.appendChild(link);
+    } catch (e) {}
+  }
+
   function navigate(url) {
     if (!url || isNavigating) return;
     if (global.SiradDrive && typeof global.SiradDrive.navigate === 'function') {
@@ -80,15 +94,21 @@
     const bar = document.getElementById('siradNavProgress');
     if (bar) {
       bar.style.opacity = '1';
-      bar.style.width = '78%';
+      bar.style.width = '82%';
     }
-    document.body.classList.add('sirad-leaving');
-    setTimeout(() => {
-      window.location.href = url;
-    }, 140);
+    window.location.href = url;
   }
 
   function bindSmoothLinks() {
+    document.addEventListener('pointerenter', (e) => {
+      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (href && !href.startsWith('#') && !href.startsWith('http://') && !href.startsWith('https://') && !href.startsWith('javascript:')) {
+        prefetchUrl(a.href);
+      }
+    }, true);
+
     document.addEventListener('click', (e) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
@@ -98,13 +118,15 @@
       if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('http://') || href.startsWith('https://')) {
         return;
       }
-      e.preventDefault();
-      navigate(a.href);
+      const bar = document.getElementById('siradNavProgress');
+      if (bar) {
+        bar.style.opacity = '1';
+        bar.style.width = '82%';
+      }
     });
 
     window.addEventListener('pageshow', () => {
       isNavigating = false;
-      document.body.classList.remove('sirad-leaving');
       const bar = document.getElementById('siradNavProgress');
       if (bar) { bar.style.width = '0'; bar.style.opacity = '0'; }
     });
@@ -242,10 +264,6 @@
   function boot() {
     ensureLiquidOrbs();
     applyRoleVisibility();
-    if (document.body) {
-      document.body.classList.add('sirad-entering');
-      setTimeout(() => document.body.classList.remove('sirad-entering'), 360);
-    }
     bindSmoothLinks();
     startAutoNumberFlow();
     window.addEventListener('storage', (ev) => {

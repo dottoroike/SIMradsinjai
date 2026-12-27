@@ -60,8 +60,6 @@
     @view-transition { navigation: auto; }
     html { overflow-y: scroll; scrollbar-gutter: stable; }
     header { min-height: 54px; view-transition-name: sirad-header; }
-    main { animation: siradFadeIn 0.16s ease-out; }
-    @keyframes siradFadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
     /* 10 Ambient Mood Colors (default: lime khas RSUD Sinjai, synced across all pages) */
     html[data-mood="lime"],     body[data-mood="lime"]     { background: linear-gradient(135deg, #f3f9e8 0%, #f6f8fa 52%, #e9f5d8 100%) !important; }
@@ -2743,8 +2741,20 @@
     };
 
     /* =========================================================================
-     * 7. NAVIGATION & PERIOD HELPERS (MODUL 3–4)
+     * 7. DATE/TIME HELPERS & NAVIGATION (MODUL 3–4)
      * ========================================================================= */
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const toDateKey = (d) => (d instanceof Date && !isNaN(d)) ? `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}` : '';
+    const toMonthKey = (d) => (d instanceof Date && !isNaN(d)) ? `${d.getFullYear()}-${pad2(d.getMonth() + 1)}` : '';
+    const fmtDateId = (v) => {
+      if (!v) return '-';
+      if (v instanceof Date && !isNaN(v)) return `${pad2(v.getDate())}/${pad2(v.getMonth() + 1)}/${v.getFullYear()}`;
+      const s = String(v).trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
+    };
+    const fmtTime = (d) => (d instanceof Date && !isNaN(d)) ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}` : '-';
+
     const getActivePeriodLabel = () => {
       if (state.activeModule === 'modul3') {
         const cfg = state.activeStaffSubtab === 'jaga' ? state.jagaCfg : (state.activeStaffSubtab === 'jagaDok' ? state.jagaDokCfg : state.absenCfg);
