@@ -1,11 +1,14 @@
-const CACHE_NAME = 'siradsinjai-pwa-v4';
+const CACHE_NAME = 'siradsinjai-pwa-v5';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './sirad-liquid-glass.css',
+  './sirad-ui.js',
   './sirad-sync.js',
   './vendor/qr-offline.js',
   './RadRekap_Modular_1.html',
+  './RadRekap_Modular_34.html',
   './RadRekap_Modular_2.html',
   './RadRekap_Modular_3.html',
   './RadRekap_Modular_4_Admin.html',

@@ -75,13 +75,19 @@
     html[data-mood="sunset"],   body[data-mood="sunset"]   { background: linear-gradient(135deg, #fdf2ec 0%, #faf6f4 52%, #f9e6dc 100%) !important; }
 
   </style>
+    <link rel="stylesheet" href="sirad-liquid-glass.css" />
+  <script src="sirad-ui.js"></script>
   <script>
     (function(){
       try {
-        var m = localStorage.getItem('radrekap_ambient_mood_v1') || 'lime';
+        var m = localStorage.getItem('radrekap_ambient_mood_v1') || 'liquid';
         document.documentElement.setAttribute('data-mood', m);
-        document.addEventListener('DOMContentLoaded', function(){ document.body.setAttribute('data-mood', m); });
-        if (document.body) document.body.setAttribute('data-mood', m);
+        var sa = sessionStorage.getItem('radrekap_superadmin_v1') === '1' || localStorage.getItem('radrekap_superadmin_v1') === '1';
+        if (sa) document.documentElement.classList.add('is-superadmin');
+        document.addEventListener('DOMContentLoaded', function(){
+          document.body.setAttribute('data-mood', m);
+          if (sa) document.body.classList.add('is-superadmin');
+        });
       } catch(e){}
     })();
   </script>
@@ -104,11 +110,11 @@
         <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100/90 border border-slate-200/80 text-[11px] font-semibold flex-wrap">
               <a href="RadRekap_Modular_1.html?mod=modul1&tab=modalitas" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">1. Rekapitulasi</a>
               <a href="RadRekap_Modular_1.html?mod=modul2" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">2. Pelaporan</a>
-              <a href="RadRekap_Modular_1.html?mod=modul3&sub=master" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">3. Kinerja Staf</a>
-              <a href="RadRekap_Modular_1.html?mod=modul4&tab=standar" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">4. Akreditasi</a>
+              <a href="RadRekap_Modular_34.html?mod=modul3&sub=master" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">3. Kinerja Staf</a>
+              <a href="RadRekap_Modular_34.html?mod=modul4&tab=standar" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">4. Akreditasi</a>
               <span class="px-2.5 py-1 rounded-md bg-indigo-600 text-white shadow-sm whitespace-nowrap">5. Logistik &amp; Inventaris</span>
-              <a href="RadRekap_Modular_3.html?tab=1" class="px-2.5 py-1 rounded-md text-rose-700 hover:bg-rose-50 transition whitespace-nowrap">6. Jasa 🔒</a>
-              <a href="RadRekap_Modular_4_Admin.html?tab=drive&module=logistik" class="px-2.5 py-1 rounded-md text-emerald-700 hover:bg-emerald-50 transition whitespace-nowrap">7. Admin 🔒</a>
+              <a href="RadRekap_Modular_3.html?tab=1" class="superadmin-only px-2.5 py-1 rounded-md text-rose-700 hover:bg-rose-50 transition whitespace-nowrap">6. Jasa 🔒</a>
+              <a href="RadRekap_Modular_4_Admin.html?tab=drive&module=logistik" class="superadmin-only px-2.5 py-1 rounded-md text-emerald-700 hover:bg-emerald-50 transition whitespace-nowrap">7. Admin 🔒</a>
         </div>
       </div>
 
@@ -177,7 +183,7 @@
           <button type="button" onclick="RadMod2.openItemModal()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-teal-600 hover:bg-teal-700 text-white shadow-sm cursor-pointer">+ Tambah Item BHP</button>
           <button type="button" onclick="RadMod2.openMutasiModal()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 cursor-pointer">+ Catat Mutasi</button>
           <button type="button" onclick="RadMod2.openSuhuModal()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer">+ Catat Suhu</button>
-          <a href="RadRekap_Modular_4_Admin.html?tab=drive&module=logistik" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">☁️ Arsip Drive BHP</a>
+          <a href="RadRekap_Modular_4_Admin.html?tab=drive&module=logistik" class="superadmin-only px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">☁️ Arsip Drive BHP</a>
           <button type="button" onclick="RadMod2.resetLogistikDefault()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 cursor-pointer">Reset Default</button>
         </div>
       </div>
@@ -335,7 +341,7 @@
         <div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" onclick="RadMod2.openAssetModal()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm cursor-pointer">+ Tambah Alat</button>
           <button type="button" onclick="RadMod2.openPmModal()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 cursor-pointer">+ Catat PM</button>
-          <a href="RadRekap_Modular_4_Admin.html?tab=drive&module=inventaris" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">☁️ Arsip Kalibrasi &amp; PM</a>
+          <a href="RadRekap_Modular_4_Admin.html?tab=drive&module=inventaris" class="superadmin-only px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">☁️ Arsip Kalibrasi &amp; PM</a>
           <button type="button" onclick="RadMod2.openDowntimeModal()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">+ Lapor Downtime</button>
           <button type="button" onclick="RadMod2.resetInvDefault()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 cursor-pointer">Reset Default</button>
         </div>

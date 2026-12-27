@@ -12,6 +12,7 @@
   const EXCLUDED_KEYS = new Set([
     CFG_KEY,
     'radrekap_hub_auth_v1',
+    'radrekap_superadmin_v1',
     'radrekap_admin_auth_v1',
     'radjaspel_auth_v1'
   ]);
