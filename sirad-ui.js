@@ -118,10 +118,28 @@
       if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('http://') || href.startsWith('https://')) {
         return;
       }
+      // Instant visual active feedback on the exact navbar module tab clicked
+      if (a.closest('header')) {
+        const navGroup = a.parentElement;
+        if (navGroup && navGroup.children.length > 2) {
+          Array.from(navGroup.children).forEach((el) => {
+            el.classList.remove('bg-lime-600', 'bg-indigo-600', 'bg-rose-600', 'bg-emerald-600', 'text-white', 'shadow-sm');
+            if (!el.classList.contains('text-indigo-700') && !el.classList.contains('text-rose-700') && !el.classList.contains('text-emerald-700')) {
+              el.classList.add('text-lime-900');
+            }
+          });
+          let activeBg = 'bg-lime-600';
+          if (href.includes('Modular_2')) activeBg = 'bg-indigo-600';
+          else if (href.includes('Modular_3.html')) activeBg = 'bg-rose-600';
+          else if (href.includes('Modular_4_Admin')) activeBg = 'bg-emerald-600';
+          a.classList.remove('text-lime-900', 'text-indigo-700', 'text-rose-700', 'text-emerald-700', 'hover:bg-lime-50', 'hover:bg-indigo-50', 'hover:bg-rose-50', 'hover:bg-emerald-50');
+          a.classList.add(activeBg, 'text-white', 'shadow-sm');
+        }
+      }
       const bar = document.getElementById('siradNavProgress');
       if (bar) {
         bar.style.opacity = '1';
-        bar.style.width = '82%';
+        bar.style.width = '85%';
       }
     });
 

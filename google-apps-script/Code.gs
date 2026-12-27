@@ -177,6 +177,95 @@ function doGet(e) {
       });
     }
 
+    if (action === 'listRekap') {
+      const rekapFolder = getOrCreateSubfolder('rekap');
+      const seen = {};
+      const list = [];
+      const isDataFile = function (name, mime) {
+        const n = String(name || '').toLowerCase();
+        const m = String(mime || '').toLowerCase();
+        return /\.(xlsx|xls|csv|txt)$/i.test(n)
+          || m.indexOf('spreadsheet') >= 0
+          || m.indexOf('excel') >= 0
+          || m.indexOf('csv') >= 0;
+      };
+      const pushFile = function (f, folderKey) {
+        const id = f.getId();
+        if (seen[id]) return;
+        const name = f.getName();
+        const mime = f.getMimeType();
+        if (!isDataFile(name, mime)) return;
+        if (name === DB_SHEET_NAME) return;
+        seen[id] = true;
+        list.push({
+          driveId: id,
+          name: name,
+          mimeType: mime,
+          size: f.getSize(),
+          folder: folderKey,
+          updatedAt: f.getLastUpdated().toISOString(),
+          driveLink: f.getUrl()
+        });
+      };
+      // 1. Scan 01_Rekapitulasi_SIMRS folder directly (catches manual uploads in Drive too!)
+      const itRekap = rekapFolder.getFiles();
+      while (itRekap.hasNext()) pushFile(itRekap.next(), 'rekap');
+      // 2. Also scan root SIRadSINJAI folder in case user placed 2024/2025/2026 files in root
+      const itRoot = root.getFiles();
+      while (itRoot.hasNext()) pushFile(itRoot.next(), 'root');
+      // 3. Also check DriveVault sheet entries for any Excel/CSV uploaded to any folder
+      const vRows = db.vaultSheet.getDataRange().getValues();
+      for (let i = 1; i < vRows.length; i++) {
+        const fid = String(vRows[i][0] || '').trim();
+        const fname = String(vRows[i][2] || '');
+        const fmime = String(vRows[i][4] || '');
+        if (!fid || seen[fid] || !isDataFile(fname, fmime)) continue;
+        try { pushFile(DriveApp.getFileById(fid), String(vRows[i][3] || 'rekap')); } catch (err) {}
+      }
+      list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+      return jsonOut({ ok: true, files: list, serverTime: new Date().toISOString() });
+    }
+
+    if (action === 'download') {
+      const fileId = String(p.fileId || '').trim();
+      if (!fileId) return jsonOut({ ok: false, error: 'Parameter fileId wajib diisi.' });
+      const file = DriveApp.getFileById(fileId);
+      const mime = file.getMimeType();
+      const name = file.getName();
+      if (mime === MimeType.GOOGLE_SHEETS || mime === 'application/vnd.google-apps.spreadsheet') {
+        const ssFile = SpreadsheetApp.openById(fileId);
+        const sheets = {};
+        const sheetNames = [];
+        ssFile.getSheets().forEach(function (sh) {
+          const sn = sh.getName();
+          sheetNames.push(sn);
+          sheets[sn] = sh.getDataRange().getDisplayValues();
+        });
+        return jsonOut({
+          ok: true,
+          format: 'matrix',
+          driveId: fileId,
+          fileName: name,
+          mimeType: mime,
+          updatedAt: file.getLastUpdated().toISOString(),
+          sheetNames: sheetNames,
+          sheets: sheets
+        });
+      }
+      const blob = file.getBlob();
+      const bytes = blob.getBytes();
+      return jsonOut({
+        ok: true,
+        format: 'base64',
+        driveId: fileId,
+        fileName: name,
+        mimeType: mime,
+        size: bytes.length,
+        updatedAt: file.getLastUpdated().toISOString(),
+        base64: Utilities.base64Encode(bytes)
+      });
+    }
+
     return jsonOut({ ok: false, error: 'Action GET tidak dikenal: ' + action });
   } catch (err) {
     return jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });

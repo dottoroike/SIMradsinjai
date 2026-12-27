@@ -292,6 +292,28 @@
     return data.file;
   }
 
+  async function listDriveRekap() {
+    const cfg = getConfig();
+    const url = validateGasUrl(cfg.webAppUrl);
+    const qs = new URLSearchParams({ action: 'listRekap', secret: cfg.secret || '' });
+    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}${qs}`, { method: 'GET', redirect: 'follow' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await safeParseJson(res);
+    if (!data.ok) throw new Error(data.error || 'Gagal membaca daftar file Rekap di Drive');
+    return Array.isArray(data.files) ? data.files : [];
+  }
+
+  async function downloadDriveFile(fileId) {
+    const cfg = getConfig();
+    const url = validateGasUrl(cfg.webAppUrl);
+    const qs = new URLSearchParams({ action: 'download', fileId: String(fileId || ''), secret: cfg.secret || '' });
+    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}${qs}`, { method: 'GET', redirect: 'follow' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await safeParseJson(res);
+    if (!data.ok) throw new Error(data.error || 'Gagal mengunduh file dari Drive');
+    return data;
+  }
+
   function getAuditLog() {
     return loadJson(AUDIT_KEY, []);
   }
@@ -309,6 +331,8 @@
     pushAll,
     pullAll,
     uploadToDrive,
+    listDriveRekap,
+    downloadDriveFile,
     getAuditLog
   };
 })(window);

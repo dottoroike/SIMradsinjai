@@ -118,6 +118,9 @@
       </div>
 
       <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" id="btnSyncDriveM1" onclick="RadApp.syncDriveData(true)" title="Tarik otomatis file SIMRS 2024/2025/2026 dari Google Drive &amp; Vault" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/80 transition cursor-pointer">
+          <span>☁️</span><span class="hidden sm:inline">Sync Drive</span>
+        </button>
         <button type="button" onclick="RadApp.openImport()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition cursor-pointer">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
           <span>Import SIMRS</span>
@@ -134,6 +137,18 @@
       </div>
     </div>
   </header>
+  <script>
+    (function(){
+      try {
+        var qm = new URLSearchParams(window.location.search).get('mod');
+        if (qm === 'modul2') {
+          var b1 = document.getElementById('navMod1'), b2 = document.getElementById('navMod2');
+          if (b1) b1.className = 'px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition cursor-pointer whitespace-nowrap';
+          if (b2) b2.className = 'px-2.5 py-1 rounded-md bg-lime-600 text-white shadow-sm transition cursor-pointer whitespace-nowrap';
+        }
+      } catch(e){}
+    })();
+  </script>
 
   <!-- ==================== KOP CETAK PDF ==================== -->
   <div class="hidden print-only px-6 pt-4 pb-2 border-b-2 border-slate-900 mb-4 text-center">
@@ -497,9 +512,9 @@
     <!-- ==================== TAB 5: SHIFT & JAM SIBUK ==================== -->
     <section id="panel-shift" class="tab-panel hidden space-y-3">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-        <div class="bg-white rounded-xl border dense-card px-3.5 py-2.5 print-card flex items-center justify-between"><div><span class="text-xs font-bold text-amber-700">Shift Pagi (07:00 – 13:59)</span><p class="text-[10px] text-slate-400">pemeriksaan utama</p></div><div class="text-right tabular-nums"><span id="shiftPagiCount" class="text-xl font-extrabold text-slate-900 mr-1.5">0</span><span id="shiftPagiPct" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">0%</span></div></div>
+        <div class="bg-white rounded-xl border dense-card px-3.5 py-2.5 print-card flex items-center justify-between"><div><span class="text-xs font-bold text-amber-700">Shift Pagi (08:00 – 13:59)</span><p class="text-[10px] text-slate-400">pemeriksaan utama</p></div><div class="text-right tabular-nums"><span id="shiftPagiCount" class="text-xl font-extrabold text-slate-900 mr-1.5">0</span><span id="shiftPagiPct" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">0%</span></div></div>
         <div class="bg-white rounded-xl border dense-card px-3.5 py-2.5 print-card flex items-center justify-between"><div><span class="text-xs font-bold text-sky-700">Shift Siang (14:00 – 20:59)</span><p class="text-[10px] text-slate-400">pemeriksaan utama</p></div><div class="text-right tabular-nums"><span id="shiftSiangCount" class="text-xl font-extrabold text-slate-900 mr-1.5">0</span><span id="shiftSiangPct" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700">0%</span></div></div>
-        <div class="bg-white rounded-xl border dense-card px-3.5 py-2.5 print-card flex items-center justify-between"><div><span class="text-xs font-bold text-indigo-700">Shift Malam (21:00 – 06:59)</span><p class="text-[10px] text-slate-400">pemeriksaan utama</p></div><div class="text-right tabular-nums"><span id="shiftMalamCount" class="text-xl font-extrabold text-slate-900 mr-1.5">0</span><span id="shiftMalamPct" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0%</span></div></div>
+        <div class="bg-white rounded-xl border dense-card px-3.5 py-2.5 print-card flex items-center justify-between"><div><span class="text-xs font-bold text-indigo-700">Shift Malam (21:00 – 07:59)</span><p class="text-[10px] text-slate-400">pemeriksaan utama</p></div><div class="text-right tabular-nums"><span id="shiftMalamCount" class="text-xl font-extrabold text-slate-900 mr-1.5">0</span><span id="shiftMalamPct" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0%</span></div></div>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <div class="lg:col-span-6 bg-white rounded-xl border dense-card p-3.5 print-card"><h3 class="text-xs sm:text-sm font-bold text-slate-900">Sebaran Jam Sibuk (00:00 – 23:00)</h3><p class="text-[11px] text-slate-500 mb-2">Dasar penentuan jumlah petugas jaga radiografer per jam</p><div class="relative h-56 w-full"><canvas id="chartHourly"></canvas></div></div>
@@ -509,12 +524,66 @@
 
     <!-- ==================== TAB 6: KINERJA DOKTER ==================== -->
     <section id="panel-dokter" class="tab-panel hidden space-y-3">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div class="lg:col-span-7 bg-white rounded-xl border dense-card overflow-hidden print-card">
-          <div class="px-4 py-2.5 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-bold text-slate-900">Beban Baca & Jasa Medis Dokter Spesialis Radiologi</h3><p class="text-[11px] text-slate-500">Hanya <b>dr. Muh. Iqbal</b> &amp; <b>dr. Asnita Arif</b> (nama lain otomatis dialihkan ke dokter bertugas hari itu)</p></div>
+      <!-- Ringkasan Evaluasi Proporsi Antar Dokter Radiologi -->
+      <div class="bg-white rounded-xl border border-sky-200/80 dense-card p-3.5 print-card space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">📊 Evaluasi Komparatif Antar Dokter Spesialis Radiologi</h3>
+            <p class="text-[11px] text-slate-500">Perbandingan proporsi (%) berdasarkan <b>Jumlah Pemeriksaan</b> &amp; <b>Pasien Unik</b> terhadap Modalitas dan Penjaminan</p>
+          </div>
+          <span id="docEvalPeriodTag" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-sky-50 text-sky-800 border border-sky-200">Periode Aktif</span>
+        </div>
+        <div id="docEvalCompareCards" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Matriks Evaluasi: Dokter Radiologi vs Modalitas & Penjaminan (%) -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+        <!-- Evaluasi terhadap Modalitas -->
+        <div class="bg-white rounded-xl border dense-card overflow-hidden print-card">
+          <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900">Evaluasi Dokter Radiologi vs Modalitas (%)</h3>
+              <p class="text-[11px] text-slate-500">Jumlah pemeriksaan &amp; pasien unik beserta persentase pangsa tiap modalitas</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Periksa &amp; Pasien Unik</span>
+          </div>
           <div class="overflow-x-auto custom-scroll">
             <table class="w-full text-left border-collapse dense-table">
-              <thead class="bg-slate-50"><tr class="text-slate-600 border-b border-slate-200"><th class="px-3.5 font-semibold">Dokter Radiologi</th><th class="px-2.5 font-semibold text-right">Periksa</th><th class="px-2.5 font-semibold text-right">Dialihkan</th><th class="px-2.5 font-semibold text-right">Baris PL3</th><th class="px-2.5 font-semibold text-right whitespace-nowrap">Total Jasa PL3</th><th class="px-3.5 font-semibold text-right">Avg TAT</th></tr></thead>
+              <thead id="tableDocEvalModHead" class="bg-slate-50"></thead>
+              <tbody id="tableDocEvalModBody" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="tableDocEvalModFoot" class="bg-slate-50/90 font-bold border-t border-slate-200"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Evaluasi terhadap Penjaminan / Cara Bayar -->
+        <div class="bg-white rounded-xl border dense-card overflow-hidden print-card">
+          <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900">Evaluasi Dokter Radiologi vs Penjaminan (%)</h3>
+              <p class="text-[11px] text-slate-500">Jumlah pemeriksaan &amp; pasien unik beserta persentase pangsa tiap penjamin</p>
+            </div>
+            <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-bold">
+              <button type="button" id="btnDocPenjCb" onclick="RadApp.setDocEvalPenjMode('cb')" class="px-2 py-0.5 rounded-md bg-slate-900 text-white cursor-pointer transition">Cara Bayar</button>
+              <button type="button" id="btnDocPenjSub" onclick="RadApp.setDocEvalPenjMode('sub')" class="px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer transition">Sub-Penjamin</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse dense-table">
+              <thead id="tableDocEvalPenjHead" class="bg-slate-50"></thead>
+              <tbody id="tableDocEvalPenjBody" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="tableDocEvalPenjFoot" class="bg-slate-50/90 font-bold border-t border-slate-200"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <div class="lg:col-span-7 bg-white rounded-xl border dense-card overflow-hidden print-card">
+          <div class="px-4 py-2.5 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-bold text-slate-900">Beban Baca &amp; Jasa Medis Dokter Spesialis Radiologi</h3><p class="text-[11px] text-slate-500">Hanya <b>dr. Muh. Iqbal</b> &amp; <b>dr. Asnita Arif</b> (nama lain otomatis dialihkan ke dokter bertugas hari itu)</p></div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse dense-table">
+              <thead class="bg-slate-50"><tr class="text-slate-600 border-b border-slate-200"><th class="px-3.5 font-semibold">Dokter Radiologi</th><th class="px-2.5 font-semibold text-right">Periksa (%)</th><th class="px-2.5 font-semibold text-right">Pasien Unik (%)</th><th class="px-2.5 font-semibold text-right">Dialihkan</th><th class="px-2.5 font-semibold text-right">Baris PL3</th><th class="px-2.5 font-semibold text-right whitespace-nowrap">Total Jasa PL3</th><th class="px-3.5 font-semibold text-right">Avg TAT</th></tr></thead>
               <tbody id="tableDokterRadBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
@@ -768,11 +837,11 @@
 
         <div id="importModeUpload">
           <div id="dropZone" class="relative border-2 border-dashed border-teal-300 hover:border-teal-500 bg-teal-50/40 hover:bg-teal-50/80 rounded-2xl p-6 text-center transition">
-            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="RadApp.onFile(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+            <input type="file" id="fileInput" multiple accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="RadApp.onFile(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
             <div class="pointer-events-none">
               <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mx-auto mb-3"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg></div>
               <p class="text-sm font-semibold text-slate-800">Klik kotak ini untuk pilih file Excel SIMRS atau tarik (drag &amp; drop) ke sini</p>
-              <p class="text-xs text-slate-500 mt-1">Mendukung <code class="bg-white px-1.5 py-0.5 rounded border">.xlsx</code>, <code class="bg-white px-1.5 py-0.5 rounded border">.xls</code>, dan <code class="bg-white px-1.5 py-0.5 rounded border">.csv</code></p>
+              <p class="text-xs text-slate-500 mt-1">Bisa pilih <b>banyak file sekaligus (2024, 2025, 2026)</b> • Mendukung <code class="bg-white px-1.5 py-0.5 rounded border">.xlsx</code>, <code class="bg-white px-1.5 py-0.5 rounded border">.xls</code>, dan <code class="bg-white px-1.5 py-0.5 rounded border">.csv</code></p>
             </div>
           </div>
         </div>
@@ -817,9 +886,16 @@
         </div>
       </div>
 
-      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
-        <button type="button" onclick="RadApp.closeImport()" class="px-4 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">Batal</button>
-        <button type="button" id="confirmImportBtn" disabled onclick="RadApp.confirmImport()" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm cursor-pointer">Muat &amp; Hitung Rekapitulasi</button>
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none"><input type="checkbox" id="importMergeMode" checked class="rounded border-slate-300 text-teal-600" /><span>Gabungkan Multi-Tahun (2024/2025/2026)</span></label>
+          <button type="button" onclick="RadApp.syncDriveData(true)" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 cursor-pointer">☁️ Tarik dari Drive</button>
+          <button type="button" onclick="RadApp.clearSavedSimrs()" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Hapus Cache Tersimpan</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="RadApp.closeImport()" class="px-4 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">Batal</button>
+          <button type="button" id="confirmImportBtn" disabled onclick="RadApp.confirmImport()" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm cursor-pointer">Muat &amp; Simpan Permanen</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1384,6 +1460,8 @@
       activeAkredTab: 'standar',
       activeMutuSubtab: 'inm',
       activeRejectGrp: 'rad',
+      docEvalPenjMode: 'cb',
+      simrsSources: {},
       charts: {},
       pinnedReports: [],
       confirmFn: null,
@@ -1598,7 +1676,7 @@
     const getShift = (d) => {
       if (!(d instanceof Date) || isNaN(d)) return 'Pagi';
       const h = d.getHours();
-      if (h >= 7 && h < 14) return 'Pagi';
+      if (h >= 8 && h < 14) return 'Pagi';
       if (h >= 14 && h < 21) return 'Siang';
       return 'Malam';
     };
@@ -2444,12 +2522,171 @@
       });
     };
 
+    const computeDoctorEvaluation = (agg) => {
+      const docs = CONFIG.RADIOLOGISTS.slice();
+      const shortDr = (n) => {
+        if (/iqbal/i.test(n)) return 'dr. Muh. Iqbal';
+        if (/asnita/i.test(n)) return 'dr. Asnita Arif';
+        return String(n || '-').split(',')[0];
+      };
+      const totalExams = agg.utama.length;
+      const allPatients = new Set();
+      const docTotals = {};
+      docs.forEach((dr) => { docTotals[dr] = { nama: dr, short: shortDr(dr), exams: 0, patients: new Set() }; });
+
+      const modRowsMap = {};
+      const cbRowsMap = {};
+      const subRowsMap = {};
+
+      const ensureBucket = (map, key) => {
+        if (!map[key]) {
+          const byDr = {};
+          docs.forEach((dr) => { byDr[dr] = { exams: 0, patients: new Set() }; });
+          map[key] = { label: key, totalExams: 0, totalPatients: new Set(), byDr };
+        }
+        return map[key];
+      };
+
+      agg.utama.forEach((r) => {
+        const dr = docs.includes(r.dokterRad) ? r.dokterRad : docs[0];
+        const pid = r.pasienId || r.visitKey || '';
+        if (pid) allPatients.add(pid);
+        docTotals[dr].exams++;
+        if (pid) docTotals[dr].patients.add(pid);
+
+        const bm = ensureBucket(modRowsMap, r.modality || 'Lainnya');
+        bm.totalExams++;
+        if (pid) bm.totalPatients.add(pid);
+        bm.byDr[dr].exams++;
+        if (pid) bm.byDr[dr].patients.add(pid);
+
+        const bc = ensureBucket(cbRowsMap, r.carabayar || 'UMUM');
+        bc.totalExams++;
+        if (pid) bc.totalPatients.add(pid);
+        bc.byDr[dr].exams++;
+        if (pid) bc.byDr[dr].patients.add(pid);
+
+        const subLbl = `${r.carabayar || 'UMUM'} — ${r.penjaminNama || r.carabayar || 'Umum'}`;
+        const bs = ensureBucket(subRowsMap, subLbl);
+        bs.totalExams++;
+        if (pid) bs.totalPatients.add(pid);
+        bs.byDr[dr].exams++;
+        if (pid) bs.byDr[dr].patients.add(pid);
+      });
+
+      return {
+        docs,
+        totalExams,
+        totalPatients: allPatients.size,
+        docTotals: docs.map((dr) => ({
+          nama: dr,
+          short: docTotals[dr].short,
+          exams: docTotals[dr].exams,
+          patients: docTotals[dr].patients.size,
+          examPct: totalExams ? (docTotals[dr].exams / totalExams) * 100 : 0,
+          patPct: allPatients.size ? (docTotals[dr].patients.size / allPatients.size) * 100 : 0
+        })),
+        byModality: Object.values(modRowsMap).sort((a, b) => b.totalExams - a.totalExams),
+        byCb: Object.values(cbRowsMap).sort((a, b) => b.totalExams - a.totalExams),
+        bySub: Object.values(subRowsMap).sort((a, b) => b.totalExams - a.totalExams)
+      };
+    };
+
+    const setDocEvalPenjMode = (mode) => {
+      state.docEvalPenjMode = mode === 'sub' ? 'sub' : 'cb';
+      if (state.lastAgg) renderTabDokter(state.lastAgg);
+    };
+
+    const renderDocEvalMatrix = (headId, bodyId, footId, rows, ev, dimLabel) => {
+      const pct = (part, tot) => (tot > 0 ? ((part / tot) * 100).toFixed(1) : '0.0') + '%';
+      const drColors = ['text-teal-700', 'text-indigo-700', 'text-sky-700'];
+
+      setHtml(headId, `
+        <tr class="text-slate-600 border-b border-slate-200">
+          <th rowspan="2" class="px-3 font-semibold align-middle">${esc(dimLabel)}</th>
+          ${ev.docTotals.map((d, idx) => `<th colspan="2" class="px-2 font-bold text-center border-l border-slate-200/80 ${drColors[idx % drColors.length]}">${esc(d.short)}</th>`).join('')}
+          <th colspan="2" class="px-2 font-bold text-center border-l border-slate-200/80 text-slate-800">Total</th>
+        </tr>
+        <tr class="text-[10px] text-slate-500 border-b border-slate-200 bg-slate-50/70">
+          ${ev.docTotals.map(() => '<th class="px-2 text-right font-semibold border-l border-slate-200/60 whitespace-nowrap">Periksa (%)</th><th class="px-2 text-right font-semibold whitespace-nowrap">Pasien (%)</th>').join('')}
+          <th class="px-2 text-right font-semibold border-l border-slate-200/60 whitespace-nowrap">Periksa (%)</th>
+          <th class="px-2 text-right font-semibold whitespace-nowrap">Pasien</th>
+        </tr>`);
+
+      setHtml(bodyId, rows.map((row) => {
+        const rowPats = row.totalPatients.size;
+        return `<tr class="hover:bg-slate-50/80">
+          <td class="px-3 font-semibold text-slate-800 whitespace-nowrap">${esc(row.label)}</td>
+          ${ev.docs.map((dr, idx) => {
+            const cell = row.byDr[dr];
+            const cp = cell.patients.size;
+            return `
+              <td class="px-2 text-right tabular-nums border-l border-slate-100 whitespace-nowrap"><span class="font-bold ${drColors[idx % drColors.length]}">${fmtNum(cell.exams)}</span> <span class="text-[10px] text-slate-500">(${pct(cell.exams, row.totalExams)})</span></td>
+              <td class="px-2 text-right tabular-nums whitespace-nowrap"><span class="font-semibold text-slate-800">${fmtNum(cp)}</span> <span class="text-[10px] text-slate-500">(${pct(cp, rowPats)})</span></td>`;
+          }).join('')}
+          <td class="px-2 text-right tabular-nums border-l border-slate-100 font-bold text-slate-900 whitespace-nowrap">${fmtNum(row.totalExams)} <span class="text-[10px] font-semibold text-slate-500">(${pct(row.totalExams, ev.totalExams)})</span></td>
+          <td class="px-2 text-right tabular-nums font-bold text-slate-800 whitespace-nowrap">${fmtNum(rowPats)}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="${3 + ev.docs.length * 2}" class="py-5 text-center text-slate-400">Belum ada data evaluasi.</td></tr>`);
+
+      setHtml(footId, `<tr>
+        <td class="px-3 text-slate-900">TOTAL</td>
+        ${ev.docTotals.map((d, idx) => `
+          <td class="px-2 text-right tabular-nums border-l border-slate-200/70 ${drColors[idx % drColors.length]} whitespace-nowrap">${fmtNum(d.exams)} <span class="text-[10px]">(${d.examPct.toFixed(1)}%)</span></td>
+          <td class="px-2 text-right tabular-nums text-slate-900 whitespace-nowrap">${fmtNum(d.patients)} <span class="text-[10px] text-slate-600">(${d.patPct.toFixed(1)}%)</span></td>`).join('')}
+        <td class="px-2 text-right tabular-nums border-l border-slate-200/70 text-slate-900 whitespace-nowrap">${fmtNum(ev.totalExams)} <span class="text-[10px]">(100%)</span></td>
+        <td class="px-2 text-right tabular-nums text-slate-900 whitespace-nowrap">${fmtNum(ev.totalPatients)}</td>
+      </tr>`);
+    };
+
     const renderTabDokter = (agg) => {
+      const ev = computeDoctorEvaluation(agg);
+      setText('docEvalPeriodTag', `${getActivePeriodLabel()} • ${fmtNum(ev.totalExams)} Periksa • ${fmtNum(ev.totalPatients)} Pasien Unik`);
+
+      const barColors = ['from-teal-500 to-emerald-500', 'from-indigo-500 to-sky-500'];
+      const badgeColors = ['bg-teal-50 text-teal-800 border-teal-200', 'bg-indigo-50 text-indigo-800 border-indigo-200'];
+      const pctBar = (label, keyVal, keyPct, unit) => `
+        <div class="rounded-xl bg-white/75 border border-slate-200/80 p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold text-slate-800">${label}</span>
+            <span class="font-mono text-[11px] font-bold text-slate-500">Total: ${fmtNum(keyVal === 'exams' ? ev.totalExams : ev.totalPatients)} ${unit}</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex shadow-inner">
+            ${ev.docTotals.map((d, i) => `<div class="h-full bg-gradient-to-r ${barColors[i % barColors.length]} transition-all duration-500" style="width:${d[keyPct].toFixed(1)}%" title="${esc(d.short)}: ${d[keyPct].toFixed(1)}%"></div>`).join('')}
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            ${ev.docTotals.map((d, i) => `
+              <div class="rounded-lg border px-2.5 py-1.5 ${badgeColors[i % badgeColors.length]} flex items-center justify-between gap-1.5">
+                <div class="min-w-0">
+                  <div class="text-[10.5px] font-bold truncate">${esc(d.short)}</div>
+                  <div class="text-[10px] opacity-80 font-mono">${fmtNum(d[keyVal])} ${unit}</div>
+                </div>
+                <div class="text-sm font-extrabold font-mono shrink-0">${d[keyPct].toFixed(1)}%</div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+
+      setHtml('docEvalCompareCards', pctBar('Proporsi Jumlah Pemeriksaan', 'exams', 'examPct', 'periksa') + pctBar('Proporsi Pasien Unik', 'patients', 'patPct', 'pasien'));
+
+      renderDocEvalMatrix('tableDocEvalModHead', 'tableDocEvalModBody', 'tableDocEvalModFoot', ev.byModality, ev, 'Modalitas');
+
+      const isSub = state.docEvalPenjMode === 'sub';
+      const btnCb = $('btnDocPenjCb'), btnSub = $('btnDocPenjSub');
+      if (btnCb && btnSub) {
+        btnCb.className = 'px-2 py-0.5 rounded-md cursor-pointer transition ' + (!isSub ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900');
+        btnSub.className = 'px-2 py-0.5 rounded-md cursor-pointer transition ' + (isSub ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900');
+      }
+      renderDocEvalMatrix('tableDocEvalPenjHead', 'tableDocEvalPenjBody', 'tableDocEvalPenjFoot', isSub ? ev.bySub : ev.byCb, ev, isSub ? 'Sub-Penjamin' : 'Cara Bayar');
+
+      const patByDr = {};
+      ev.docTotals.forEach((d) => { patByDr[d.nama] = d; });
       setHtml('tableDokterRadBody', agg.radList.map((d) => {
         const avg = d.tatRows.length ? Math.round(d.tatRows.reduce((a, b) => a + b, 0) / d.tatRows.length) : 0;
+        const dd = patByDr[d.nama] || { examPct: 0, patients: 0, patPct: 0 };
         return `<tr class="hover:bg-slate-50/80">
           <td class="px-3.5 font-bold text-slate-900">${esc(d.nama)}</td>
-          <td class="px-2.5 text-right tabular-nums font-semibold">${fmtNum(d.count)}</td>
+          <td class="px-2.5 text-right tabular-nums font-semibold whitespace-nowrap">${fmtNum(d.count)} <span class="text-[10px] text-teal-700 font-bold">(${dd.examPct.toFixed(1)}%)</span></td>
+          <td class="px-2.5 text-right tabular-nums font-semibold whitespace-nowrap">${fmtNum(dd.patients)} <span class="text-[10px] text-sky-700 font-bold">(${dd.patPct.toFixed(1)}%)</span></td>
           <td class="px-2.5 text-right tabular-nums text-amber-700">${fmtNum(d.redirected)}</td>
           <td class="px-2.5 text-right tabular-nums">${fmtNum(d.pl3Count)}</td>
           <td class="px-2.5 text-right tabular-nums font-bold text-indigo-700 whitespace-nowrap">${fmtRp(d.jasa)}</td>
@@ -3251,20 +3488,278 @@
       setImportStatus(`Berhasil membaca ${matrix.length - 1} baris dari teks Copy-Paste.`, 'success');
     };
 
-    const confirmImport = () => {
+    const confirmImport = async () => {
       const pi = state.pendingImport;
       if (!pi || !pi.rows.length) return;
       const mapped = mapMatrixRowsToObjects(pi.rows, pi.colMap);
-      state.rawRows = mapped;
-      state.parsedRows = buildParsedRows(mapped);
-      setText('activeDatasetLabel', `Dataset: ${pi.fileName} (${fmtNum(mapped.length)} baris)`);
-      populateFilters();
-      const months = new Set(state.parsedRows.filter((r) => r.role !== 'ABAIKAN' && r.monthStr).map((r) => r.monthStr));
-      setVal('filterMonth', months.size === 1 ? [...months][0] : 'ALL');
+      const mergeMode = isChecked('importMergeMode');
+      const nextSources = mergeMode ? { ...(state.simrsSources || {}) } : {};
+      const sKey = 'local:' + (pi.fileName || ('import_' + Date.now()));
+      nextSources[sKey] = { key: sKey, name: pi.fileName || 'Import SIMRS', origin: 'Import Lokal', updatedAt: new Date().toISOString(), rows: mapped };
       state.pendingImport = null;
-      applyFilters();
+      await saveSimrsSourcesToIdb(nextSources);
+      rebuildFromSources(nextSources, true);
       closeImport();
-      toast(`Berhasil memuat ${fmtNum(mapped.length)} baris dari "${pi.fileName}".`);
+      toast(`Berhasil memuat & menyimpan permanen ${fmtNum(mapped.length)} baris dari "${pi.fileName}" ✓`);
+    };
+
+    /* =========================================================================
+     * 12B. PERMANENT MULTI-YEAR SIMRS STORE (INDEXEDDB) + AUTO-SYNC GOOGLE DRIVE
+     *      Otomatis memuat data 2024, 2025, 2026 yang sudah di-upload ke Drive/Vault
+     * ========================================================================= */
+    const openSimrsIdb = () => new Promise((resolve) => {
+      try {
+        const req = indexedDB.open('siradsinjai_simrs_db', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('datasets')) db.createObjectStore('datasets', { keyPath: 'id' });
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      } catch { resolve(null); }
+    });
+
+    const saveSimrsSourcesToIdb = async (sourcesMap) => {
+      const db = await openSimrsIdb();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction('datasets', 'readwrite');
+          tx.objectStore('datasets').put({ id: 'multi_year_v1', sources: sourcesMap, updatedAt: new Date().toISOString() });
+          tx.oncomplete = resolve;
+          tx.onerror = resolve;
+        } catch { resolve(); }
+      });
+    };
+
+    const loadSimrsSourcesFromIdb = async () => {
+      const db = await openSimrsIdb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const r = db.transaction('datasets', 'readonly').objectStore('datasets').get('multi_year_v1');
+          r.onsuccess = () => resolve(r.result?.sources || null);
+          r.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    };
+
+    const readAdminVaultBlob = (fileId) => new Promise((resolve) => {
+      try {
+        const req = indexedDB.open('siradsinjai_admin_vault_db', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
+        };
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('files')) { resolve(null); return; }
+          const r = db.transaction('files', 'readonly').objectStore('files').get(fileId);
+          r.onsuccess = () => resolve(r.result?.blob || null);
+          r.onerror = () => resolve(null);
+        };
+        req.onerror = () => resolve(null);
+      } catch { resolve(null); }
+    });
+
+    const parseMatrixIntoSimrsRows = (matrix) => {
+      if (!Array.isArray(matrix) || matrix.length < 2) return [];
+      const hIdx = detectHeaderRow(matrix);
+      const headers = matrix[hIdx] || [];
+      const colMap = autoDetectColumns(headers);
+      // Verify it looks like a SIMRS radiology table (must match at least 2 core columns)
+      const matchedCore = ['tglMasuk', 'tindakanNama', 'tindakanId', 'tarifTindakan', 'pasienId', 'noPendaftaran'].filter((k) => colMap[k] >= 0).length;
+      if (matchedCore < 2) return [];
+      const dataRows = matrix.slice(hIdx + 1).filter((r) => Array.isArray(r) && r.some((c) => safeStr(c) !== ''));
+      return mapMatrixRowsToObjects(dataRows, colMap);
+    };
+
+    const parseArrayBufferToSimrsRows = async (fileName, ab) => {
+      const ext = (String(fileName || '').split('.').pop() || '').toLowerCase();
+      let allMapped = [];
+      if (ext === 'csv' || ext === 'txt') {
+        const text = new TextDecoder('utf-8').decode(new Uint8Array(ab));
+        allMapped = parseMatrixIntoSimrsRows(parseDelimited(text));
+      } else if (typeof XLSX !== 'undefined') {
+        const wb = XLSX.read(ab, { type: 'array', cellDates: false });
+        wb.SheetNames.forEach((sn) => {
+          const mat = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' });
+          const rows = parseMatrixIntoSimrsRows(mat);
+          if (rows.length) allMapped = allMapped.concat(rows);
+        });
+      } else if (ext === 'xlsx') {
+        const wb = await readXlsxNative(ab);
+        (wb.sheetNames || []).forEach((sn) => {
+          const rows = parseMatrixIntoSimrsRows(wb.sheets[sn]);
+          if (rows.length) allMapped = allMapped.concat(rows);
+        });
+      }
+      return allMapped;
+    };
+
+    const base64ToArrayBuffer = (b64) => {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    };
+
+    const rebuildFromSources = (sourcesMap, resetFiltersToAll = true) => {
+      const entries = Object.values(sourcesMap || {}).filter((s) => s && Array.isArray(s.rows) && s.rows.length);
+      if (!entries.length) return false;
+      const merged = [];
+      const seenFp = new Set();
+      entries.forEach((srcObj) => {
+        srcObj.rows.forEach((r) => {
+          const fp = `${r.tglMasuk || r.tglPeriksa}|${r.pendaftaranId || r.noPendaftaran}|${r.pasienId}|${r.tindakanId}|${r.tindakanNama}|${r.tarifTindakan}`;
+          if (!seenFp.has(fp)) {
+            seenFp.add(fp);
+            merged.push(r);
+          }
+        });
+      });
+      state.simrsSources = sourcesMap;
+      state.rawRows = merged;
+      state.parsedRows = buildParsedRows(merged);
+      const years = [...new Set(state.parsedRows.filter((r) => r.role !== 'ABAIKAN' && r.yearStr).map((r) => r.yearStr))].sort();
+      const yrsLabel = years.length ? ` (${years.join(', ')})` : '';
+      setText('activeDatasetLabel', `Dataset Otomatis: ${entries.length} file${yrsLabel} • ${fmtNum(merged.length)} baris`);
+      populateFilters();
+      if (resetFiltersToAll) {
+        setVal('filterYear', 'ALL');
+        setVal('filterMonth', 'ALL');
+      }
+      applyFilters();
+      return true;
+    };
+
+    const syncDriveData = async (notify = false) => {
+      const btn = $('btnSyncDriveM1');
+      if (btn) btn.classList.add('opacity-70');
+      const currentSources = { ...(state.simrsSources || {}) };
+      let addedCount = 0;
+      let addedRows = 0;
+      const isDataExt = (name) => /\.(xlsx|xls|csv|txt)$/i.test(String(name || ''));
+
+      try {
+        // 1. Auto-ingest Excel/CSV files from Local Admin Drive Vault (IndexedDB siradsinjai_admin_vault_db)
+        const vaultList = loadObj('radrekap_admin_drive_files_v1', []);
+        if (Array.isArray(vaultList)) {
+          for (const f of vaultList) {
+            if (!f || !isDataExt(f.name)) continue;
+            const sKey = 'vault:' + (f.driveId || f.id || f.name);
+            if (currentSources[sKey] && currentSources[sKey].rows?.length) continue;
+            if (f.id) {
+              const blob = await readAdminVaultBlob(f.id);
+              if (blob && typeof blob.arrayBuffer === 'function') {
+                const ab = await blob.arrayBuffer();
+                const rows = await parseArrayBufferToSimrsRows(f.name, ab);
+                if (rows.length) {
+                  currentSources[sKey] = { key: sKey, name: f.name, origin: 'Admin Vault', updatedAt: f.createdAt || new Date().toISOString(), rows };
+                  addedCount++;
+                  addedRows += rows.length;
+                }
+              }
+            }
+          }
+        }
+
+        // 2. Auto-ingest 2024/2025/2026 files directly from Google Drive via Apps Script (SiradSync)
+        if (window.SiradSync && typeof window.SiradSync.isConfigured === 'function' && window.SiradSync.isConfigured() && typeof window.SiradSync.listDriveRekap === 'function') {
+          try {
+            const driveFiles = await window.SiradSync.listDriveRekap();
+            for (const df of driveFiles) {
+              const sKey = 'drive:' + df.driveId;
+              const existing = currentSources[sKey];
+              if (existing && existing.updatedAt === df.updatedAt && existing.rows?.length) continue;
+              const dl = await window.SiradSync.downloadDriveFile(df.driveId);
+              let rows = [];
+              if (dl.format === 'matrix' && dl.sheets) {
+                (dl.sheetNames || Object.keys(dl.sheets)).forEach((sn) => {
+                  const r = parseMatrixIntoSimrsRows(dl.sheets[sn]);
+                  if (r.length) rows = rows.concat(r);
+                });
+              } else if (dl.format === 'base64' && dl.base64) {
+                rows = await parseArrayBufferToSimrsRows(dl.fileName || df.name, base64ToArrayBuffer(dl.base64));
+              }
+              if (rows.length) {
+                currentSources[sKey] = { key: sKey, name: df.name, origin: 'Google Drive', updatedAt: df.updatedAt || new Date().toISOString(), rows };
+                addedCount++;
+                addedRows += rows.length;
+              }
+            }
+          } catch (driveErr) {
+            if (notify) toast(`Sync Drive: ${driveErr?.message || driveErr}`, 'warn');
+          }
+        }
+
+        if (addedCount > 0) {
+          await saveSimrsSourcesToIdb(currentSources);
+          rebuildFromSources(currentSources, true);
+          toast(`Otomatis memuat ${addedCount} file baru (${fmtNum(addedRows)} baris) dari Drive/Vault ✓`);
+        } else if (notify) {
+          const totFiles = Object.keys(currentSources).length;
+          toast(totFiles > 0 ? `Data sudah mutakhir (${totFiles} file tersinkron).` : 'Belum ditemukan file Excel/CSV SIMRS di folder Drive 01_Rekapitulasi_SIMRS.', totFiles === 0 ? 'warn' : 'info');
+        }
+      } finally {
+        if (btn) btn.classList.remove('opacity-70');
+      }
+      return addedCount;
+    };
+
+    const handleMultiImportFiles = async (fileList) => {
+      const files = Array.from(fileList || []).filter(Boolean);
+      if (!files.length) return;
+      if (files.length === 1) {
+        await handleImportFile(files[0]);
+        return;
+      }
+      setImportStatus(`Membaca ${files.length} file SIMRS sekaligus...`, 'info');
+      const mergeMode = isChecked('importMergeMode');
+      const nextSources = mergeMode ? { ...(state.simrsSources || {}) } : {};
+      let okFiles = 0; let totalRows = 0;
+      for (const f of files) {
+        try {
+          const ab = await f.arrayBuffer();
+          const rows = await parseArrayBufferToSimrsRows(f.name, ab);
+          if (rows.length) {
+            const sKey = 'local:' + f.name;
+            nextSources[sKey] = { key: sKey, name: f.name, origin: 'Import Multi-File', updatedAt: new Date().toISOString(), rows };
+            okFiles++;
+            totalRows += rows.length;
+          }
+        } catch {}
+      }
+      if (okFiles > 0) {
+        await saveSimrsSourcesToIdb(nextSources);
+        rebuildFromSources(nextSources, true);
+        closeImport();
+        toast(`Berhasil memuat & menyimpan permanen ${okFiles} file (${fmtNum(totalRows)} baris) ✓`);
+      } else {
+        setImportStatus('Tidak ditemukan tabel SIMRS valid pada file yang dipilih.', 'error');
+      }
+    };
+
+    const clearSavedSimrs = () => {
+      openConfirm('Hapus Cache SIMRS Tersimpan?', 'Dataset SIMRS yang tersimpan di browser akan dihapus dan kembali ke simulasi OKT26 (file di Google Drive tetap aman).', async () => {
+        state.simrsSources = {};
+        await saveSimrsSourcesToIdb({});
+        loadSample(true);
+        closeImport();
+      });
+    };
+
+    const autoLoadPersistedAndDriveData = async () => {
+      const saved = await loadSimrsSourcesFromIdb();
+      let loadedAny = false;
+      if (saved && Object.keys(saved).length > 0) {
+        loadedAny = rebuildFromSources(saved, true);
+      }
+      if (!loadedAny) {
+        loadSample(false);
+      }
+      // Run background check for newly uploaded 2024/2025/2026 files in Admin Vault & Google Drive
+      setTimeout(() => { syncDriveData(false); }, 450);
     };
 
     /* =========================================================================
@@ -3384,13 +3879,32 @@
           ['MODALITAS', 'SAMPEL', 'RATA-RATA (MNT)', 'MEDIAN (MNT)', 'MIN', 'MAKS', 'SLA (%)'],
           ...agg.tatMods.map((m) => [m.mod, m.n, m.avg, m.med, m.min, m.max, Number(m.sla.toFixed(1))])
         ],
-        '6_Kinerja_Dokter': [
-          ['DOKTER RADIOLOGI', 'PEMERIKSAAN', 'DIALIHKAN', 'BARIS PL3', 'TOTAL JASA PL3 (Rp)', 'AVG TAT (MNT)'],
-          ...agg.radList.map((d) => [d.nama, d.count, d.redirected, d.pl3Count, Math.round(d.jasa), d.tatRows.length ? Math.round(d.tatRows.reduce((a, x) => a + x, 0) / d.tatRows.length) : 0]),
-          [],
-          ['DOKTER PENGIRIM (DPJP)', 'KUNJUNGAN', 'PEMERIKSAAN'],
-          ...agg.dpjpList.map((d) => [d.nama, d.visits.size, d.count])
-        ]
+        '6_Kinerja_Dokter': (() => {
+          const ev = computeDoctorEvaluation(agg);
+          const pStr = (a, b) => b ? Number(((a / b) * 100).toFixed(1)) : 0;
+          const modHead = ['MODALITAS', ...ev.docTotals.flatMap((d) => [`${d.short} Periksa`, `${d.short} %`, `${d.short} Pasien Unik`, `${d.short} Pasien %`]), 'TOTAL PERIKSA', 'TOTAL PASIEN UNIK'];
+          const modRows = ev.byModality.map((r) => [r.label, ...ev.docs.flatMap((dr) => [r.byDr[dr].exams, pStr(r.byDr[dr].exams, r.totalExams), r.byDr[dr].patients.size, pStr(r.byDr[dr].patients.size, r.totalPatients.size)]), r.totalExams, r.totalPatients.size]);
+          const cbHead = ['CARA BAYAR / PENJAMIN', ...ev.docTotals.flatMap((d) => [`${d.short} Periksa`, `${d.short} %`, `${d.short} Pasien Unik`, `${d.short} Pasien %`]), 'TOTAL PERIKSA', 'TOTAL PASIEN UNIK'];
+          const cbRows = ev.byCb.map((r) => [r.label, ...ev.docs.flatMap((dr) => [r.byDr[dr].exams, pStr(r.byDr[dr].exams, r.totalExams), r.byDr[dr].patients.size, pStr(r.byDr[dr].patients.size, r.totalPatients.size)]), r.totalExams, r.totalPatients.size]);
+          return [
+            ['DOKTER RADIOLOGI', 'PEMERIKSAAN', 'SHARE PERIKSA (%)', 'PASIEN UNIK', 'SHARE PASIEN (%)', 'DIALIHKAN', 'BARIS PL3', 'TOTAL JASA PL3 (Rp)', 'AVG TAT (MNT)'],
+            ...agg.radList.map((d) => {
+              const dt = ev.docTotals.find((x) => x.nama === d.nama) || { examPct: 0, patients: 0, patPct: 0 };
+              return [d.nama, d.count, Number(dt.examPct.toFixed(1)), dt.patients, Number(dt.patPct.toFixed(1)), d.redirected, d.pl3Count, Math.round(d.jasa), d.tatRows.length ? Math.round(d.tatRows.reduce((a, x) => a + x, 0) / d.tatRows.length) : 0];
+            }),
+            [],
+            ['EVALUASI ANTAR DOKTER RADIOLOGI VS MODALITAS'],
+            modHead,
+            ...modRows,
+            [],
+            ['EVALUASI ANTAR DOKTER RADIOLOGI VS PENJAMINAN (CARA BAYAR)'],
+            cbHead,
+            ...cbRows,
+            [],
+            ['DOKTER PENGIRIM (DPJP)', 'KUNJUNGAN', 'PEMERIKSAAN'],
+            ...agg.dpjpList.map((d) => [d.nama, d.visits.size, d.count])
+          ];
+        })()
       });
     };
 
@@ -3647,7 +4161,6 @@
         });
       }
 
-      // Compute focused timeframe snapshots (Bulan Ini, Minggu Ini, Hari Ini) from full parsedRows
       const allRows = Array.isArray(state.parsedRows) ? state.parsedRows : [];
       const pad = (n) => String(n).padStart(2, '0');
       const nowD = new Date();
@@ -3659,10 +4172,9 @@
       const refDateKey = hasRealMonth ? realTodayKey : (allDateKeys[allDateKeys.length - 1] || realTodayKey);
       const refMonthKey = refDateKey.slice(0, 7);
 
-      // Compute Monday..Sunday of refDateKey
       const refParts = refDateKey.split('-').map(Number);
       const refDateObj = new Date(refParts[0] || nowD.getFullYear(), (refParts[1] || 1) - 1, refParts[2] || 1);
-      const dow = refDateObj.getDay(); // 0=Sun..6=Sat
+      const dow = refDateObj.getDay();
       const diffToMon = dow === 0 ? -6 : 1 - dow;
       const weekStartObj = new Date(refDateObj);
       weekStartObj.setDate(refDateObj.getDate() + diffToMon);
@@ -3707,7 +4219,6 @@
       const mParts = refMonthKey.split('-');
       const monthNice = `${MONTHS_FULL[Math.max(0, Math.min(11, (Number(mParts[1]) || 1) - 1))]} ${mParts[0]}`;
 
-      // Thorax TAT for Modul 4 INM sync
       const thoraxRows = (state.filteredRows || []).filter((r) => r.role === 'UTAMA' && /thorax/i.test(r.tindakanNama) && r.tatMinutes != null);
       const thoraxOk = thoraxRows.filter((r) => r.tatMinutes <= 180).length;
 
@@ -3849,13 +4360,16 @@
       renderDuty: renderDutyTable,
       resetDuty,
       resetMapping,
+      setDocEvalPenjMode,
       loadSample: (notify) => loadSample(Boolean(notify)),
+      syncDriveData,
+      clearSavedSimrs,
       openImport,
       closeImport,
       importMode,
       onFile: (ev) => {
-        const f = ev?.target?.files?.[0];
-        if (f) handleImportFile(f);
+        const files = ev?.target?.files;
+        if (files && files.length) handleMultiImportFiles(files);
         if (ev?.target) ev.target.value = '';
       },
       onSheet: (sheetName) => loadImportSheet(sheetName),
@@ -3942,8 +4456,8 @@
           dz.classList.remove('border-teal-600', 'bg-teal-50');
         }));
         dz.addEventListener('drop', (e) => {
-          const f = e.dataTransfer?.files?.[0];
-          if (f) handleImportFile(f);
+          const files = e.dataTransfer?.files;
+          if (files && files.length) handleMultiImportFiles(files);
         });
       }
 
@@ -3960,12 +4474,10 @@
       bindEvents();
       initReportDropdowns();
       populateSignerSelects();
-      loadSample(false);
       const qs = new URLSearchParams(window.location.search);
       const qMod = qs.get('mod');
       const qTab = qs.get('tab');
-      if (qMod === 'modul3') { window.location.replace('RadRekap_Modular_34.html' + window.location.search); return; }
-      if (qMod === 'modul4') { window.location.replace('RadRekap_Modular_34.html' + window.location.search); return; }
+      if (qMod === 'modul3' || qMod === 'modul4') { window.location.replace('RadRekap_Modular_34.html' + window.location.search); return; }
       const targetMod = qMod === 'modul2' ? 'modul2' : 'modul1';
       if (targetMod === 'modul1') {
         switchTab(['modalitas', 'unit', 'keuangan', 'tat', 'shift', 'dokter', 'audit', 'mapping'].includes(qTab) ? qTab : 'modalitas');
@@ -3974,6 +4486,8 @@
         switchTab('modalitas');
         switchModule('modul2');
       }
+      // Otomatis memuat data tersimpan (2024/2025/2026) & menyinkronkan file baru dari Drive/Vault
+      autoLoadPersistedAndDriveData();
       window.addEventListener('load', () => {
         if (state.activeModule === 'modul1') renderActiveTab();
         else if (state.activeModule === 'modul2') renderReport();

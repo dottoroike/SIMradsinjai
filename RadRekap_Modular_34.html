@@ -132,6 +132,18 @@
       </div>
     </div>
   </header>
+  <script>
+    (function(){
+      try {
+        var qm = new URLSearchParams(window.location.search).get('mod');
+        if (qm === 'modul4') {
+          var b3 = document.getElementById('navMod3'), b4 = document.getElementById('navMod4');
+          if (b3) b3.className = 'px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition cursor-pointer whitespace-nowrap';
+          if (b4) b4.className = 'px-2.5 py-1 rounded-md bg-lime-600 text-white shadow-sm transition cursor-pointer whitespace-nowrap';
+        }
+      } catch(e){}
+    })();
+  </script>
 
   <!-- ==================== KOP CETAK PDF ==================== -->
   <div class="hidden print-only px-6 pt-4 pb-2 border-b-2 border-slate-900 mb-4 text-center">
