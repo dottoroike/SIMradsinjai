@@ -1,0 +1,278 @@
+/**
+ * ============================================================================
+ * SIRadSINJAI — Google Apps Script Cloud Sync & Drive Vault Backend (GRATIS)
+ * Instalasi Radiologi RSUD Sinjai
+ * ============================================================================
+ * CARA DEPLOY (3 MENIT):
+ * 1. Buka https://script.google.com -> Proyek Baru -> beri nama "SIRadSINJAI_CloudSync"
+ * 2. Hapus isi default, lalu tempel seluruh kode ini -> Simpan (Ctrl+S)
+ * 3. (Opsional) Ubah API_SECRET di bawah jika ingin memakai kunci sinkronisasi
+ * 4. Klik "Terapkan" (Deploy) -> "Deployment baru" -> Jenis: "Aplikasi Web"
+ *    - Jalankan sebagai: Saya (akun Google Anda)
+ *    - Yang memiliki akses: Siapa saja (Anyone)
+ * 5. Klik "Terapkan" -> Izinkan akses Sheets & Drive -> Salin "URL aplikasi web"
+ * 6. Tempel URL tersebut di Modul 8 Admin -> Tab "6. Sync Multi-PC (Apps Script)"
+ * ============================================================================
+ */
+
+const API_SECRET = ''; // Opsional: isi token rahasia misal 'SINJAI2026' (kosongkan jika tanpa token)
+const ROOT_FOLDER_NAME = 'SIRadSINJAI_RSUD_Sinjai';
+const DB_SHEET_NAME = 'SIRadSINJAI_Cloud_DB';
+
+const FOLDER_MAP = {
+  rekap: '01_Rekapitulasi_SIMRS',
+  laporan: '02_Pelaporan_PDF',
+  sdm: '03_SDM_Kinerja_Jadwal',
+  akreditasi: '04_Akreditasi_STARKES',
+  logistik: '05_Logistik_BHP_Kontras',
+  inventaris: '06_Inventaris_ASPAK_PM',
+  jasa: '07_Jasa_Pelayanan',
+  klinis: '08_Klinis_TLD_Kontras_Surat'
+};
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function checkSecret(provided) {
+  if (!API_SECRET) return true;
+  return String(provided || '') === String(API_SECRET);
+}
+
+function getOrCreateRootFolder() {
+  const props = PropertiesService.getScriptProperties();
+  const savedId = props.getProperty('SIRAD_ROOT_FOLDER_ID');
+  if (savedId) {
+    try { return DriveApp.getFolderById(savedId); } catch (e) {}
+  }
+  const iter = DriveApp.getFoldersByName(ROOT_FOLDER_NAME);
+  const folder = iter.hasNext() ? iter.next() : DriveApp.createFolder(ROOT_FOLDER_NAME);
+  props.setProperty('SIRAD_ROOT_FOLDER_ID', folder.getId());
+  return folder;
+}
+
+function getOrCreateSubfolder(folderKey) {
+  const root = getOrCreateRootFolder();
+  const name = FOLDER_MAP[folderKey] || FOLDER_MAP.akreditasi;
+  const iter = root.getFoldersByName(name);
+  return iter.hasNext() ? iter.next() : root.createFolder(name);
+}
+
+function getOrCreateDb() {
+  const props = PropertiesService.getScriptProperties();
+  const savedId = props.getProperty('SIRAD_DB_SHEET_ID');
+  let ss = null;
+  if (savedId) {
+    try { ss = SpreadsheetApp.openById(savedId); } catch (e) {}
+  }
+  if (!ss) {
+    const root = getOrCreateRootFolder();
+    const files = root.getFilesByName(DB_SHEET_NAME);
+    if (files.hasNext()) {
+      ss = SpreadsheetApp.openById(files.next().getId());
+    } else {
+      ss = SpreadsheetApp.create(DB_SHEET_NAME);
+      const file = DriveApp.getFileById(ss.getId());
+      root.addFile(file);
+      try { DriveApp.getRootFolder().removeFile(file); } catch (e) {}
+    }
+    props.setProperty('SIRAD_DB_SHEET_ID', ss.getId());
+  }
+
+  let stateSheet = ss.getSheetByName('StateStore');
+  if (!stateSheet) {
+    stateSheet = ss.insertSheet('StateStore');
+    stateSheet.appendRow(['Key', 'ValueJSON', 'UpdatedAt', 'UpdatedBy']);
+  }
+  let vaultSheet = ss.getSheetByName('DriveVault');
+  if (!vaultSheet) {
+    vaultSheet = ss.insertSheet('DriveVault');
+    vaultSheet.appendRow(['FileId', 'Title', 'FileName', 'Folder', 'MimeType', 'Size', 'WebViewLink', 'UploadedAt', 'UploadedBy']);
+  }
+  let auditSheet = ss.getSheetByName('AuditLog');
+  if (!auditSheet) {
+    auditSheet = ss.insertSheet('AuditLog');
+    auditSheet.appendRow(['Timestamp', 'Action', 'Device', 'Detail']);
+  }
+  return { ss: ss, stateSheet: stateSheet, vaultSheet: vaultSheet, auditSheet: auditSheet };
+}
+
+function appendAudit(auditSheet, action, device, detail) {
+  auditSheet.appendRow([new Date().toISOString(), action, device || 'Web', detail || '']);
+  // Keep last 500 audit rows
+  if (auditSheet.getLastRow() > 505) {
+    auditSheet.deleteRows(2, auditSheet.getLastRow() - 501);
+  }
+}
+
+function doGet(e) {
+  try {
+    const p = (e && e.parameter) || {};
+    if (!checkSecret(p.secret)) {
+      return jsonOut({ ok: false, error: 'Token rahasia (secret) tidak cocok.' });
+    }
+    const action = p.action || 'ping';
+    const db = getOrCreateDb();
+    const root = getOrCreateRootFolder();
+
+    if (action === 'ping') {
+      return jsonOut({
+        ok: true,
+        app: 'SIRadSINJAI Cloud Sync',
+        spreadsheetUrl: db.ss.getUrl(),
+        driveFolderUrl: root.getUrl(),
+        keysCount: Math.max(0, db.stateSheet.getLastRow() - 1),
+        filesCount: Math.max(0, db.vaultSheet.getLastRow() - 1),
+        serverTime: new Date().toISOString()
+      });
+    }
+
+    if (action === 'pull') {
+      const state = {};
+      const stateRows = db.stateSheet.getDataRange().getValues();
+      for (let i = 1; i < stateRows.length; i++) {
+        const k = String(stateRows[i][0] || '').trim();
+        if (k) state[k] = String(stateRows[i][1] || '');
+      }
+
+      const files = [];
+      const vaultRows = db.vaultSheet.getDataRange().getValues();
+      for (let i = 1; i < vaultRows.length; i++) {
+        if (!vaultRows[i][0]) continue;
+        files.push({
+          driveId: vaultRows[i][0],
+          title: vaultRows[i][1],
+          name: vaultRows[i][2],
+          folder: vaultRows[i][3],
+          mimeType: vaultRows[i][4],
+          size: Number(vaultRows[i][5] || 0),
+          driveLink: vaultRows[i][6],
+          createdAt: vaultRows[i][7],
+          uploadedBy: vaultRows[i][8]
+        });
+      }
+
+      const audits = [];
+      const auditRows = db.auditSheet.getDataRange().getValues();
+      const start = Math.max(1, auditRows.length - 30);
+      for (let i = auditRows.length - 1; i >= start; i--) {
+        if (!auditRows[i][0]) continue;
+        audits.push({
+          time: auditRows[i][0],
+          action: auditRows[i][1],
+          device: auditRows[i][2],
+          detail: auditRows[i][3]
+        });
+      }
+
+      return jsonOut({
+        ok: true,
+        state: state,
+        files: files,
+        audits: audits,
+        spreadsheetUrl: db.ss.getUrl(),
+        driveFolderUrl: root.getUrl(),
+        serverTime: new Date().toISOString()
+      });
+    }
+
+    return jsonOut({ ok: false, error: 'Action GET tidak dikenal: ' + action });
+  } catch (err) {
+    return jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    const body = JSON.parse(raw);
+    if (!checkSecret(body.secret)) {
+      return jsonOut({ ok: false, error: 'Token rahasia (secret) tidak cocok.' });
+    }
+    const action = body.action || 'push';
+    const device = String(body.device || 'PC Radiologi').slice(0, 80);
+    const db = getOrCreateDb();
+
+    if (action === 'push') {
+      const incoming = body.state || {};
+      const keys = Object.keys(incoming).filter(function (k) {
+        return k.indexOf('radrekap_') === 0 || k.indexOf('radjaspel_') === 0;
+      });
+      const existingRows = db.stateSheet.getDataRange().getValues();
+      const rowIndexByKey = {};
+      for (let i = 1; i < existingRows.length; i++) {
+        rowIndexByKey[String(existingRows[i][0])] = i + 1;
+      }
+
+      const nowIso = new Date().toISOString();
+      let updated = 0;
+      keys.forEach(function (k) {
+        const val = String(incoming[k] || '');
+        // Google Sheets cell limit is 50,000 chars
+        if (val.length > 49500) return;
+        const rIdx = rowIndexByKey[k];
+        if (rIdx) {
+          db.stateSheet.getRange(rIdx, 2, 1, 3).setValues([[val, nowIso, device]]);
+        } else {
+          db.stateSheet.appendRow([k, val, nowIso, device]);
+        }
+        updated++;
+      });
+
+      appendAudit(db.auditSheet, 'CLOUD_PUSH', device, updated + ' dataset disinkronkan (' + (body.note || 'Manual') + ')');
+      return jsonOut({
+        ok: true,
+        updatedKeys: updated,
+        spreadsheetUrl: db.ss.getUrl(),
+        serverTime: nowIso
+      });
+    }
+
+    if (action === 'upload') {
+      const b64 = String(body.base64 || '');
+      const fileName = String(body.fileName || 'dokumen.pdf').slice(0, 140);
+      const mimeType = String(body.mimeType || 'application/octet-stream');
+      const folderKey = String(body.folder || 'akreditasi');
+      const title = String(body.title || fileName).slice(0, 160);
+      if (!b64) return jsonOut({ ok: false, error: 'Konten file kosong.' });
+
+      const bytes = Utilities.base64Decode(b64);
+      const blob = Utilities.newBlob(bytes, mimeType, fileName);
+      const folder = getOrCreateSubfolder(folderKey);
+      const created = folder.createFile(blob);
+      const nowIso = new Date().toISOString();
+
+      db.vaultSheet.appendRow([
+        created.getId(),
+        title,
+        fileName,
+        folderKey,
+        mimeType,
+        bytes.length,
+        created.getUrl(),
+        nowIso,
+        device
+      ]);
+      appendAudit(db.auditSheet, 'DRIVE_UPLOAD', device, title + ' -> ' + folder.getName());
+
+      return jsonOut({
+        ok: true,
+        file: {
+          driveId: created.getId(),
+          title: title,
+          name: fileName,
+          folder: folderKey,
+          size: bytes.length,
+          driveLink: created.getUrl(),
+          createdAt: nowIso
+        }
+      });
+    }
+
+    return jsonOut({ ok: false, error: 'Action POST tidak dikenal: ' + action });
+  } catch (err) {
+    return jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}

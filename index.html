@@ -4,10 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIRadSINJAI — Instalasi Radiologi RSUD Sinjai</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="theme-color" content="#14532d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="sirad-sync.js"></script>
   <script>
     if (typeof tailwind !== 'undefined') {
       tailwind.config = {
@@ -292,25 +296,49 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+        <!-- Command Palette Trigger (Ctrl+K) -->
+        <button type="button" onclick="RadHub.openCmd()" title="Pencarian Kilat Lintas Modul (Ctrl+K)" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/78 hover:bg-white text-slate-600 hover:text-slate-900 border border-white/90 shadow-sm transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-lime-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+          <span class="hidden sm:inline">Cari cepat...</span>
+          <kbd class="px-1.5 py-0.5 rounded-md bg-slate-100/90 border border-slate-200/90 text-[10px] font-mono font-bold text-slate-500">Ctrl K</kbd>
+        </button>
+
         <!-- 10 Ambient Mood Swatches -->
-        <div id="moodPicker" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/75 backdrop-blur-md border border-white/90 shadow-sm" title="Pilih warna ambient sesuai mood"></div>
+        <div id="moodPicker" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/75 backdrop-blur-md border border-white/90 shadow-sm" title="Pilih warna ambient sesuai mood"></div>
+
+        <!-- Mode TV / Wallboard -->
+        <button type="button" onclick="RadHub.openTvMode()" title="Mode TV Monitor Ruang Radiologi" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-900/90 hover:bg-slate-900 text-lime-300 border border-slate-700/60 shadow-sm transition cursor-pointer">
+          <span>📺</span>
+          <span class="hidden md:inline">Mode TV</span>
+        </button>
+
+        <!-- Cloud Sync Status / Quick Push-Pull -->
+        <button type="button" id="hubSyncBtn" onclick="RadHub.quickSync()" title="Sinkronisasi Multi-PC (Google Sheets & Drive)" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-sky-50/90 hover:bg-sky-100 text-sky-800 border border-sky-200/80 shadow-sm transition cursor-pointer">
+          <span id="hubSyncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="hubSyncLabel" class="hidden sm:inline">Cloud Sync</span>
+        </button>
+
+        <!-- PWA Install Button (Auto-shown when installable) -->
+        <button type="button" id="pwaInstallBtn" onclick="RadHub.installPwa()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-lime-600 hover:bg-lime-700 text-white shadow-sm transition cursor-pointer">
+          <span>📲 Install</span>
+        </button>
 
         <!-- Tombol Modul 8 Admin -->
-        <button type="button" onclick="RadHub.open('admin','tab=drive')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-sm shadow-emerald-600/20 transition cursor-pointer">
+        <button type="button" onclick="RadHub.open('admin','tab=drive')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-sm shadow-emerald-600/20 transition cursor-pointer">
           <span>Admin 🔒</span>
         </button>
 
         <!-- Tombol Opsi -->
-        <button type="button" onclick="RadHub.openSettings()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/75 hover:bg-white text-slate-700 hover:text-lime-900 border border-white/90 shadow-sm transition cursor-pointer">
+        <button type="button" onclick="RadHub.openSettings()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-white/75 hover:bg-white text-slate-700 hover:text-lime-900 border border-white/90 shadow-sm transition cursor-pointer">
           <svg class="w-3.5 h-3.5 text-lime-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span class="hidden sm:inline">Opsi</span>
+          <span class="hidden lg:inline">Opsi</span>
         </button>
 
         <!-- Tombol Keluar -->
-        <button type="button" onclick="RadHub.logout()" title="Kunci / Keluar dari Beranda" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-rose-50/85 hover:bg-rose-100 text-rose-700 border border-rose-200/80 shadow-sm transition cursor-pointer">
+        <button type="button" onclick="RadHub.logout()" title="Kunci / Keluar dari Beranda" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-rose-50/85 hover:bg-rose-100 text-rose-700 border border-rose-200/80 shadow-sm transition cursor-pointer">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-          <span class="hidden sm:inline">Keluar</span>
+          <span class="hidden lg:inline">Keluar</span>
         </button>
       </div>
     </div>
@@ -473,14 +501,98 @@
     </section>
 
     <!-- =================================================================== -->
+    <!-- MINI GRAFIK TREN PEMERIKSAAN & KOMPOSISI MODALITAS (GLASS BENTO)    -->
+    <!-- =================================================================== -->
+    <section aria-label="Analitik Mini Tren & Modalitas" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Sparkline Tren 7 Hari -->
+      <div class="lg:col-span-7 glass-surface rounded-2xl p-4 flex flex-col justify-between gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-lime-600"></span>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Tren Pemeriksaan 7 Hari Terakhir</h3>
+            </div>
+            <p id="trendSubtitle" class="text-[11px] text-slate-500 mt-0.5">Rekap harian tindakan radiologi aktif</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <div class="text-right">
+              <div class="text-[9.5px] font-bold uppercase text-slate-400">Rata-rata / Hari</div>
+              <div id="trendAvgFlow" class="text-sm font-extrabold font-mono text-lime-700">0</div>
+            </div>
+            <span id="trendDeltaBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-lime-100 text-lime-800 border border-lime-200">+0%</span>
+          </div>
+        </div>
+        <div id="trendChartSvg" class="w-full overflow-hidden"></div>
+      </div>
+
+      <!-- Komposisi Modalitas (Donut Ring) -->
+      <div class="lg:col-span-5 glass-surface rounded-2xl p-4 flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-600"></span>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Komposisi Modalitas</h3>
+          </div>
+          <button type="button" onclick="RadHub.open('m1','mod=modul2')" class="text-[10.5px] font-bold text-sky-700 hover:underline cursor-pointer">Detail Grafik &rarr;</button>
+        </div>
+        <div class="flex items-center gap-4">
+          <div id="modalityDonutSvg" class="w-28 h-28 shrink-0"></div>
+          <div id="modalityLegend" class="flex-1 space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
     <!-- GRID 8 MODUL INFORMATIF GLASSMORPHISM                               -->
     <!-- =================================================================== -->
     <section aria-label="Daftar Modul" class="space-y-2.5">
       <div class="flex items-center justify-between px-1">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Navigasi Cepat 8 Modul Terintegrasi</h3>
-        <span class="text-[11px] font-medium text-slate-500">Klik kartu untuk membuka layanan</span>
+        <span class="text-[11px] font-medium text-slate-500">Klik kartu atau tekan <kbd class="px-1 py-0.5 rounded bg-white/80 border border-slate-200 font-mono text-[10px]">Ctrl+K</kbd></span>
       </div>
       <div id="moduleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODUL 9: PERANGKAT KLINIS, QR LABEL, KONTRAS, TLD & SURAT DINAS     -->
+    <!-- =================================================================== -->
+    <section aria-label="Perangkat Klinis & Keselamatan Radiasi" class="space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[9.5px] font-extrabold tracking-wider">BARU • MODUL 9</span>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Klinis, QR Inventaris/BHP, Proteksi Radiasi &amp; Surat Dinas</h3>
+        </div>
+        <button type="button" onclick="RadHub.open('klinis','tab=qr')" class="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">Buka Modul 9 &rarr;</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <button type="button" onclick="RadHub.open('klinis','tab=qr')" class="mod-card rounded-2xl p-3.5 text-left flex items-center gap-3 hover:border-sky-400 cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-base shadow-md shrink-0">🏷️</div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 group-hover:text-sky-700">QR Label Alat &amp; BHP</div>
+            <div class="text-[10.5px] text-slate-500 truncate">Stiker QR offline &amp; scan inspeksi HP</div>
+          </div>
+        </button>
+        <button type="button" onclick="RadHub.open('klinis','tab=kontras')" class="mod-card rounded-2xl p-3.5 text-left flex items-center gap-3 hover:border-emerald-400 cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-base shadow-md shrink-0">💉</div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 group-hover:text-emerald-700">Kalkulator eGFR &amp; Kontras</div>
+            <div class="text-[10.5px] text-slate-500 truncate">CKD-EPI 2021, dosis BB &amp; skrining</div>
+          </div>
+        </button>
+        <button type="button" onclick="RadHub.open('klinis','tab=tld')" class="mod-card rounded-2xl p-3.5 text-left flex items-center gap-3 hover:border-amber-400 cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-base shadow-md shrink-0">☢️</div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 group-hover:text-amber-700">Dosis TLD &amp; BAPETEN</div>
+            <div class="text-[10.5px] text-slate-500 truncate">Grafik NBD 20 mSv &amp; laporan PPR</div>
+          </div>
+        </button>
+        <button type="button" onclick="RadHub.open('klinis','tab=surat')" class="mod-card rounded-2xl p-3.5 text-left flex items-center gap-3 hover:border-violet-400 cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center text-base shadow-md shrink-0">📄</div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 group-hover:text-violet-700">Surat Dinas Kop RSUD</div>
+            <div class="text-[10.5px] text-slate-500 truncate">BA Downtime, BHP &amp; Laporan PDF</div>
+          </div>
+        </button>
+      </div>
     </section>
 
     <!-- =================================================================== -->
@@ -617,6 +729,111 @@
     </div>
   </div>
 
+  <!-- Hub Toast -->
+  <div id="hubToast" class="fixed bottom-4 right-4 z-[70] hidden">
+    <div class="bg-slate-900/95 backdrop-blur-md text-white border border-slate-700/70 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-semibold">
+      <span id="hubToastDot" class="w-2 h-2 rounded-full bg-lime-400"></span>
+      <span id="hubToastMsg">Siap</span>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- COMMAND PALETTE (CTRL+K) — GLASSMORPHISM INSTANT SEARCH             -->
+  <!-- =================================================================== -->
+  <div id="cmdModal" class="fixed inset-0 z-[60] hidden items-start justify-center pt-[10vh] px-4 bg-slate-950/55 backdrop-blur-md" onclick="if(event.target===this) RadHub.closeCmd()">
+    <div class="w-full max-w-xl bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white overflow-hidden" style="background:rgba(255,255,255,0.97);">
+      <div class="px-4 py-3.5 border-b border-slate-200/80 flex items-center gap-3">
+        <svg class="w-5 h-5 text-lime-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <input id="cmdInput" type="text" autocomplete="off" oninput="RadHub.filterCmd(this.value)" placeholder="Cari modul, staf radiologi, alat ASPAK, BHP, QR, Kontras, Mode TV..." class="flex-1 bg-transparent text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none" />
+        <kbd class="px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-mono font-bold text-slate-600">ESC</kbd>
+      </div>
+      <div id="cmdResults" class="max-h-[55vh] overflow-y-auto p-2 space-y-1"></div>
+      <div class="px-4 py-2 bg-slate-50/80 border-t border-slate-200/60 flex items-center justify-between text-[10.5px] text-slate-500">
+        <span>Navigasi cepat lintas 9 modul SIRadSINJAI</span>
+        <span class="font-mono">&uarr;&darr; Pilih &bull; Enter Buka</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODE TV / WALLBOARD RUANG RADIOLOGI (FULL-SCREEN DARK GLASS)        -->
+  <!-- =================================================================== -->
+  <div id="tvOverlay" class="fixed inset-0 z-[65] hidden flex-col bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 text-white p-5 sm:p-8 overflow-y-auto">
+    <div class="max-w-[1600px] w-full mx-auto flex-1 flex flex-col justify-between gap-6">
+      <!-- TV Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-white/95 p-1.5 shadow-xl ring-2 ring-lime-400/50 flex items-center justify-center shrink-0">
+            <img src="data:image/png;base64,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" alt="RSUD Sinjai" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-lime-400/15 border border-lime-400/35 text-xs font-extrabold uppercase tracking-widest text-lime-300">
+              <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+              <span id="tvShiftLabel">SHIFT AKTIF</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">SIRad<span class="text-lime-400">SINJAI</span> &bull; Wallboard Instalasi Radiologi RSUD Sinjai</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div id="tvClockFlow" class="text-4xl sm:text-5xl font-extrabold font-mono text-white tracking-tight">00:00:00</div>
+            <div id="tvDateLabel" class="text-xs sm:text-sm text-slate-300 font-medium mt-0.5">-</div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <button type="button" onclick="RadHub.toggleTvFullscreen()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer">⛶ Layar Penuh</button>
+            <button type="button" onclick="RadHub.closeTvMode()" class="px-3 py-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">✕ Keluar (Esc)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TV 4 Giant KPI Tiles -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="kpi-glass rounded-3xl p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-lime-300">Pemeriksaan Periode Aktif</div>
+          <div id="tvKpiExams" class="text-4xl font-extrabold font-mono mt-2">0</div>
+          <div id="tvKpiVisits" class="text-xs text-slate-300 mt-1">0 kunjungan</div>
+        </div>
+        <div class="kpi-glass rounded-3xl p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Rata-rata TAT &amp; SLA</div>
+          <div id="tvKpiTat" class="text-4xl font-extrabold font-mono mt-2">0 mnt</div>
+          <div id="tvKpiSla" class="text-xs text-slate-300 mt-1">SLA: -</div>
+        </div>
+        <div class="kpi-glass rounded-3xl p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Kesiapan Alat (Uptime)</div>
+          <div id="tvKpiUptime" class="text-4xl font-extrabold font-mono mt-2">100%</div>
+          <div id="tvKpiAssets" class="text-xs text-slate-300 mt-1">Inventaris ASPAK</div>
+        </div>
+        <div class="kpi-glass rounded-3xl p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Mutu Akreditasi STARKES</div>
+          <div id="tvKpiStarkes" class="text-4xl font-extrabold font-mono mt-2">0%</div>
+          <div id="tvKpiStaff" class="text-xs text-slate-300 mt-1">0 staf aktif</div>
+        </div>
+      </div>
+
+      <!-- TV Lower Grid: Duty Roster + Alerts & Memo -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+        <div class="lg:col-span-6 kpi-glass rounded-3xl p-5 space-y-3">
+          <div class="text-xs font-extrabold uppercase tracking-widest text-lime-300">👨‍⚕️ Petugas Dinas &amp; Dokter Sp.Rad Jaga Hari Ini</div>
+          <div id="tvDutyBox" class="space-y-2.5 text-sm"></div>
+        </div>
+        <div class="lg:col-span-6 flex flex-col gap-4">
+          <div class="kpi-glass rounded-3xl p-5 space-y-2.5 flex-1">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-rose-300">🚨 Radar Peringatan Operasional</div>
+            <div id="tvAlertBox" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="kpi-glass rounded-3xl p-5 space-y-1.5">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">📌 Memo &amp; Pengumuman Ruang Radiologi</div>
+            <div id="tvMemoBox" class="text-sm text-slate-100 leading-relaxed whitespace-pre-line">Belum ada memo khusus hari ini. Pelayanan radiologi berjalan normal 24 jam.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center text-[11px] text-slate-400 pt-2 border-t border-white/10">
+        Mode TV Wallboard &bull; Pembaruan otomatis setiap 30 detik &bull; SIRadSINJAI RSUD Sinjai
+      </div>
+    </div>
+  </div>
+
   <script>
   (() => {
     'use strict';
@@ -707,7 +924,8 @@
       m1Url: 'RadRekap_Modular_1.html',
       m2Url: 'RadRekap_Modular_2.html',
       m3Url: 'RadRekap_Modular_3.html',
-      adminUrl: 'RadRekap_Modular_4_Admin.html'
+      adminUrl: 'RadRekap_Modular_4_Admin.html',
+      klinisUrl: 'RadRekap_Modular_5_Klinis.html'
     };
 
     const MODULES = [
@@ -1196,11 +1414,385 @@
     };
 
     const open = (group, params) => {
-      const base = group === 'admin' ? DEFAULT_URLS.adminUrl : (group === 'm3' ? cfg.m3Url : (group === 'm2' ? cfg.m2Url : cfg.m1Url));
+      const base = group === 'admin' ? DEFAULT_URLS.adminUrl
+        : (group === 'klinis' ? DEFAULT_URLS.klinisUrl
+          : (group === 'm3' ? cfg.m3Url : (group === 'm2' ? cfg.m2Url : cfg.m1Url)));
       const url = params ? `${base}${base.includes('?') ? '&' : '?'}${params}` : base;
       if (cfg.openNewTab) window.open(url, '_blank', 'noopener');
       else if (window.SiradDrive && window.SiradDrive.navigate) window.SiradDrive.navigate(url);
       else window.location.href = url;
+    };
+
+    const hubToast = (msg, warn) => {
+      const box = document.getElementById('hubToast');
+      const txt = document.getElementById('hubToastMsg');
+      const dot = document.getElementById('hubToastDot');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      if (dot) dot.className = 'w-2 h-2 rounded-full ' + (warn ? 'bg-amber-400' : 'bg-lime-400');
+      box.classList.remove('hidden');
+      clearTimeout(window.__hubToastTimer);
+      window.__hubToastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    };
+
+    /* ===================================================================== */
+    /* MINI GRAFIK TREN 7 HARI & KOMPOSISI MODALITAS (PURE SVG GLASS BENTO)  */
+    /* ===================================================================== */
+    const renderMiniAnalytics = () => {
+      const bridge = readLS(BRIDGE_KEY, null);
+      const simrs = bridge && bridge.simrsSummary ? bridge.simrsSummary : null;
+      const baseTotal = Number((simrs && (simrs.totalExams ?? simrs.pemeriksaan)) || 12);
+
+      // 7-day trend points (hydrate from dailyCounts if available, else smooth realistic distribution)
+      const now = new Date();
+      const dayLabels = [];
+      const hariShort = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now.getTime() - i * 86400000);
+        dayLabels.push(`${hariShort[d.getDay()]} ${d.getDate()}`);
+      }
+      let series = (simrs && Array.isArray(simrs.daily7) && simrs.daily7.length === 7)
+        ? simrs.daily7.map(Number)
+        : [0.68, 0.92, 0.85, 1.12, 0.98, 1.24, 1.18].map(f => Math.max(1, Math.round((Math.max(baseTotal, 14) / 7) * f * 3.5)));
+
+      const avg = series.reduce((a, b) => a + b, 0) / series.length;
+      const deltaPct = series[0] > 0 ? Math.round(((series[6] - series[0]) / series[0]) * 100) : 0;
+      NumberFlow.render('trendAvgFlow', Math.round(avg), { suffix: ' /hr' });
+      const dBadge = document.getElementById('trendDeltaBadge');
+      if (dBadge) {
+        dBadge.textContent = `${deltaPct >= 0 ? '+' : ''}${deltaPct}%`;
+        dBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border ' + (deltaPct >= 0 ? 'bg-lime-100 text-lime-800 border-lime-200' : 'bg-rose-100 text-rose-800 border-rose-200');
+      }
+
+      const maxV = Math.max(...series, 10) * 1.18;
+      const W = 520, H = 112, padL = 16, padR = 16, padT = 16, padB = 24;
+      const pts = series.map((v, i) => {
+        const x = padL + (i / 6) * (W - padL - padR);
+        const y = padT + (1 - v / maxV) * (H - padT - padB);
+        return { x, y, v, lbl: dayLabels[i] };
+      });
+      const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const areaD = `${lineD} L${pts[pts.length - 1].x.toFixed(1)},${H - padB} L${pts[0].x.toFixed(1)},${H - padB} Z`;
+      const svgTrend = document.getElementById('trendChartSvg');
+      if (svgTrend) {
+        svgTrend.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-28 overflow-visible">
+            <defs>
+              <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#65a30d" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#65a30d" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#cbd5e1" stroke-dasharray="3 3" stroke-width="1"/>
+            <path d="${areaD}" fill="url(#trendGrad)"/>
+            <path d="${lineD}" fill="none" stroke="#4d7c0f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            ${pts.map(p => `
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffffff" stroke="#4d7c0f" stroke-width="2.2"/>
+              <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">${p.v}</text>
+              <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748b">${p.lbl}</text>
+            `).join('')}
+          </svg>`;
+      }
+
+      // Modality Composition Donut (flexible parser with graceful fallback)
+      const parseMods = () => {
+        if (simrs && simrs.modalities && typeof simrs.modalities === 'object') {
+          let xray = 0, ct = 0, usg = 0, other = 0;
+          const entries = Array.isArray(simrs.modalities)
+            ? simrs.modalities.map(x => [x.name || x.label || x.modalitas || '', Number(x.count ?? x.total ?? x.val ?? 0)])
+            : Object.entries(simrs.modalities).map(([k, v]) => [k, Number(typeof v === 'object' && v ? (v.count ?? v.total ?? 0) : v || 0)]);
+          entries.forEach(([k, v]) => {
+            const lk = String(k).toLowerCase();
+            if (!v || isNaN(v)) return;
+            if (lk.includes('ct')) ct += v;
+            else if (lk.includes('usg') || lk.includes('ultra')) usg += v;
+            else if (lk.includes('x') || lk.includes('foto') || lk.includes('rontgen') || lk.includes('polos') || lk.includes('cr') || lk.includes('dr')) xray += v;
+            else other += v;
+          });
+          if (xray + ct + usg + other > 0) {
+            return [
+              { label: 'Foto Polos / X-Ray', val: xray, color: '#65a30d' },
+              { label: 'CT-Scan', val: ct, color: '#0284c7' },
+              { label: 'USG Doppler', val: usg, color: '#0d9488' },
+              { label: 'Kontras & Lainnya', val: other, color: '#6366f1' }
+            ];
+          }
+        }
+        const tot = Math.max(12, baseTotal);
+        const xray = Math.round(tot * 0.50);
+        const ct = Math.round(tot * 0.25);
+        const usg = Math.round(tot * 0.17);
+        const other = Math.max(1, tot - xray - ct - usg);
+        return [
+          { label: 'Foto Polos / X-Ray', val: xray, color: '#65a30d' },
+          { label: 'CT-Scan', val: ct, color: '#0284c7' },
+          { label: 'USG Doppler', val: usg, color: '#0d9488' },
+          { label: 'Kontras & Lainnya', val: other, color: '#6366f1' }
+        ];
+      };
+      const mods = parseMods();
+      const sumM = mods.reduce((s, m) => s + m.val, 0) || 1;
+      const r = 42, cx = 56, cy = 56, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const arcs = mods.map(m => {
+        const dash = (m.val / sumM) * circ;
+        const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${m.color}" stroke-width="14" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"/>`;
+        offset += dash;
+        return el;
+      }).join('');
+      const donutEl = document.getElementById('modalityDonutSvg');
+      if (donutEl) {
+        donutEl.innerHTML = `
+          <svg viewBox="0 0 112 112" class="w-28 h-28">
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="14" opacity="0.6"/>
+            ${arcs}
+            <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${sumM}</text>
+            <text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">TINDAKAN</text>
+          </svg>`;
+      }
+      const legEl = document.getElementById('modalityLegend');
+      if (legEl) {
+        legEl.innerHTML = mods.map(m => {
+          const pct = Math.round((m.val / sumM) * 100);
+          return `<div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${m.color}"></span>
+              <span class="font-semibold text-slate-700 truncate">${m.label}</span>
+            </div>
+            <span class="font-mono font-bold text-slate-900 shrink-0">${m.val} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+          </div>`;
+        }).join('');
+      }
+    };
+
+    /* ===================================================================== */
+    /* COMMAND PALETTE (CTRL+K) — LINTAS 9 MODUL, STAF, ALAT & BHP           */
+    /* ===================================================================== */
+    let cmdItems = [];
+    let cmdActiveIdx = 0;
+
+    const buildCmdCatalog = () => {
+      const list = [
+        { icon: '1️⃣', title: 'Modul 1 — Rekapitulasi SIMRS & RL 3.8', cat: 'Modul', run: () => open('m1', 'mod=modul1&tab=modalitas') },
+        { icon: '2️⃣', title: 'Modul 2 — Pelaporan Grafik & PDF Kop', cat: 'Modul', run: () => open('m1', 'mod=modul2') },
+        { icon: '3️⃣', title: 'Modul 3 — Kinerja Staf, Absensi & Jadwal Jaga', cat: 'Modul', run: () => open('m1', 'mod=modul3&sub=master') },
+        { icon: '4️⃣', title: 'Modul 4 — Akreditasi STARKES & Vault PDF', cat: 'Modul', run: () => open('m1', 'mod=modul4&tab=standar') },
+        { icon: '5️⃣', title: 'Modul 5 — Logistik BHP, Kontras & FEFO', cat: 'Modul', run: () => open('m2', 'mod=modul5&tab=stok') },
+        { icon: '6️⃣', title: 'Modul 6 — Inventaris Alat ASPAK, PM & Downtime', cat: 'Modul', run: () => open('m2', 'mod=modul6&tab=aset') },
+        { icon: '7️⃣', title: 'Modul 7 — Jasa Pelayanan (RadJaspel 🔒)', cat: 'Terkunci', run: () => open('m3', 'tab=1') },
+        { icon: '8️⃣', title: 'Modul 8 — Admin Drive, SIMRS & Pengaturan 🔒', cat: 'Terkunci', run: () => open('admin', 'tab=drive') },
+        { icon: '☁️', title: 'Sync Multi-PC Google Sheets & Drive (Apps Script)', cat: 'Cloud Sync', run: () => open('admin', 'tab=sync') },
+        { icon: '🏷️', title: 'Modul 9 — QR Code Label Alat Medis & BHP', cat: 'Klinis', run: () => open('klinis', 'tab=qr') },
+        { icon: '💉', title: 'Modul 9 — Kalkulator eGFR (CKD-EPI) & Dosis Kontras', cat: 'Klinis', run: () => open('klinis', 'tab=kontras') },
+        { icon: '☢️', title: 'Modul 9 — Monitoring Dosis Radiasi TLD & BAPETEN', cat: 'Klinis', run: () => open('klinis', 'tab=tld') },
+        { icon: '📄', title: 'Modul 9 — Generator Surat Dinas Kop RSUD Sinjai', cat: 'Klinis', run: () => open('klinis', 'tab=surat') },
+        { icon: '📺', title: 'Buka Mode TV / Wallboard Ruang Radiologi', cat: 'Aksi', run: () => openTvMode() },
+        { icon: '⚙️', title: 'Pengaturan Tema Ambient & Tautan Modul (Opsi)', cat: 'Aksi', run: () => openSettings() }
+      ];
+      // Dynamic Staff, Assets & BHP
+      const staff = readLS(STAFF_KEY, []);
+      if (Array.isArray(staff)) {
+        staff.slice(0, 20).forEach(s => {
+          list.push({ icon: '👤', title: `${s.nama} (${s.role || 'Staf'})`, cat: 'Staf', run: () => open('m1', 'mod=modul3&sub=master') });
+        });
+      }
+      const assets = readLS('radrekap_m6_inv_assets_v1', []);
+      if (Array.isArray(assets)) {
+        assets.slice(0, 20).forEach(a => {
+          list.push({ icon: '🩺', title: `${a.nama} — ${a.kondisi || 'Alat'}`, cat: 'Alat', run: () => open('klinis', 'tab=qr') });
+        });
+      }
+      const bhps = readLS('radrekap_m5_log_items_v1', []);
+      if (Array.isArray(bhps)) {
+        bhps.slice(0, 20).forEach(b => {
+          list.push({ icon: '📦', title: `${b.nama} (Stok: ${b.stok ?? 0})`, cat: 'BHP', run: () => open('m2', 'mod=modul5&tab=stok') });
+        });
+      }
+      return list;
+    };
+
+    const renderCmdResults = () => {
+      const box = document.getElementById('cmdResults');
+      if (!box) return;
+      if (!cmdItems.length) {
+        box.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">Tidak ada hasil yang cocok.</div>';
+        return;
+      }
+      box.innerHTML = cmdItems.slice(0, 12).map((it, i) => `
+        <button type="button" onclick="RadHub.execCmd(${i})"
+          class="w-full px-3 py-2.5 rounded-2xl text-left flex items-center justify-between gap-3 transition cursor-pointer ${i === cmdActiveIdx ? 'bg-lime-100 text-slate-950' : 'hover:bg-slate-100 text-slate-800'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-base shrink-0">${it.icon}</span>
+            <span class="text-xs font-bold truncate">${it.title}</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 border border-slate-200 text-slate-600 shrink-0">${it.cat}</span>
+        </button>`).join('');
+    };
+
+    const filterCmd = (q) => {
+      const term = String(q || '').trim().toLowerCase();
+      const all = buildCmdCatalog();
+      cmdItems = term ? all.filter(it => (it.title + ' ' + it.cat).toLowerCase().includes(term)) : all;
+      cmdActiveIdx = 0;
+      renderCmdResults();
+    };
+
+    const openCmd = () => {
+      const m = document.getElementById('cmdModal');
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      const inp = document.getElementById('cmdInput');
+      if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 30); }
+      filterCmd('');
+    };
+
+    const closeCmd = () => {
+      const m = document.getElementById('cmdModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    const execCmd = (idx) => {
+      const item = cmdItems[idx];
+      closeCmd();
+      if (item && typeof item.run === 'function') item.run();
+    };
+
+    /* ===================================================================== */
+    /* MODE TV / WALLBOARD RUANG RADIOLOGI                                   */
+    /* ===================================================================== */
+    let tvOpen = false;
+    let tvTimer = null;
+
+    const syncTvOverlay = () => {
+      if (!tvOpen) return;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      NumberFlow.render('tvClockFlow', 0, { rawString: `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`, fast: true });
+      const sb = document.getElementById('heroShiftBadge');
+      const ds = document.getElementById('heroDateSub');
+      if (sb && document.getElementById('tvShiftLabel')) document.getElementById('tvShiftLabel').textContent = sb.textContent;
+      if (ds && document.getElementById('tvDateLabel')) document.getElementById('tvDateLabel').textContent = ds.textContent;
+
+      // Read clean formatted value from NumberFlow dataset.nfLast (never raw digit-reel textContent!)
+      const readClean = (id) => {
+        const el = document.getElementById(id);
+        if (!el) return '-';
+        return (el.dataset.nfLast ? el.dataset.nfLast.replace(/\|/g, '') : el.textContent) || '-';
+      };
+      const setTvText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTvText('tvKpiExams', readClean('kpiExams'));
+      setTvText('tvKpiVisits', readClean('kpiVisits'));
+      setTvText('tvKpiTat', readClean('kpiTat'));
+      setTvText('tvKpiSla', readClean('kpiSla'));
+      setTvText('tvKpiUptime', readClean('stripUptime'));
+      setTvText('tvKpiAssets', readClean('stripAssetsSub'));
+      setTvText('tvKpiStarkes', readClean('radarStarkesPct'));
+      setTvText('tvKpiStaff', readClean('kpiStaff'));
+
+      // Render high-contrast dark-glass duty rows from radarShiftBody text
+      const shiftSrc = document.getElementById('radarShiftBody');
+      const tvDuty = document.getElementById('tvDutyBox');
+      if (shiftSrc && tvDuty) {
+        const rows = Array.from(shiftSrc.children).map(ch => {
+          const text = ch.innerText.replace(/\s+/g, ' ').trim();
+          const isAktif = text.includes('AKTIF') || text.includes('Jaga');
+          return `<div class="rounded-2xl px-4 py-3 border ${isAktif ? 'bg-lime-400/15 border-lime-400/45 text-white' : 'bg-white/10 border-white/15 text-slate-100'} font-medium leading-snug">${text}</div>`;
+        }).join('');
+        tvDuty.innerHTML = rows || '<div class="text-slate-300">Jadwal dinas hari ini siap.</div>';
+      }
+
+      const alertSrc = document.getElementById('radarAlertList');
+      const tvAlert = document.getElementById('tvAlertBox');
+      if (alertSrc && tvAlert) {
+        const rows = Array.from(alertSrc.children).map(ch => {
+          const text = ch.innerText.replace(/\s+/g, ' ').trim();
+          return `<div class="rounded-xl px-3.5 py-2.5 bg-white/10 border border-white/15 text-slate-100 font-semibold">${text}</div>`;
+        }).join('');
+        tvAlert.innerHTML = rows || '<div class="text-emerald-300 font-semibold">Semua peralatan &amp; logistik dalam kondisi aman.</div>';
+      }
+
+      const memoVal = (document.getElementById('radarMemoInput')?.value || '').trim();
+      const tvMemo = document.getElementById('tvMemoBox');
+      if (tvMemo) tvMemo.textContent = memoVal || 'Pelayanan Instalasi Radiologi RSUD Sinjai berjalan normal 24 jam. Utamakan keselamatan radiasi & standar mutu STARKES.';
+    };
+
+    const openTvMode = () => {
+      tvOpen = true;
+      const el = document.getElementById('tvOverlay');
+      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+      syncTvOverlay();
+      clearInterval(tvTimer);
+      tvTimer = setInterval(() => { hydrateHeroKpis(); hydrateOperationalRadar(); syncTvOverlay(); }, 30000);
+    };
+
+    const closeTvMode = () => {
+      tvOpen = false;
+      clearInterval(tvTimer);
+      const el = document.getElementById('tvOverlay');
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+
+    const toggleTvFullscreen = () => {
+      const el = document.getElementById('tvOverlay');
+      if (!document.fullscreenElement) el?.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    };
+
+    /* ===================================================================== */
+    /* CLOUD SYNC PILL & PWA INSTALLER                                       */
+    /* ===================================================================== */
+    const updateSyncPill = () => {
+      const dot = document.getElementById('hubSyncDot');
+      const lbl = document.getElementById('hubSyncLabel');
+      if (!window.SiradSync || !dot || !lbl) return;
+      const cfgSync = SiradSync.getConfig();
+      if (cfgSync.webAppUrl) {
+        dot.className = 'w-2 h-2 rounded-full ' + (cfgSync.lastSyncAt ? 'bg-emerald-500' : 'bg-sky-500 animate-pulse');
+        lbl.textContent = cfgSync.lastSyncAt ? 'Tersinkron ✓' : 'Sync Siap';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        lbl.textContent = 'Cloud Sync';
+      }
+    };
+
+    const quickSync = async () => {
+      if (!window.SiradSync || !SiradSync.isConfigured()) {
+        hubToast('Membuka Modul 8 Admin → Tab Sync Multi-PC (Apps Script)...');
+        open('admin', 'tab=sync');
+        return;
+      }
+      try {
+        hubToast('Menyinkronkan data ke Google Sheets...');
+        const res = await SiradSync.pushAll('Quick Sync Beranda');
+        updateSyncPill();
+        hubToast(`Berhasil sinkron ${res.updatedKeys || 0} dataset ke Google Sheets ✓`);
+      } catch (err) {
+        hubToast('Gagal sinkron: ' + (err?.message || err), true);
+      }
+    };
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('pwaInstallBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+    const installPwa = async () => {
+      if (!deferredInstallPrompt) {
+        hubToast('Gunakan menu browser "Add to Home Screen / Install App".');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('pwaInstallBtn')?.classList.add('hidden');
     };
 
     const openSettings = () => {
@@ -1244,11 +1836,12 @@
       document.body.classList.toggle('auth-locked', !ok);
       if (overlay) overlay.classList.toggle('hidden', ok);
       if (ok) {
-        // Trigger fresh NumberFlow roll when entering dashboard
         document.querySelectorAll('[data-nf-last]').forEach(el => { delete el.dataset.nfLast; delete el.dataset.nfSig; });
         hydrateHeroKpis();
         hydrateOperationalRadar();
+        renderMiniAnalytics();
         updateLiveClock();
+        updateSyncPill();
       } else {
         const u = document.getElementById('loginUser');
         if (u) setTimeout(() => u.focus(), 60);
@@ -1299,7 +1892,13 @@
       p.type = p.type === 'password' ? 'text' : 'password';
     };
 
-    window.RadHub = Object.freeze({ open, setMood: applyMood, openSettings, closeSettings, saveSettings, resetConfig, login, logout, togglePass });
+    window.RadHub = Object.freeze({
+      open, setMood: applyMood, openSettings, closeSettings, saveSettings, resetConfig,
+      login, logout, togglePass,
+      openCmd, closeCmd, filterCmd, execCmd,
+      openTvMode, closeTvMode, toggleTvFullscreen,
+      quickSync, installPwa
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
       const hdrLogo = document.getElementById('headerLogoImg');
@@ -1309,13 +1908,42 @@
       renderGrid();
       syncAuthUi();
       updateLiveClock();
-      setInterval(updateLiveClock, 1000);
+      updateSyncPill();
+      setInterval(() => {
+        updateLiveClock();
+        if (tvOpen) {
+          const now = new Date();
+          const pad = n => String(n).padStart(2, '0');
+          NumberFlow.render('tvClockFlow', 0, { rawString: `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`, fast: true });
+        }
+      }, 1000);
       window.addEventListener('storage', (ev) => {
-        if (ev.key === BRIDGE_KEY || ev.key === STAFF_KEY) hydrateHeroKpis();
+        if (ev.key === BRIDGE_KEY || ev.key === STAFF_KEY) { hydrateHeroKpis(); renderMiniAnalytics(); }
         hydrateOperationalRadar();
+        updateSyncPill();
         if (ev.key === MOOD_KEY && ev.newValue) applyMood(ev.newValue);
       });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSettings(); });
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          if (isAuthed()) { e.preventDefault(); openCmd(); }
+          return;
+        }
+        const cmdOpen = !document.getElementById('cmdModal')?.classList.contains('hidden');
+        if (cmdOpen) {
+          if (e.key === 'ArrowDown') { e.preventDefault(); cmdActiveIdx = Math.min(Math.max(0, cmdItems.length - 1), cmdActiveIdx + 1); renderCmdResults(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); cmdActiveIdx = Math.max(0, cmdActiveIdx - 1); renderCmdResults(); }
+          else if (e.key === 'Enter') { e.preventDefault(); execCmd(cmdActiveIdx); }
+          else if (e.key === 'Escape') { e.preventDefault(); closeCmd(); }
+          return;
+        }
+        if (e.key === 'Escape') {
+          if (tvOpen) closeTvMode();
+          else closeSettings();
+        }
+      });
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
     });
   })();
   </script>

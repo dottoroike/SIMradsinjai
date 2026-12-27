@@ -7,8 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#14532d" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="sirad-sync.js"></script>
   <script>
     if (typeof tailwind !== 'undefined') {
       tailwind.config = {
@@ -135,6 +138,7 @@
           <a href="RadRekap_Modular_2.html?mod=modul6&tab=aset" class="px-2.5 py-1 rounded-md text-indigo-700 hover:bg-indigo-50 transition whitespace-nowrap">6. Inventaris</a>
           <a href="RadRekap_Modular_3.html?tab=1" class="px-2.5 py-1 rounded-md text-rose-700 hover:bg-rose-50 transition whitespace-nowrap">7. Jasa 🔒</a>
           <span class="px-2.5 py-1 rounded-md bg-emerald-600 text-white shadow-sm whitespace-nowrap">8. Admin 🔒</span>
+          <a href="RadRekap_Modular_5_Klinis.html?tab=qr" class="px-2.5 py-1 rounded-md text-sky-700 hover:bg-sky-50 transition whitespace-nowrap">9. Klinis &amp; QR</a>
         </div>
       </div>
 
@@ -156,12 +160,12 @@
       <div>
         <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Modul 8 — Pusat Admin &amp; Integrasi <span id="heroRsTitle">RSUD SINJAI</span></h1>
         <p class="text-xs text-slate-300 mt-1 max-w-2xl">
-          Mode GitHub Pages (Statis): penyimpanan berkas langsung ke Google Drive (via OAuth GIS atau Google Apps Script), Bridging SIMRS, pengaturan instansi &amp; penandatangan PDF, keamanan, serta backup/restore seluruh data 7 modul.
+          Mode GitHub Pages (Statis): penyimpanan berkas langsung ke Google Drive (via OAuth GIS atau Google Apps Script), Sinkronisasi Multi-PC ke Google Sheets, Bridging SIMRS, pengaturan instansi &amp; penandatangan PDF, keamanan, serta backup/restore seluruh data modul.
         </p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button type="button" onclick="RadAdmin.exportFullBackup()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">
-          Unduh Backup JSON (7 Modul)
+          Unduh Backup JSON
         </button>
         <label class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold cursor-pointer">
           <span>Restore JSON</span>
@@ -185,22 +189,23 @@
       <div class="bg-white rounded-xl border dense-card p-3.5">
         <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dataset Modul (Browser)</div>
         <div id="kpiKeysCount" class="text-lg font-extrabold text-lime-700 font-mono mt-1">0 key</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">Siap Backup / Restore JSON</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Siap Backup / Sync Multi-PC</div>
       </div>
       <div class="bg-white rounded-xl border dense-card p-3.5">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Keamanan Akses</div>
-        <div class="text-lg font-extrabold text-emerald-700 mt-1">Terkunci 🔒</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">Kredensial tersinkron dgn Jasa</div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cloud Sync Multi-PC</div>
+        <div id="kpiGasStatus" class="text-lg font-extrabold text-sky-700 mt-1">Belum Setup</div>
+        <div id="kpiGasSub" class="text-[11px] text-slate-500 mt-0.5">Apps Script Drive &amp; Sheets</div>
       </div>
     </section>
 
-    <!-- 5 Tabs -->
+    <!-- 6 Tabs -->
     <nav class="bg-white rounded-xl border dense-card p-1.5 overflow-x-auto whitespace-nowrap flex items-center gap-1">
       <button type="button" data-tab="drive" onclick="RadAdmin.switchTab('drive')" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">1. Google Drive &amp; Vault</button>
       <button type="button" data-tab="simrs" onclick="RadAdmin.switchTab('simrs')" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">2. Bridging SIMRS</button>
       <button type="button" data-tab="pengaturan" onclick="RadAdmin.switchTab('pengaturan')" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">3. Instansi, TTD &amp; Mutu</button>
       <button type="button" data-tab="keamanan" onclick="RadAdmin.switchTab('keamanan')" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">4. Keamanan &amp; Sandi</button>
       <button type="button" data-tab="database" onclick="RadAdmin.switchTab('database')" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">5. Data Modul &amp; Audit</button>
+      <button type="button" data-tab="sync" onclick="RadAdmin.switchTab('sync')" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">6. ☁️ Sync Multi-PC (Apps Script)</button>
     </nav>
 
     <!-- TAB 1: GOOGLE DRIVE & VAULT -->
@@ -464,6 +469,132 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 6: CLOUD SYNC MULTI-PC (GOOGLE APPS SCRIPT -> SHEETS + DRIVE) -->
+    <section id="panel-sync" class="adm-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Config + Push/Pull + Direct Drive Upload -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-xl border dense-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-bold text-sm text-slate-900">☁️ Sinkronisasi Multi-PC Gratis (Google Sheets &amp; Drive)</h2>
+                <p class="text-[11px] text-slate-500">Hubungkan komputer loket, operator, ruang dokter, dan HP kepala instalasi lewat 1 Web App Google Apps Script milik akun RSUD.</p>
+              </div>
+              <span id="gasStatusPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Belum Dikonfigurasi</span>
+            </div>
+
+            <form onsubmit="RadAdmin.saveGasCfg(event)" class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">URL Web App Google Apps Script</label>
+                <input type="url" id="gasUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                  class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Token Rahasia (Opsional)</label>
+                  <input type="password" id="gasSecret" placeholder="Sama dengan API_SECRET di Code.gs"
+                    class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Label Perangkat Ini</label>
+                  <input type="text" id="gasDevice" placeholder="PC Loket Radiologi / HP Karu"
+                    class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">Simpan Konfigurasi</button>
+                <button type="button" onclick="RadAdmin.gasPing()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">Uji Koneksi (Ping)</button>
+                <button type="button" onclick="RadAdmin.gasPush()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">⬆ Push ke Cloud</button>
+                <button type="button" onclick="RadAdmin.gasPull()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">⬇ Pull dari Cloud</button>
+              </div>
+            </form>
+
+            <div id="gasLinksBar" class="hidden rounded-xl bg-emerald-50 border border-emerald-200/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="font-semibold text-emerald-900">Terhubung ke Google Workspace / Akun Drive Anda</div>
+              <div class="flex items-center gap-2">
+                <a id="gasSheetLink" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white text-emerald-700 border border-emerald-200 font-bold hover:bg-emerald-100">Buka Google Sheets ↗</a>
+                <a id="gasDriveLink" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white text-sky-700 border border-sky-200 font-bold hover:bg-sky-100">Buka Folder Drive ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload Berkas via Apps Script -->
+          <div class="bg-white rounded-xl border dense-card p-5 space-y-3">
+            <div class="font-bold text-sm text-slate-900">📤 Upload Berkas Langsung ke Google Drive (via Apps Script)</div>
+            <p class="text-[11px] text-slate-500">Tanpa perlu login OAuth berulang kali — semua PC yang terhubung dapat mengunggah PDF Akreditasi, SK, Kalibrasi, atau Laporan langsung ke folder Google Drive RSUD Sinjai (maks. 12 MB/file).</p>
+            <form onsubmit="RadAdmin.gasUpload(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Folder Tujuan Drive</label>
+                <select id="gasUpFolder" class="w-full px-2.5 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200">
+                  <option value="akreditasi">04_Akreditasi_STARKES</option>
+                  <option value="rekap">01_Rekapitulasi_SIMRS</option>
+                  <option value="laporan">02_Pelaporan_PDF</option>
+                  <option value="sdm">03_SDM_Kinerja_Jadwal</option>
+                  <option value="logistik">05_Logistik_BHP_Kontras</option>
+                  <option value="inventaris">06_Inventaris_ASPAK_PM</option>
+                  <option value="jasa">07_Jasa_Pelayanan</option>
+                  <option value="klinis">08_Klinis_TLD_Kontras_Surat</option>
+                </select>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Judul Dokumen</label>
+                <input type="text" id="gasUpTitle" placeholder="Misal: Sertifikat Kalibrasi CT 2026" class="w-full px-2.5 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Pilih File (PDF/JPG/XLSX)</label>
+                <input type="file" id="gasUpFile" required class="w-full text-[11px] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 file:font-bold" />
+              </div>
+              <div class="sm:col-span-12 flex justify-end">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Upload ke Google Drive</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Audit Sync Table -->
+          <div class="bg-white rounded-xl border dense-card overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+              <div class="font-bold text-sm text-slate-900">Riwayat Sinkronisasi Multi-PC</div>
+              <span id="gasLastSyncTxt" class="text-[11px] font-mono text-slate-400">Belum pernah sinkron</span>
+            </div>
+            <div class="overflow-x-auto max-h-64">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
+                  <tr><th class="px-3 py-2">Waktu</th><th class="px-3 py-2">Perangkat</th><th class="px-3 py-2">Aksi</th><th class="px-3 py-2">Detail</th></tr>
+                </thead>
+                <tbody id="gasAuditTbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 3-Minute Setup Guide + Copy Code.gs -->
+        <aside class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-xl border dense-card p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-sm text-slate-900">📋 Panduan Deploy Gratis (3 Menit)</div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-lime-100 text-lime-800">Gratis Selamanya</span>
+            </div>
+            <ol class="text-xs text-slate-600 space-y-2 list-decimal pl-4">
+              <li>Buka <a href="https://script.google.com" target="_blank" rel="noopener" class="font-bold text-emerald-700 underline">script.google.com</a> pakai akun Google Instalasi Radiologi &rarr; klik <strong>Proyek Baru</strong>.</li>
+              <li>Klik tombol <strong>Salin Code.gs</strong> di bawah, hapus kode default di editor Apps Script, lalu tempel &amp; simpan (<kbd class="px-1 py-0.5 bg-slate-100 rounded border text-[10px]">Ctrl+S</kbd>).</li>
+              <li>Klik <strong>Terapkan (Deploy)</strong> &rarr; <strong>Deployment baru</strong> &rarr; pilih jenis <strong>Aplikasi Web</strong>:
+                <div class="mt-1 rounded-lg bg-slate-50 border border-slate-200 p-2 text-[11px] space-y-0.5">
+                  <div>&bull; Jalankan sebagai: <strong>Saya (Me)</strong></div>
+                  <div>&bull; Yang memiliki akses: <strong>Siapa saja (Anyone)</strong></div>
+                </div>
+              </li>
+              <li>Klik <strong>Izinkan Akses</strong>, salin <strong>URL Aplikasi Web</strong> (<code class="text-[10.5px]">https://script.google.com/macros/s/.../exec</code>), lalu tempel di form sebelah kiri &amp; klik <strong>Uji Koneksi</strong>.</li>
+            </ol>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="RadAdmin.copyGasCode()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">📋 Salin Code.gs</button>
+              <a href="google-apps-script/Code.gs" download="Code.gs" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold text-center">⬇ Unduh Code.gs</a>
+            </div>
+            <pre id="gasCodePreview" class="rounded-xl bg-slate-950 text-lime-200 text-[10.5px] font-mono p-3 max-h-72 overflow-auto leading-relaxed">Memuat template google-apps-script/Code.gs...</pre>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -571,7 +702,73 @@
         renderSettingsForm();
         renderDbKeys();
         renderAudit();
+        renderGasSync();
         updateKpis();
+      }
+
+      const INLINE_GAS_CODE = "/**\n * ============================================================================\n * SIRadSINJAI \u2014 Google Apps Script Cloud Sync & Drive Vault Backend (GRATIS)\n * Instalasi Radiologi RSUD Sinjai\n * ============================================================================\n * CARA DEPLOY (3 MENIT):\n * 1. Buka https://script.google.com -> Proyek Baru -> beri nama \"SIRadSINJAI_CloudSync\"\n * 2. Hapus isi default, lalu tempel seluruh kode ini -> Simpan (Ctrl+S)\n * 3. (Opsional) Ubah API_SECRET di bawah jika ingin memakai kunci sinkronisasi\n * 4. Klik \"Terapkan\" (Deploy) -> \"Deployment baru\" -> Jenis: \"Aplikasi Web\"\n *    - Jalankan sebagai: Saya (akun Google Anda)\n *    - Yang memiliki akses: Siapa saja (Anyone)\n * 5. Klik \"Terapkan\" -> Izinkan akses Sheets & Drive -> Salin \"URL aplikasi web\"\n * 6. Tempel URL tersebut di Modul 8 Admin -> Tab \"6. Sync Multi-PC (Apps Script)\"\n * ============================================================================\n */\n\nconst API_SECRET = ''; // Opsional: isi token rahasia misal 'SINJAI2026' (kosongkan jika tanpa token)\nconst ROOT_FOLDER_NAME = 'SIRadSINJAI_RSUD_Sinjai';\nconst DB_SHEET_NAME = 'SIRadSINJAI_Cloud_DB';\n\nconst FOLDER_MAP = {\n  rekap: '01_Rekapitulasi_SIMRS',\n  laporan: '02_Pelaporan_PDF',\n  sdm: '03_SDM_Kinerja_Jadwal',\n  akreditasi: '04_Akreditasi_STARKES',\n  logistik: '05_Logistik_BHP_Kontras',\n  inventaris: '06_Inventaris_ASPAK_PM',\n  jasa: '07_Jasa_Pelayanan',\n  klinis: '08_Klinis_TLD_Kontras_Surat'\n};\n\nfunction jsonOut(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction checkSecret(provided) {\n  if (!API_SECRET) return true;\n  return String(provided || '') === String(API_SECRET);\n}\n\nfunction getOrCreateRootFolder() {\n  const props = PropertiesService.getScriptProperties();\n  const savedId = props.getProperty('SIRAD_ROOT_FOLDER_ID');\n  if (savedId) {\n    try { return DriveApp.getFolderById(savedId); } catch (e) {}\n  }\n  const iter = DriveApp.getFoldersByName(ROOT_FOLDER_NAME);\n  const folder = iter.hasNext() ? iter.next() : DriveApp.createFolder(ROOT_FOLDER_NAME);\n  props.setProperty('SIRAD_ROOT_FOLDER_ID', folder.getId());\n  return folder;\n}\n\nfunction getOrCreateSubfolder(folderKey) {\n  const root = getOrCreateRootFolder();\n  const name = FOLDER_MAP[folderKey] || FOLDER_MAP.akreditasi;\n  const iter = root.getFoldersByName(name);\n  return iter.hasNext() ? iter.next() : root.createFolder(name);\n}\n\nfunction getOrCreateDb() {\n  const props = PropertiesService.getScriptProperties();\n  const savedId = props.getProperty('SIRAD_DB_SHEET_ID');\n  let ss = null;\n  if (savedId) {\n    try { ss = SpreadsheetApp.openById(savedId); } catch (e) {}\n  }\n  if (!ss) {\n    const root = getOrCreateRootFolder();\n    const files = root.getFilesByName(DB_SHEET_NAME);\n    if (files.hasNext()) {\n      ss = SpreadsheetApp.openById(files.next().getId());\n    } else {\n      ss = SpreadsheetApp.create(DB_SHEET_NAME);\n      const file = DriveApp.getFileById(ss.getId());\n      root.addFile(file);\n      try { DriveApp.getRootFolder().removeFile(file); } catch (e) {}\n    }\n    props.setProperty('SIRAD_DB_SHEET_ID', ss.getId());\n  }\n\n  let stateSheet = ss.getSheetByName('StateStore');\n  if (!stateSheet) {\n    stateSheet = ss.insertSheet('StateStore');\n    stateSheet.appendRow(['Key', 'ValueJSON', 'UpdatedAt', 'UpdatedBy']);\n  }\n  let vaultSheet = ss.getSheetByName('DriveVault');\n  if (!vaultSheet) {\n    vaultSheet = ss.insertSheet('DriveVault');\n    vaultSheet.appendRow(['FileId', 'Title', 'FileName', 'Folder', 'MimeType', 'Size', 'WebViewLink', 'UploadedAt', 'UploadedBy']);\n  }\n  let auditSheet = ss.getSheetByName('AuditLog');\n  if (!auditSheet) {\n    auditSheet = ss.insertSheet('AuditLog');\n    auditSheet.appendRow(['Timestamp', 'Action', 'Device', 'Detail']);\n  }\n  return { ss: ss, stateSheet: stateSheet, vaultSheet: vaultSheet, auditSheet: auditSheet };\n}\n\nfunction appendAudit(auditSheet, action, device, detail) {\n  auditSheet.appendRow([new Date().toISOString(), action, device || 'Web', detail || '']);\n  // Keep last 500 audit rows\n  if (auditSheet.getLastRow() > 505) {\n    auditSheet.deleteRows(2, auditSheet.getLastRow() - 501);\n  }\n}\n\nfunction doGet(e) {\n  try {\n    const p = (e && e.parameter) || {};\n    if (!checkSecret(p.secret)) {\n      return jsonOut({ ok: false, error: 'Token rahasia (secret) tidak cocok.' });\n    }\n    const action = p.action || 'ping';\n    const db = getOrCreateDb();\n    const root = getOrCreateRootFolder();\n\n    if (action === 'ping') {\n      return jsonOut({\n        ok: true,\n        app: 'SIRadSINJAI Cloud Sync',\n        spreadsheetUrl: db.ss.getUrl(),\n        driveFolderUrl: root.getUrl(),\n        keysCount: Math.max(0, db.stateSheet.getLastRow() - 1),\n        filesCount: Math.max(0, db.vaultSheet.getLastRow() - 1),\n        serverTime: new Date().toISOString()\n      });\n    }\n\n    if (action === 'pull') {\n      const state = {};\n      const stateRows = db.stateSheet.getDataRange().getValues();\n      for (let i = 1; i < stateRows.length; i++) {\n        const k = String(stateRows[i][0] || '').trim();\n        if (k) state[k] = String(stateRows[i][1] || '');\n      }\n\n      const files = [];\n      const vaultRows = db.vaultSheet.getDataRange().getValues();\n      for (let i = 1; i < vaultRows.length; i++) {\n        if (!vaultRows[i][0]) continue;\n        files.push({\n          driveId: vaultRows[i][0],\n          title: vaultRows[i][1],\n          name: vaultRows[i][2],\n          folder: vaultRows[i][3],\n          mimeType: vaultRows[i][4],\n          size: Number(vaultRows[i][5] || 0),\n          driveLink: vaultRows[i][6],\n          createdAt: vaultRows[i][7],\n          uploadedBy: vaultRows[i][8]\n        });\n      }\n\n      const audits = [];\n      const auditRows = db.auditSheet.getDataRange().getValues();\n      const start = Math.max(1, auditRows.length - 30);\n      for (let i = auditRows.length - 1; i >= start; i--) {\n        if (!auditRows[i][0]) continue;\n        audits.push({\n          time: auditRows[i][0],\n          action: auditRows[i][1],\n          device: auditRows[i][2],\n          detail: auditRows[i][3]\n        });\n      }\n\n      return jsonOut({\n        ok: true,\n        state: state,\n        files: files,\n        audits: audits,\n        spreadsheetUrl: db.ss.getUrl(),\n        driveFolderUrl: root.getUrl(),\n        serverTime: new Date().toISOString()\n      });\n    }\n\n    return jsonOut({ ok: false, error: 'Action GET tidak dikenal: ' + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    const body = JSON.parse(raw);\n    if (!checkSecret(body.secret)) {\n      return jsonOut({ ok: false, error: 'Token rahasia (secret) tidak cocok.' });\n    }\n    const action = body.action || 'push';\n    const device = String(body.device || 'PC Radiologi').slice(0, 80);\n    const db = getOrCreateDb();\n\n    if (action === 'push') {\n      const incoming = body.state || {};\n      const keys = Object.keys(incoming).filter(function (k) {\n        return k.indexOf('radrekap_') === 0 || k.indexOf('radjaspel_') === 0;\n      });\n      const existingRows = db.stateSheet.getDataRange().getValues();\n      const rowIndexByKey = {};\n      for (let i = 1; i < existingRows.length; i++) {\n        rowIndexByKey[String(existingRows[i][0])] = i + 1;\n      }\n\n      const nowIso = new Date().toISOString();\n      let updated = 0;\n      keys.forEach(function (k) {\n        const val = String(incoming[k] || '');\n        // Google Sheets cell limit is 50,000 chars\n        if (val.length > 49500) return;\n        const rIdx = rowIndexByKey[k];\n        if (rIdx) {\n          db.stateSheet.getRange(rIdx, 2, 1, 3).setValues([[val, nowIso, device]]);\n        } else {\n          db.stateSheet.appendRow([k, val, nowIso, device]);\n        }\n        updated++;\n      });\n\n      appendAudit(db.auditSheet, 'CLOUD_PUSH', device, updated + ' dataset disinkronkan (' + (body.note || 'Manual') + ')');\n      return jsonOut({\n        ok: true,\n        updatedKeys: updated,\n        spreadsheetUrl: db.ss.getUrl(),\n        serverTime: nowIso\n      });\n    }\n\n    if (action === 'upload') {\n      const b64 = String(body.base64 || '');\n      const fileName = String(body.fileName || 'dokumen.pdf').slice(0, 140);\n      const mimeType = String(body.mimeType || 'application/octet-stream');\n      const folderKey = String(body.folder || 'akreditasi');\n      const title = String(body.title || fileName).slice(0, 160);\n      if (!b64) return jsonOut({ ok: false, error: 'Konten file kosong.' });\n\n      const bytes = Utilities.base64Decode(b64);\n      const blob = Utilities.newBlob(bytes, mimeType, fileName);\n      const folder = getOrCreateSubfolder(folderKey);\n      const created = folder.createFile(blob);\n      const nowIso = new Date().toISOString();\n\n      db.vaultSheet.appendRow([\n        created.getId(),\n        title,\n        fileName,\n        folderKey,\n        mimeType,\n        bytes.length,\n        created.getUrl(),\n        nowIso,\n        device\n      ]);\n      appendAudit(db.auditSheet, 'DRIVE_UPLOAD', device, title + ' -> ' + folder.getName());\n\n      return jsonOut({\n        ok: true,\n        file: {\n          driveId: created.getId(),\n          title: title,\n          name: fileName,\n          folder: folderKey,\n          size: bytes.length,\n          driveLink: created.getUrl(),\n          createdAt: nowIso\n        }\n      });\n    }\n\n    return jsonOut({ ok: false, error: 'Action POST tidak dikenal: ' + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });\n  }\n}\n";
+      let gasCodeCache = INLINE_GAS_CODE;
+      async function loadGasCodePreview() {
+        const pre = $('gasCodePreview');
+        if (!pre) return;
+        pre.textContent = gasCodeCache;
+        try {
+          const res = await fetch('google-apps-script/Code.gs');
+          if (res.ok) {
+            const txt = await res.text();
+            if (txt.includes('doGet')) {
+              gasCodeCache = txt;
+              pre.textContent = gasCodeCache;
+            }
+          }
+        } catch (e) {}
+      }
+
+      function renderGasSync() {
+        if (!window.SiradSync) return;
+        const cfg = SiradSync.getConfig();
+        if ($('gasUrl')) $('gasUrl').value = cfg.webAppUrl || '';
+        if ($('gasSecret')) $('gasSecret').value = cfg.secret || '';
+        if ($('gasDevice')) $('gasDevice').value = cfg.deviceName || 'PC Radiologi RSUD Sinjai';
+
+        const pill = $('gasStatusPill');
+        if (pill) {
+          if (cfg.webAppUrl) {
+            pill.textContent = cfg.lastSyncAt ? 'Cloud Tersinkron ✓' : 'URL Siap — Klik Uji Koneksi';
+            pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold ' + (cfg.lastSyncAt ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-sky-100 text-sky-800 border border-sky-200');
+          } else {
+            pill.textContent = 'Belum Dikonfigurasi';
+            pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
+          }
+        }
+
+        const linksBar = $('gasLinksBar');
+        if (linksBar && (cfg.spreadsheetUrl || cfg.driveFolderUrl)) {
+          linksBar.classList.remove('hidden');
+          if ($('gasSheetLink') && cfg.spreadsheetUrl) $('gasSheetLink').href = cfg.spreadsheetUrl;
+          if ($('gasDriveLink') && cfg.driveFolderUrl) $('gasDriveLink').href = cfg.driveFolderUrl;
+        }
+
+        const lastEl = $('gasLastSyncTxt');
+        if (lastEl) {
+          lastEl.textContent = cfg.lastSyncAt
+            ? `Sinkron terakhir (${cfg.lastDirection || 'sync'}): ${new Date(cfg.lastSyncAt).toLocaleString('id-ID')}`
+            : 'Belum pernah sinkron';
+        }
+
+        const tb = $('gasAuditTbody');
+        if (tb) {
+          const logs = SiradSync.getAuditLog();
+          tb.innerHTML = logs.length
+            ? logs.map((l) => `<tr>
+                <td class="px-3 py-2 font-mono text-[11px] text-slate-500 whitespace-nowrap">${esc(new Date(l.time).toLocaleString('id-ID'))}</td>
+                <td class="px-3 py-2 font-semibold text-slate-700">${esc(l.device)}</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${esc(l.action)}</span></td>
+                <td class="px-3 py-2 text-slate-600">${esc(l.detail)}</td>
+              </tr>`).join('')
+            : '<tr><td colspan="4" class="px-3 py-5 text-center text-slate-400">Belum ada riwayat sinkronisasi multi-PC.</td></tr>';
+        }
+        loadGasCodePreview();
       }
 
       function updateKpis() {
@@ -595,6 +792,18 @@
           if (k && (k.startsWith('radrekap_') || k.startsWith('radjaspel_'))) kCount++;
         }
         $('kpiKeysCount').textContent = `${kCount} dataset`;
+
+        if (window.SiradSync && $('kpiGasStatus')) {
+          const gCfg = SiradSync.getConfig();
+          if (gCfg.webAppUrl) {
+            $('kpiGasStatus').textContent = gCfg.lastSyncAt ? 'Cloud Aktif ✓' : 'Siap Ping';
+            $('kpiGasStatus').className = 'text-lg font-extrabold mt-1 ' + (gCfg.lastSyncAt ? 'text-emerald-700' : 'text-sky-700');
+            $('kpiGasSub').textContent = gCfg.lastSyncAt ? `Sync: ${new Date(gCfg.lastSyncAt).toLocaleTimeString('id-ID')}` : gCfg.deviceName;
+          } else {
+            $('kpiGasStatus').textContent = 'Belum Setup';
+            $('kpiGasSub').textContent = 'Tab 6: Sync Multi-PC (Gratis)';
+          }
+        }
       }
 
       function renderFolders() {
@@ -949,6 +1158,86 @@
           localStorage.removeItem(k);
           renderDbKeys(); updateKpis();
           toast(`Dataset ${k} dihapus.`);
+        },
+        saveGasCfg(e) {
+          e.preventDefault();
+          if (!window.SiradSync) return;
+          SiradSync.saveConfig({
+            webAppUrl: ($('gasUrl')?.value || '').trim(),
+            secret: ($('gasSecret')?.value || '').trim(),
+            deviceName: ($('gasDevice')?.value || '').trim() || 'PC Radiologi RSUD Sinjai'
+          });
+          addAudit('GAS_CFG_SAVED', 'Konfigurasi Google Apps Script Sync disimpan');
+          renderAll();
+          toast('Konfigurasi Sync Multi-PC disimpan.');
+        },
+        async gasPing() {
+          if (!window.SiradSync) return;
+          try {
+            SiradSync.saveConfig({
+              webAppUrl: ($('gasUrl')?.value || '').trim(),
+              secret: ($('gasSecret')?.value || '').trim(),
+              deviceName: ($('gasDevice')?.value || '').trim() || 'PC Radiologi RSUD Sinjai'
+            });
+            toast('Menguji koneksi ke Google Apps Script...');
+            const res = await SiradSync.ping();
+            addAudit('GAS_PING_OK', `Terhubung (${res.keysCount || 0} dataset, ${res.filesCount || 0} berkas Drive)`);
+            renderAll();
+            toast(`Koneksi OK! ${res.keysCount || 0} dataset & ${res.filesCount || 0} berkas Drive siap.`);
+          } catch (err) {
+            toast('Gagal terhubung: ' + (err?.message || err), true);
+          }
+        },
+        async gasPush() {
+          if (!window.SiradSync) return;
+          try {
+            toast('Mengirim semua dataset modul ke Google Sheets...');
+            const res = await SiradSync.pushAll('Push dari Modul 8 Admin');
+            addAudit('GAS_CLOUD_PUSH', `${res.updatedKeys || 0} dataset dikirim ke Google Sheets`);
+            renderAll();
+            toast(`Push selesai! ${res.updatedKeys || 0} dataset tersinkron ke Google Sheets.`);
+          } catch (err) {
+            toast('Push gagal: ' + (err?.message || err), true);
+          }
+        },
+        async gasPull() {
+          if (!window.SiradSync) return;
+          try {
+            toast('Menarik data terbaru dari Google Sheets...');
+            const res = await SiradSync.pullAll();
+            addAudit('GAS_CLOUD_PULL', `${res.restoredKeys || 0} dataset ditarik dari Google Sheets`);
+            renderAll();
+            toast(`Pull selesai! ${res.restoredKeys || 0} dataset & ${(res.files || []).length} arsip Drive diperbarui.`);
+          } catch (err) {
+            toast('Pull gagal: ' + (err?.message || err), true);
+          }
+        },
+        async gasUpload(e) {
+          e.preventDefault();
+          if (!window.SiradSync) return;
+          const f = $('gasUpFile')?.files?.[0];
+          if (!f) { toast('Pilih file terlebih dahulu.', true); return; }
+          try {
+            toast(`Mengunggah ${f.name} ke Google Drive...`);
+            const res = await SiradSync.uploadToDrive(f, $('gasUpFolder').value, ($('gasUpTitle')?.value || '').trim() || f.name);
+            $('gasUpFile').value = '';
+            if ($('gasUpTitle')) $('gasUpTitle').value = '';
+            addAudit('GAS_DRIVE_UPLOAD', `${f.name} -> Drive ID ${res?.driveId || '-'}`);
+            renderAll();
+            toast(`Berkas ${f.name} tersimpan langsung di Google Drive ✓`);
+          } catch (err) {
+            toast('Upload gagal: ' + (err?.message || err), true);
+          }
+        },
+        async copyGasCode() {
+          await loadGasCodePreview();
+          const txt = gasCodeCache || $('gasCodePreview')?.textContent || '';
+          try {
+            await navigator.clipboard.writeText(txt);
+            toast('Seluruh kode Code.gs berhasil disalin ke clipboard ✓');
+          } catch (e) {
+            toast('Gagal menyalin otomatis — gunakan tombol Unduh Code.gs.', true);
+          }
         }
       };
 
@@ -957,7 +1246,7 @@
         const tab = sp.get('tab');
         const mod = sp.get('module');
         if (mod && FOLDERS.some((f) => f.key === mod)) selectedFolder = mod;
-        RadAdmin.switchTab(tab && ['drive', 'simrs', 'pengaturan', 'keamanan', 'database'].includes(tab) ? tab : 'drive');
+        RadAdmin.switchTab(tab && ['drive', 'simrs', 'pengaturan', 'keamanan', 'database', 'sync'].includes(tab) ? tab : 'drive');
         syncAuth();
       });
     })();
