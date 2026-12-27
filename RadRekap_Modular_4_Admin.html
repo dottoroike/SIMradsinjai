@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIRadSINJAI — Modul 8 Admin (Drive, Bridging SIMRS &amp; Pengaturan)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    @view-transition { navigation: auto; }
+    html { overflow-y: scroll; scrollbar-gutter: stable; }
+    header { min-height: 54px; view-transition-name: sirad-header; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f4f7fa;
+      color: #0f172a;
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    table, .tabular-nums { font-variant-numeric: tabular-nums; }
+    .dense-card { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02); border-color: rgba(226, 232, 240, 0.95); }
+    html[data-mood="lime"],     body[data-mood="lime"]     { background: linear-gradient(135deg, #f3f9e8 0%, #f6f8fa 52%, #e9f5d8 100%) !important; }
+    html[data-mood="teal"],     body[data-mood="teal"]     { background: linear-gradient(135deg, #edf7f7 0%, #f5f8fa 52%, #e3f4f1 100%) !important; }
+    html[data-mood="ocean"],    body[data-mood="ocean"]    { background: linear-gradient(135deg, #edf5fc 0%, #f4f7fb 52%, #e2effa 100%) !important; }
+    html[data-mood="indigo"],   body[data-mood="indigo"]   { background: linear-gradient(135deg, #eff1fc 0%, #f5f6fb 52%, #e7ebfb 100%) !important; }
+    html[data-mood="emerald"],  body[data-mood="emerald"]  { background: linear-gradient(135deg, #ebf8f2 0%, #f4f8f6 52%, #dff4e9 100%) !important; }
+    html[data-mood="lavender"], body[data-mood="lavender"] { background: linear-gradient(135deg, #f5effb 0%, #f8f5fb 52%, #ece4f8 100%) !important; }
+    html[data-mood="rose"],     body[data-mood="rose"]     { background: linear-gradient(135deg, #fcf0f3 0%, #faf5f7 52%, #f8e4ea 100%) !important; }
+    html[data-mood="amber"],    body[data-mood="amber"]    { background: linear-gradient(135deg, #fcf6ea 0%, #faf8f4 52%, #f7ecd6 100%) !important; }
+    html[data-mood="slate"],    body[data-mood="slate"]    { background: linear-gradient(135deg, #f0f4f8 0%, #f4f7fa 52%, #e6ecf3 100%) !important; }
+    html[data-mood="sunset"],   body[data-mood="sunset"]   { background: linear-gradient(135deg, #fdf2ec 0%, #faf6f4 52%, #f9e6dc 100%) !important; }
+  </style>
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem('radrekap_ambient_mood_v1') || 'lime';
+        document.documentElement.setAttribute('data-mood', m);
+        document.addEventListener('DOMContentLoaded', function () { document.body.setAttribute('data-mood', m); });
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden">
+    <div class="bg-slate-900 text-white border border-slate-700/70 px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs font-semibold">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastMsg">Tersimpan</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FRONT LOGIN GATE (USER & PASSWORD SAMA DENGAN MODUL 7 JASA)           -->
+  <!-- Default: user = jasa | password = radiologi                           -->
+  <!-- ===================================================================== -->
+  <div id="loginGateView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white border border-slate-200/90 rounded-2xl shadow-xl overflow-hidden">
+      <div class="bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-950 text-white px-6 py-5 space-y-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h2 class="text-base font-extrabold tracking-tight leading-none">SIRadSINJAI</h2>
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30">🔒 Akses Terbatas</span>
+            </div>
+            <p class="text-[11px] text-slate-300 mt-1">Modul 8 Admin &bull; Drive, SIMRS &amp; Pengaturan</p>
+          </div>
+        </div>
+        <p class="text-[11px] text-emerald-200/90">Akses terbatas khusus pengelola Instalasi Radiologi (sama dengan Modul 7 Jasa).</p>
+      </div>
+
+      <form onsubmit="RadAdmin.login(event)" class="p-6 space-y-3">
+        <div>
+          <label for="admUser" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">User</label>
+          <input type="text" id="admUser" autocomplete="username" required placeholder="Masukkan user"
+            class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+        </div>
+        <div>
+          <label for="admPass" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Password</label>
+          <input type="password" id="admPass" autocomplete="current-password" required placeholder="Masukkan password"
+            class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+        </div>
+        <p id="admLoginErr" class="hidden text-[11px] font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">
+          User atau password salah. Silakan coba lagi.
+        </p>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+          Masuk ke Modul Admin
+        </button>
+        <div class="pt-1 text-center">
+          <a href="index.html" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-emerald-700 transition">
+            <span>&larr; Kembali ke Beranda</span>
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN ADMIN WORKSTATION                                                -->
+  <!-- ===================================================================== -->
+  <header id="admHeader" class="hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
+    <div class="max-w-[1520px] mx-auto px-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 py-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <a href="index.html" class="flex items-center gap-2 shrink-0 group">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-lime-600 to-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">SR</div>
+          <span class="text-sm font-extrabold tracking-tight text-slate-900 group-hover:text-emerald-700 transition">SIRadSINJAI</span>
+        </a>
+        <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100/90 border border-slate-200/80 text-[11px] font-semibold flex-wrap">
+          <a href="RadRekap_Modular_1.html?mod=modul1&tab=modalitas" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">1. Rekapitulasi</a>
+          <a href="RadRekap_Modular_1.html?mod=modul2" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">2. Pelaporan</a>
+          <a href="RadRekap_Modular_1.html?mod=modul3&sub=master" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">3. Kinerja Staf</a>
+          <a href="RadRekap_Modular_1.html?mod=modul4&tab=standar" class="px-2.5 py-1 rounded-md text-lime-900 hover:bg-lime-50 transition whitespace-nowrap">4. Akreditasi</a>
+          <a href="RadRekap_Modular_2.html?mod=modul5&tab=stok" class="px-2.5 py-1 rounded-md text-indigo-700 hover:bg-indigo-50 transition whitespace-nowrap">5. Logistik</a>
+          <a href="RadRekap_Modular_2.html?mod=modul6&tab=aset" class="px-2.5 py-1 rounded-md text-indigo-700 hover:bg-indigo-50 transition whitespace-nowrap">6. Inventaris</a>
+          <a href="RadRekap_Modular_3.html?tab=1" class="px-2.5 py-1 rounded-md text-rose-700 hover:bg-rose-50 transition whitespace-nowrap">7. Jasa 🔒</a>
+          <span class="px-2.5 py-1 rounded-md bg-emerald-600 text-white shadow-sm whitespace-nowrap">8. Admin 🔒</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="RadAdmin.exportFullBackup()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer">
+          Backup JSON
+        </button>
+        <button type="button" onclick="RadAdmin.lock()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">
+          Kunci 🔒
+        </button>
+        <a href="index.html" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-lime-600 hover:bg-lime-700 text-white">Beranda</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="admMain" class="hidden flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <!-- Hero -->
+    <section class="rounded-2xl bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-950 text-white p-5 flex flex-wrap items-center justify-between gap-4 shadow-md">
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Modul 8 — Pusat Admin &amp; Integrasi <span id="heroRsTitle">RSUD SINJAI</span></h1>
+        <p class="text-xs text-slate-300 mt-1 max-w-2xl">
+          Mode GitHub Pages (Statis): penyimpanan berkas langsung ke Google Drive (via OAuth GIS atau Google Apps Script), Bridging SIMRS, pengaturan instansi &amp; penandatangan PDF, keamanan, serta backup/restore seluruh data 7 modul.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="RadAdmin.exportFullBackup()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">
+          Unduh Backup JSON (7 Modul)
+        </button>
+        <label class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold cursor-pointer">
+          <span>Restore JSON</span>
+          <input type="file" accept=".json,application/json" class="hidden" onchange="RadAdmin.importFullBackup(event)" />
+        </label>
+      </div>
+    </section>
+
+    <!-- 4 KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl border dense-card p-3.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Google Drive Storage</div>
+        <div id="kpiDriveStatus" class="text-lg font-extrabold text-amber-600 mt-1">Vault Lokal (IDB)</div>
+        <div id="kpiDriveSub" class="text-[11px] text-slate-500 mt-0.5">0 berkas tersimpan</div>
+      </div>
+      <div class="bg-white rounded-xl border dense-card p-3.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Bridging SIMRS</div>
+        <div id="kpiSimrsStatus" class="text-lg font-extrabold text-slate-800 mt-1">Siap Setup</div>
+        <div id="kpiSimrsSub" class="text-[11px] text-slate-500 mt-0.5">REST API / FHIR / Simulasi</div>
+      </div>
+      <div class="bg-white rounded-xl border dense-card p-3.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dataset Modul (Browser)</div>
+        <div id="kpiKeysCount" class="text-lg font-extrabold text-lime-700 font-mono mt-1">0 key</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Siap Backup / Restore JSON</div>
+      </div>
+      <div class="bg-white rounded-xl border dense-card p-3.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Keamanan Akses</div>
+        <div class="text-lg font-extrabold text-emerald-700 mt-1">Terkunci 🔒</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Kredensial tersinkron dgn Jasa</div>
+      </div>
+    </section>
+
+    <!-- 5 Tabs -->
+    <nav class="bg-white rounded-xl border dense-card p-1.5 overflow-x-auto whitespace-nowrap flex items-center gap-1">
+      <button type="button" data-tab="drive" onclick="RadAdmin.switchTab('drive')" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">1. Google Drive &amp; Vault</button>
+      <button type="button" data-tab="simrs" onclick="RadAdmin.switchTab('simrs')" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">2. Bridging SIMRS</button>
+      <button type="button" data-tab="pengaturan" onclick="RadAdmin.switchTab('pengaturan')" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">3. Instansi, TTD &amp; Mutu</button>
+      <button type="button" data-tab="keamanan" onclick="RadAdmin.switchTab('keamanan')" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">4. Keamanan &amp; Sandi</button>
+      <button type="button" data-tab="database" onclick="RadAdmin.switchTab('database')" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">5. Data Modul &amp; Audit</button>
+    </nav>
+
+    <!-- TAB 1: GOOGLE DRIVE & VAULT -->
+    <section id="panel-drive" class="adm-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Folder rail + Drive Connect -->
+        <aside class="lg:col-span-4 space-y-3">
+          <div class="bg-white rounded-xl border dense-card overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-slate-100">
+              <div class="font-bold text-xs text-slate-900">6 Folder Terstruktur Google Drive</div>
+              <div class="text-[11px] text-slate-400 font-mono">SIRadSINJAI_RSUD_Sinjai/</div>
+            </div>
+            <div id="folderRail" class="p-2 space-y-1"></div>
+          </div>
+
+          <div class="bg-white rounded-xl border dense-card p-4 space-y-3">
+            <div class="font-bold text-xs text-slate-900">Koneksi Langsung Google Drive (GitHub Pages)</div>
+            <p class="text-[11px] text-slate-500">Pilih <strong>Google OAuth Client ID (GIS)</strong> untuk unggah langsung dari browser ke Drive, atau tempel URL <strong>Google Apps Script Web App</strong> untuk 1 Drive terpusat RSUD.</p>
+            <div>
+              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">OAuth Client ID (GIS Browser)</label>
+              <input id="drvClientId" placeholder="xxxx.apps.googleusercontent.com" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Apps Script Webhook URL (Opsional)</label>
+              <input id="drvGasUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="RadAdmin.saveDriveCfg()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Simpan</button>
+              <button type="button" onclick="RadAdmin.connectGisDrive()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Hubungkan Drive (OAuth)</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Upload + Files table -->
+        <div class="lg:col-span-8 space-y-4">
+          <form onsubmit="RadAdmin.uploadFile(event)" class="bg-white rounded-xl border dense-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-xs text-slate-900">Unggah Berkas ke Google Drive / Vault IndexedDB</div>
+              <span id="uploadModeBadge" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800">Vault Lokal (Siap Sync Drive)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Folder Modul</label>
+                <select id="upFolderSel" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs"></select>
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Kategori</label>
+                <input id="upCat" value="Dokumen Resmi" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Judul Dokumen</label>
+                <input id="upTitle" placeholder="Otomatis nama file" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <input id="upInput" type="file" multiple class="text-xs" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Unggah Sekarang</button>
+            </div>
+          </form>
+
+          <div class="bg-white rounded-xl border dense-card overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div id="filesHeading" class="font-bold text-xs text-slate-900">Daftar Berkas (Semua Folder)</div>
+              <input id="fileSearch" oninput="RadAdmin.renderFiles()" placeholder="Cari berkas..." class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs w-48" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
+                  <tr>
+                    <th class="px-3 py-2 font-semibold">Berkas</th>
+                    <th class="px-3 py-2 font-semibold">Folder</th>
+                    <th class="px-3 py-2 font-semibold">Ukuran</th>
+                    <th class="px-3 py-2 font-semibold">Status</th>
+                    <th class="px-3 py-2 font-semibold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="filesTbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BRIDGING SIMRS -->
+    <section id="panel-simrs" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <form onsubmit="RadAdmin.saveSimrsCfg(event)" class="bg-white rounded-xl border dense-card p-4 space-y-3">
+        <div class="font-bold text-sm text-slate-900">Konfigurasi Bridging SIMRS</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Mode Bridging</label>
+            <select id="simMode" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+              <option value="rest_api">REST API JSON (SIMRS Khanza / SIMGOS)</option>
+              <option value="fhir">HL7 FHIR / SATUSEHAT</option>
+              <option value="excel">Manual Import Excel (Modul 1)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Vendor / Sistem SIMRS</label>
+            <input id="simVendor" value="SIMRS Khanza RSUD Sinjai" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">URL Endpoint Kunjungan Radiologi</label>
+          <input id="simUrl" placeholder="https://simrs.rsudsinjai.go.id/api/v1/radiologi/kunjungan" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Bearer Token / API Key (Opsional)</label>
+          <input id="simToken" type="password" placeholder="Token autentikasi API SIMRS" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Simpan Konfigurasi</button>
+          <button type="button" onclick="RadAdmin.pullSimrs(false)" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Tarik Data Live</button>
+          <button type="button" onclick="RadAdmin.pullSimrs(true)" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold cursor-pointer">Simulasi Bridging (16 Data)</button>
+        </div>
+      </form>
+
+      <div class="bg-white rounded-xl border dense-card overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 font-bold text-sm text-slate-900">Riwayat Sinkronisasi Bridging SIMRS</div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
+              <tr><th class="px-3 py-2">Waktu</th><th class="px-3 py-2">Mode</th><th class="px-3 py-2 text-right">Baris</th><th class="px-3 py-2">Keterangan</th></tr>
+            </thead>
+            <tbody id="simLogsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INSTANSI, TTD & MUTU -->
+    <section id="panel-pengaturan" class="adm-panel hidden">
+      <form onsubmit="RadAdmin.saveSettings(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-xl border dense-card p-4 space-y-3">
+          <div class="font-bold text-sm text-slate-900">Identitas Instansi &amp; Penandatangan PDF (Sinkron ke Modul 1–6)</div>
+          <div>
+            <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Kop Instalasi / RSUD</label>
+            <input id="setRsName" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Kepala Instalasi</label>
+              <input id="setKepala" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">NIP Kepala Instalasi</label>
+              <input id="setKepalaNip" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Kepala Ruangan</label>
+              <input id="setKaru" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">NIP Kepala Ruangan</label>
+              <input id="setKaruNip" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Kota Tanda Tangan</label>
+            <input id="setKota" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border dense-card p-4 space-y-3">
+          <div class="font-bold text-sm text-slate-900">Standar Mutu, SLA &amp; Tema Ambient</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">SLA TAT Cito (menit)</label>
+              <input id="setTatCito" type="number" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">SLA TAT Reguler (menit)</label>
+              <input id="setTatReg" type="number" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Target Uptime Alat (%)</label>
+              <input id="setUptime" type="number" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Tema Ambient Default</label>
+              <select id="setMood" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+                <option value="lime">Lime (RSUD Sinjai)</option>
+                <option value="teal">Teal</option>
+                <option value="ocean">Ocean</option>
+                <option value="indigo">Indigo</option>
+                <option value="emerald">Emerald</option>
+                <option value="lavender">Lavender</option>
+                <option value="rose">Rose</option>
+                <option value="amber">Amber</option>
+                <option value="slate">Slate</option>
+                <option value="sunset">Sunset</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+            Simpan &amp; Sinkronkan ke Modul 1–7
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 4: KEAMANAN & SANDI -->
+    <section id="panel-keamanan" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-white rounded-xl border dense-card p-4 space-y-3">
+        <div class="font-bold text-sm text-slate-900">Kebijakan Akses Modul 8 Admin 🔒</div>
+        <p class="text-xs text-slate-600">
+          Secara default, Modul 8 Admin terkunci menggunakan user &amp; password yang sama dengan Modul 7 Jasa (<code class="font-mono font-bold">jasa</code> / <code class="font-mono font-bold">radiologi</code>).
+        </p>
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800 font-semibold">
+          Status Kunci Aktif: Halaman otomatis meminta login setiap sesi baru browser dibuka, atau klik tombol <strong>Kunci 🔒</strong> di kanan atas kapan saja.
+        </div>
+      </div>
+
+      <form onsubmit="RadAdmin.changeCreds(event)" class="bg-white rounded-xl border dense-card p-4 space-y-3">
+        <div class="font-bold text-sm text-slate-900">Ubah Kredensial Khusus Perangkat Ini (Opsional)</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">User Baru</label>
+            <input id="secNewUser" value="jasa" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-bold uppercase text-slate-500 mb-1">Password Baru</label>
+            <input id="secNewPass" type="password" required placeholder="Minimal 4 karakter" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Simpan Kredensial</button>
+          <button type="button" onclick="RadAdmin.resetCreds()" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Reset ke Default (jasa / radiologi)</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 5: DATA MODUL & AUDIT -->
+    <section id="panel-database" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-white rounded-xl border dense-card overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div class="font-bold text-sm text-slate-900">Dataset Aktif (localStorage 7 Modul)</div>
+          <button type="button" onclick="RadAdmin.exportFullBackup()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold cursor-pointer">Unduh Semua JSON</button>
+        </div>
+        <div class="overflow-x-auto max-h-96">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
+              <tr><th class="px-3 py-2">Key</th><th class="px-3 py-2 text-right">Ukuran</th><th class="px-3 py-2 text-right">Aksi</th></tr>
+            </thead>
+            <tbody id="keysTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border dense-card overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 font-bold text-sm text-slate-900">Log Audit Modul 8 Admin</div>
+        <div class="overflow-x-auto max-h-96">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
+              <tr><th class="px-3 py-2">Waktu</th><th class="px-3 py-2">Aksi</th><th class="px-3 py-2">Detail</th></tr>
+            </thead>
+            <tbody id="auditTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const FOLDERS = [
+        { key: 'akreditasi', name: '01_Akreditasi_STARKES', ref: 'Modul 4' },
+        { key: 'logistik', name: '02_Logistik_BHP_Kontras', ref: 'Modul 5' },
+        { key: 'inventaris', name: '03_Inventaris_PM_Alat', ref: 'Modul 6' },
+        { key: 'laporan', name: '04_Arsip_Laporan_PDF_Excel', ref: 'Modul 1-3' },
+        { key: 'jasa', name: '05_Jasa_Pelayanan', ref: 'Modul 7' },
+        { key: 'backup', name: '99_Backup_Database_JSON', ref: 'Sistem' }
+      ];
+
+      const SESSION_KEY = 'radadmin_auth_ok_v1';
+      const CRED_KEY = 'radrekap_admin_cred_v1';
+      const FILES_KEY = 'radrekap_admin_drive_files_v1';
+      const DRV_CFG_KEY = 'radrekap_admin_drive_cfg_v1';
+      const SIMRS_CFG_KEY = 'radrekap_admin_simrs_cfg_v1';
+      const SIMRS_LOGS_KEY = 'radrekap_admin_simrs_logs_v1';
+      const AUDIT_KEY = 'radrekap_admin_audit_v1';
+      const SIGNERS_KEY = 'radrekap_signers_v1';
+      const SETTINGS_KEY = 'radrekap_system_settings_v1';
+
+      let activeTab = 'drive';
+      let selectedFolder = 'all';
+      let gisAccessToken = null;
+      let idbPromise = null;
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const fmtSize = (b) => b >= 1048576 ? (b / 1048576).toFixed(2) + ' MB' : (b / 1024).toFixed(1) + ' KB';
+      const loadJson = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
+      const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+      function toast(msg, warn) {
+        const el = $('toast');
+        $('toastMsg').textContent = msg;
+        $('toastDot').className = 'w-2 h-2 rounded-full ' + (warn ? 'bg-amber-400' : 'bg-emerald-400');
+        el.classList.remove('hidden');
+        clearTimeout(window.__tAdm);
+        window.__tAdm = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+
+      function addAudit(action, detail) {
+        const logs = loadJson(AUDIT_KEY, []);
+        logs.unshift({ time: new Date().toLocaleString('id-ID'), action, detail });
+        saveJson(AUDIT_KEY, logs.slice(0, 60));
+        renderAudit();
+      }
+
+      // IndexedDB for static local vault
+      function openIdb() {
+        if (idbPromise) return idbPromise;
+        idbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open('siradsinjai_admin_vault_db', 1);
+            req.onupgradeneeded = (e) => e.target.result.createObjectStore('files', { keyPath: 'id' });
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch { resolve(null); }
+        });
+        return idbPromise;
+      }
+      async function idbPut(id, blob) {
+        const db = await openIdb();
+        if (!db) return;
+        await new Promise((res) => {
+          const tx = db.transaction('files', 'readwrite');
+          tx.objectStore('files').put({ id, blob });
+          tx.oncomplete = res; tx.onerror = res;
+        });
+      }
+      async function idbGet(id) {
+        const db = await openIdb();
+        if (!db) return null;
+        return new Promise((res) => {
+          const r = db.transaction('files', 'readonly').objectStore('files').get(id);
+          r.onsuccess = () => res(r.result?.blob || null);
+          r.onerror = () => res(null);
+        });
+      }
+      async function idbDel(id) {
+        const db = await openIdb();
+        if (!db) return;
+        try { db.transaction('files', 'readwrite').objectStore('files').delete(id); } catch {}
+      }
+
+      function getCreds() {
+        return loadJson(CRED_KEY, { user: 'jasa', pass: 'radiologi' });
+      }
+
+      function syncAuth() {
+        const ok = sessionStorage.getItem(SESSION_KEY) === '1';
+        $('loginGateView').classList.toggle('hidden', ok);
+        $('admHeader').classList.toggle('hidden', !ok);
+        $('admMain').classList.toggle('hidden', !ok);
+        if (ok) renderAll();
+        else setTimeout(() => $('admUser')?.focus(), 40);
+      }
+
+      function renderAll() {
+        renderFolders();
+        renderFiles();
+        renderSimrs();
+        renderSettingsForm();
+        renderDbKeys();
+        renderAudit();
+        updateKpis();
+      }
+
+      function updateKpis() {
+        const files = loadJson(FILES_KEY, []);
+        const synced = files.filter((f) => f.driveId).length;
+        $('kpiDriveStatus').textContent = gisAccessToken ? 'Google Drive Aktif' : 'Vault Lokal (IDB)';
+        $('kpiDriveStatus').className = 'text-lg font-extrabold mt-1 ' + (gisAccessToken ? 'text-emerald-600' : 'text-amber-600');
+        $('kpiDriveSub').textContent = `${files.length} berkas (${synced} di Drive)`;
+        $('uploadModeBadge').textContent = gisAccessToken ? 'Langsung ke Google Drive ✓' : 'Vault Lokal (Siap Sync Drive)';
+        $('uploadModeBadge').className = 'px-2 py-0.5 rounded-full text-[10.5px] font-bold ' + (gisAccessToken ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+
+        const sLogs = loadJson(SIMRS_LOGS_KEY, []);
+        if (sLogs.length) {
+          $('kpiSimrsStatus').textContent = sLogs[0].mode;
+          $('kpiSimrsSub').textContent = `${sLogs[0].rows} tindakan (${sLogs[0].time})`;
+        }
+
+        let kCount = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('radrekap_') || k.startsWith('radjaspel_'))) kCount++;
+        }
+        $('kpiKeysCount').textContent = `${kCount} dataset`;
+      }
+
+      function renderFolders() {
+        const files = loadJson(FILES_KEY, []);
+        const counts = {};
+        files.forEach((f) => { counts[f.folder] = (counts[f.folder] || 0) + 1; });
+
+        const cls = (act) => act
+          ? 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer text-left'
+          : 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer text-left';
+
+        $('folderRail').innerHTML =
+          `<button type="button" onclick="RadAdmin.selectFolder('all')" class="${cls(selectedFolder === 'all')}"><span>Semua Folder Modul</span><span class="font-mono">${files.length}</span></button>` +
+          FOLDERS.map((fl) => `<button type="button" onclick="RadAdmin.selectFolder('${fl.key}')" class="${cls(selectedFolder === fl.key)}"><span class="truncate pr-2">${fl.name}</span><span class="font-mono">${counts[fl.key] || 0}</span></button>`).join('');
+
+        const sel = $('upFolderSel');
+        if (!sel.options.length) {
+          sel.innerHTML = FOLDERS.map((fl) => `<option value="${fl.key}">${fl.name} (${fl.ref})</option>`).join('');
+        }
+        const drvCfg = loadJson(DRV_CFG_KEY, {});
+        $('drvClientId').value = drvCfg.clientId || '';
+        $('drvGasUrl').value = drvCfg.gasUrl || '';
+      }
+
+      function renderFiles() {
+        const files = loadJson(FILES_KEY, []);
+        const q = ($('fileSearch')?.value || '').toLowerCase().trim();
+        const list = files.filter((f) => {
+          if (selectedFolder !== 'all' && f.folder !== selectedFolder) return false;
+          if (q && !(f.name.toLowerCase().includes(q) || (f.title || '').toLowerCase().includes(q))) return false;
+          return true;
+        });
+        const activeF = FOLDERS.find((x) => x.key === selectedFolder);
+        $('filesHeading').textContent = activeF ? `Daftar Berkas — ${activeF.name}` : 'Daftar Berkas (Semua Folder)';
+        $('filesTbody').innerHTML = list.length ? list.map((f) => `
+          <tr>
+            <td class="px-3 py-2"><div class="font-bold text-slate-900">${esc(f.title || f.name)}</div><div class="text-[11px] text-slate-400 font-mono">${esc(f.name)}</div></td>
+            <td class="px-3 py-2 font-mono">${esc(f.folder)}</td>
+            <td class="px-3 py-2 font-mono">${fmtSize(f.size)}</td>
+            <td class="px-3 py-2">${f.driveId ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10.5px]">Google Drive ✓</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold text-[10.5px]">Vault Lokal</span>'}</td>
+            <td class="px-3 py-2 text-right space-x-1 whitespace-nowrap">
+              ${f.driveLink ? `<a href="${esc(f.driveLink)}" target="_blank" rel="noreferrer" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Drive</a>` : ''}
+              <button type="button" onclick="RadAdmin.downloadFile('${f.id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">Unduh</button>
+              <button type="button" onclick="RadAdmin.deleteFile('${f.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold cursor-pointer">Hapus</button>
+            </td>
+          </tr>`).join('') : '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Belum ada berkas tersimpan.</td></tr>';
+      }
+
+      function renderSimrs() {
+        const cfg = loadJson(SIMRS_CFG_KEY, { mode: 'rest_api', vendor: 'SIMRS Khanza RSUD Sinjai', url: '', token: '' });
+        $('simMode').value = cfg.mode || 'rest_api';
+        $('simVendor').value = cfg.vendor || 'SIMRS Khanza RSUD Sinjai';
+        $('simUrl').value = cfg.url || '';
+        $('simToken').value = cfg.token || '';
+        const logs = loadJson(SIMRS_LOGS_KEY, []);
+        $('simLogsBody').innerHTML = logs.length ? logs.map((l) => `
+          <tr><td class="px-3 py-2 whitespace-nowrap">${esc(l.time)}</td><td class="px-3 py-2 font-bold">${esc(l.mode)}</td><td class="px-3 py-2 font-mono text-right">${l.rows}</td><td class="px-3 py-2">${esc(l.msg)}</td></tr>
+        `).join('') : '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Belum ada riwayat penarikan SIMRS.</td></tr>';
+      }
+
+      function renderSettingsForm() {
+        const s = loadJson(SIGNERS_KEY, {
+          rsName: 'INSTALASI RADIOLOGI — RSUD SINJAI',
+          kepalaNama: 'dr. Muh. Iqbal, M.Kes, Sp.Rad',
+          kepalaNip: 'NIP. 19770111 200502 1 003',
+          karuNama: 'Sri Asnani, Amd.Rad',
+          karuNip: 'NIP. 19770728 200904 2 005',
+          kotaTgl: 'Sinjai'
+        });
+        const sys = loadJson(SETTINGS_KEY, { slaTatCitoMenit: 60, slaTatRegulerMenit: 180, targetUptimePct: 95 });
+        $('setRsName').value = s.rsName || '';
+        $('heroRsTitle').textContent = s.rsName || 'RSUD SINJAI';
+        $('setKepala').value = s.kepalaNama || '';
+        $('setKepalaNip').value = s.kepalaNip || '';
+        $('setKaru').value = s.karuNama || '';
+        $('setKaruNip').value = s.karuNip || '';
+        $('setKota').value = String(s.kotaTgl || 'Sinjai').split(',')[0];
+        $('setTatCito').value = sys.slaTatCitoMenit || 60;
+        $('setTatReg').value = sys.slaTatRegulerMenit || 180;
+        $('setUptime').value = sys.targetUptimePct || 95;
+        $('setMood').value = localStorage.getItem('radrekap_ambient_mood_v1') || 'lime';
+      }
+
+      function renderDbKeys() {
+        const rows = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('radrekap_') || k.startsWith('radjaspel_'))) {
+            const v = localStorage.getItem(k) || '';
+            rows.push({ key: k, bytes: v.length });
+          }
+        }
+        rows.sort((a, b) => a.key.localeCompare(b.key));
+        $('keysTbody').innerHTML = rows.length ? rows.map((r) => `
+          <tr>
+            <td class="px-3 py-2 font-mono font-semibold text-slate-800">${esc(r.key)}</td>
+            <td class="px-3 py-2 font-mono text-right">${fmtSize(r.bytes)}</td>
+            <td class="px-3 py-2 text-right"><button type="button" onclick="RadAdmin.delKey('${esc(r.key)}')" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">Hapus</button></td>
+          </tr>`).join('') : '<tr><td colspan="3" class="px-4 py-6 text-center text-slate-400">Belum ada data modul.</td></tr>';
+      }
+
+      function renderAudit() {
+        const logs = loadJson(AUDIT_KEY, []);
+        $('auditTbody').innerHTML = logs.length ? logs.map((l) => `
+          <tr><td class="px-3 py-2 whitespace-nowrap text-[11px]">${esc(l.time)}</td><td class="px-3 py-2 font-mono font-bold text-indigo-700">${esc(l.action)}</td><td class="px-3 py-2">${esc(l.detail)}</td></tr>
+        `).join('') : '<tr><td colspan="3" class="px-4 py-6 text-center text-slate-400">Belum ada log audit.</td></tr>';
+      }
+
+      async function uploadToGoogleDriveDirect(file, folderName) {
+        if (!gisAccessToken) return null;
+        const metadata = { name: `[${folderName}] ${file.name}`, mimeType: file.type || 'application/octet-stream' };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('file', file);
+        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + gisAccessToken },
+          body: form
+        });
+        if (!res.ok) throw new Error('Drive API HTTP ' + res.status);
+        return await res.json();
+      }
+
+      window.RadAdmin = {
+        login(e) {
+          e.preventDefault();
+          const c = getCreds();
+          const u = ($('admUser').value || '').trim().toLowerCase();
+          const p = ($('admPass').value || '').trim();
+          if (u === c.user.toLowerCase() && p === c.pass) {
+            sessionStorage.setItem(SESSION_KEY, '1');
+            $('admLoginErr').classList.add('hidden');
+            $('admPass').value = '';
+            addAudit('ADMIN_UNLOCK', `Login Modul 8 Admin (${u})`);
+            syncAuth();
+          } else {
+            $('admLoginErr').classList.remove('hidden');
+            $('admPass').focus();
+          }
+        },
+        lock() {
+          sessionStorage.removeItem(SESSION_KEY);
+          $('admUser').value = '';
+          $('admPass').value = '';
+          syncAuth();
+        },
+        switchTab(t) {
+          activeTab = t;
+          document.querySelectorAll('.adm-tab').forEach((b) => {
+            const act = b.getAttribute('data-tab') === t;
+            b.className = 'adm-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ' +
+              (act ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100');
+          });
+          document.querySelectorAll('.adm-panel').forEach((p) => {
+            p.classList.toggle('hidden', p.id !== 'panel-' + t);
+          });
+        },
+        selectFolder(k) { selectedFolder = k; renderFolders(); renderFiles(); },
+        saveDriveCfg() {
+          saveJson(DRV_CFG_KEY, { clientId: $('drvClientId').value.trim(), gasUrl: $('drvGasUrl').value.trim() });
+          addAudit('DRIVE_CFG_SAVED', 'Konfigurasi Google Drive disimpan');
+          toast('Konfigurasi Google Drive disimpan.');
+        },
+        connectGisDrive() {
+          const clientId = $('drvClientId').value.trim();
+          if (!clientId) { toast('Isi OAuth Client ID terlebih dahulu.', true); return; }
+          if (!window.google || !google.accounts || !google.accounts.oauth2) {
+            toast('Pustaka Google Identity Services belum termuat (cek koneksi internet).', true);
+            return;
+          }
+          RadAdmin.saveDriveCfg();
+          const client = google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'https://www.googleapis.com/auth/drive.file',
+            callback: (resp) => {
+              if (resp && resp.access_token) {
+                gisAccessToken = resp.access_token;
+                addAudit('DRIVE_OAUTH_OK', 'Terhubung ke Google Drive API v3 (GIS Browser)');
+                updateKpis();
+                toast('Google Drive berhasil terhubung!');
+              } else {
+                toast('Otorisasi Google Drive dibatalkan.', true);
+              }
+            }
+          });
+          client.requestAccessToken();
+        },
+        async uploadFile(e) {
+          e.preventDefault();
+          const files = Array.from($('upInput').files || []);
+          if (!files.length) { toast('Pilih file terlebih dahulu.', true); return; }
+          const folder = $('upFolderSel').value;
+          const folderObj = FOLDERS.find((x) => x.key === folder) || FOLDERS[0];
+          const title = $('upTitle').value.trim();
+          const list = loadJson(FILES_KEY, []);
+
+          for (const f of files) {
+            const id = 'adm_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6);
+            await idbPut(id, f);
+            let driveRes = null;
+            if (gisAccessToken) {
+              try { driveRes = await uploadToGoogleDriveDirect(f, folderObj.name); } catch (err) { toast('Upload Drive gagal, disimpan di Vault Lokal.', true); }
+            }
+            list.unshift({
+              id, folder, title: files.length === 1 && title ? title : f.name, name: f.name, size: f.size,
+              driveId: driveRes?.id || null, driveLink: driveRes?.webViewLink || null, createdAt: new Date().toISOString()
+            });
+          }
+          saveJson(FILES_KEY, list);
+          $('upInput').value = '';
+          $('upTitle').value = '';
+          addAudit('UPLOAD_FILE', `${files.length} berkas ke ${folderObj.name}`);
+          renderAll();
+          toast(`${files.length} berkas berhasil disimpan${gisAccessToken ? ' ke Google Drive ✓' : ' ke Vault Lokal'}.`);
+        },
+        async downloadFile(id) {
+          const f = loadJson(FILES_KEY, []).find((x) => x.id === id);
+          const blob = await idbGet(id);
+          if (!blob) { toast('File tidak ditemukan di IndexedDB perangkat ini.', true); return; }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = f?.name || 'dokumen'; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        },
+        async deleteFile(id) {
+          if (!confirm('Hapus berkas ini?')) return;
+          await idbDel(id);
+          saveJson(FILES_KEY, loadJson(FILES_KEY, []).filter((x) => x.id !== id));
+          addAudit('DELETE_FILE', `Hapus berkas ${id}`);
+          renderAll();
+          toast('Berkas dihapus.');
+        },
+        saveSimrsCfg(e) {
+          e.preventDefault();
+          saveJson(SIMRS_CFG_KEY, { mode: $('simMode').value, vendor: $('simVendor').value.trim(), url: $('simUrl').value.trim(), token: $('simToken').value.trim() });
+          addAudit('SIMRS_CFG_SAVED', `Endpoint ${$('simVendor').value.trim()} disimpan`);
+          toast('Konfigurasi Bridging SIMRS disimpan.');
+        },
+        async pullSimrs(simulate) {
+          const cfg = loadJson(SIMRS_CFG_KEY, {});
+          const logs = loadJson(SIMRS_LOGS_KEY, []);
+          if (simulate) {
+            const shared = loadJson('radrekap_shared_bridge_v1', {});
+            shared.updatedAt = new Date().toISOString();
+            shared.simrsSummary = { pasien: 16, pemeriksaan: 16, billing: 7910000, slaPct: 96.2, source: 'Simulasi Bridging (Modul 8)' };
+            saveJson('radrekap_shared_bridge_v1', shared);
+            logs.unshift({ time: new Date().toLocaleString('id-ID'), mode: 'SIMULASI', rows: 16, msg: '16 tindakan RSUD Sinjai masuk ke KPI Beranda' });
+            saveJson(SIMRS_LOGS_KEY, logs.slice(0, 30));
+            addAudit('SIMRS_SIMULATED_PULL', '16 tindakan simulasi disinkronkan ke Beranda');
+            renderAll();
+            toast('Simulasi Bridging SIMRS selesai (16 tindakan masuk ke Beranda).');
+            return;
+          }
+          if (!cfg.url) { toast('Isi URL Endpoint SIMRS terlebih dahulu.', true); return; }
+          try {
+            const headers = { Accept: 'application/json' };
+            if (cfg.token) headers.Authorization = 'Bearer ' + cfg.token;
+            const res = await fetch(cfg.url, { headers });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const json = await res.json();
+            const arr = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
+            logs.unshift({ time: new Date().toLocaleString('id-ID'), mode: 'LIVE API', rows: arr.length, msg: 'Berhasil tarik data live dari SIMRS' });
+            saveJson(SIMRS_LOGS_KEY, logs.slice(0, 30));
+            addAudit('SIMRS_LIVE_PULL', `${arr.length} baris dari ${cfg.url}`);
+            renderAll();
+            toast(`Berhasil menarik ${arr.length} baris dari SIMRS.`);
+          } catch (err) {
+            toast('Gagal koneksi SIMRS (cek URL/CORS): ' + (err?.message || err), true);
+          }
+        },
+        saveSettings(e) {
+          e.preventDefault();
+          const curSign = loadJson(SIGNERS_KEY, {});
+          const kota = $('setKota').value.trim() || 'Sinjai';
+          const dtId = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+          saveJson(SIGNERS_KEY, Object.assign(curSign, {
+            rsName: $('setRsName').value.trim(),
+            kepalaNama: $('setKepala').value.trim(),
+            kepalaNip: $('setKepalaNip').value.trim(),
+            karuNama: $('setKaru').value.trim(),
+            karuNip: $('setKaruNip').value.trim(),
+            kotaTgl: `${kota}, ${dtId}`
+          }));
+          saveJson(SETTINGS_KEY, {
+            slaTatCitoMenit: Number($('setTatCito').value || 60),
+            slaTatRegulerMenit: Number($('setTatReg').value || 180),
+            targetUptimePct: Number($('setUptime').value || 95)
+          });
+          const mood = $('setMood').value || 'lime';
+          localStorage.setItem('radrekap_ambient_mood_v1', mood);
+          document.documentElement.setAttribute('data-mood', mood);
+          document.body.setAttribute('data-mood', mood);
+          addAudit('SETTINGS_UPDATED', 'Profil RSUD, TTD PDF & Tema Ambient diperbarui');
+          renderAll();
+          toast('Pengaturan disimpan & tersinkron ke Modul 1–7.');
+        },
+        changeCreds(e) {
+          e.preventDefault();
+          const u = $('secNewUser').value.trim().toLowerCase();
+          const p = $('secNewPass').value.trim();
+          if (p.length < 4) { toast('Password minimal 4 karakter.', true); return; }
+          saveJson(CRED_KEY, { user: u, pass: p });
+          $('secNewPass').value = '';
+          addAudit('ADMIN_CRED_CHANGED', `Kredensial Admin diperbarui untuk user "${u}"`);
+          toast('Kredensial Modul 8 Admin diperbarui.');
+        },
+        resetCreds() {
+          localStorage.removeItem(CRED_KEY);
+          $('secNewUser').value = 'jasa';
+          addAudit('ADMIN_CRED_RESET', 'Kredensial dikembalikan ke default (jasa / radiologi)');
+          toast('Kredensial dikembalikan ke default (jasa / radiologi).');
+        },
+        exportFullBackup() {
+          const data = {};
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && (k.startsWith('radrekap_') || k.startsWith('radjaspel_'))) data[k] = localStorage.getItem(k);
+          }
+          const blob = new Blob([JSON.stringify({ app: 'SIRadSINJAI', exportedAt: new Date().toISOString(), state: data }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `SIRadSINJAI_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          addAudit('EXPORT_BACKUP', `${Object.keys(data).length} dataset diekspor ke JSON`);
+          toast('Backup JSON seluruh 7 modul berhasil diunduh.');
+        },
+        async importFullBackup(e) {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          try {
+            const parsed = JSON.parse(await f.text());
+            if (!parsed || typeof parsed.state !== 'object') throw new Error('Format JSON tidak valid');
+            let n = 0;
+            Object.entries(parsed.state).forEach(([k, v]) => {
+              if ((k.startsWith('radrekap_') || k.startsWith('radjaspel_')) && typeof v === 'string') {
+                localStorage.setItem(k, v);
+                n++;
+              }
+            });
+            addAudit('RESTORE_BACKUP', `${n} dataset dipulihkan dari ${f.name}`);
+            renderAll();
+            toast(`${n} dataset berhasil dipulihkan.`);
+          } catch (err) {
+            toast('Gagal memulihkan JSON: ' + (err?.message || err), true);
+          } finally {
+            e.target.value = '';
+          }
+        },
+        delKey(k) {
+          if (!confirm(`Hapus dataset "${k}"?`)) return;
+          localStorage.removeItem(k);
+          renderDbKeys(); updateKpis();
+          toast(`Dataset ${k} dihapus.`);
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const sp = new URLSearchParams(window.location.search);
+        const tab = sp.get('tab');
+        const mod = sp.get('module');
+        if (mod && FOLDERS.some((f) => f.key === mod)) selectedFolder = mod;
+        RadAdmin.switchTab(tab && ['drive', 'simrs', 'pengaturan', 'keamanan', 'database'].includes(tab) ? tab : 'drive');
+        syncAuth();
+      });
+    })();
+  </script>
+</body>
+</html>
