@@ -1462,6 +1462,7 @@
       activeRejectGrp: 'rad',
       docEvalPenjMode: 'cb',
       simrsSources: {},
+      isSampleData: true,
       charts: {},
       pinnedReports: [],
       confirmFn: null,
@@ -3499,6 +3500,7 @@
       state.pendingImport = null;
       await saveSimrsSourcesToIdb(nextSources);
       rebuildFromSources(nextSources, true);
+      scheduleCloudBridgePush(`Import ${pi.fileName || 'SIMRS'}`);
       closeImport();
       toast(`Berhasil memuat & menyimpan permanen ${fmtNum(mapped.length)} baris dari "${pi.fileName}" ✓`);
     };
@@ -3643,6 +3645,16 @@
       return bytes.buffer;
     };
 
+    let cloudPushTimer = null;
+    const scheduleCloudBridgePush = (note) => {
+      if (state.isSampleData) return;
+      if (!window.SiradSync || typeof window.SiradSync.isConfigured !== 'function' || !window.SiradSync.isConfigured()) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        window.SiradSync.pushAll(note || 'Auto-Sync SIMRS Modul 1').catch(() => {});
+      }, 650);
+    };
+
     const rebuildFromSources = (sourcesMap, resetFiltersToAll = true) => {
       const entries = Object.values(sourcesMap || {}).filter((s) => s && Array.isArray(s.rows) && s.rows.length);
       if (!entries.length) return false;
@@ -3657,6 +3669,7 @@
           }
         });
       });
+      state.isSampleData = false;
       state.simrsSources = sourcesMap;
       state.rawRows = merged;
       state.parsedRows = buildParsedRows(merged);
@@ -3679,6 +3692,7 @@
       let addedCount = 0;
       let addedRows = 0;
       const errors = [];
+      let gasV2Required = false;
       const isDataExt = (name) => /\.(xlsx|xls|csv|txt)$/i.test(String(name || ''));
 
       try {
@@ -3711,6 +3725,7 @@
         // 2. Auto-ingest 2024/2025/2026 files directly from Google Drive via Apps Script (SiradSync)
         if (window.SiradSync && typeof window.SiradSync.isConfigured === 'function' && window.SiradSync.isConfigured() && typeof window.SiradSync.listDriveRekap === 'function') {
           try {
+            if (notify) toast('Memindai folder Google Drive SIRadSINJAI...');
             const driveFiles = await window.SiradSync.listDriveRekap();
             for (const df of driveFiles) {
               const sKey = 'drive:' + df.driveId;
@@ -3731,25 +3746,46 @@
                   currentSources[sKey] = { key: sKey, name: df.name, origin: 'Google Drive', updatedAt: df.updatedAt || new Date().toISOString(), rows };
                   addedCount++;
                   addedRows += rows.length;
+                } else {
+                  errors.push(`${df.name} (kolom SIMRS tidak terdeteksi)`);
                 }
               } catch (fErr) {
+                if (fErr && fErr.code === 'NEEDS_GAS_V2') {
+                  gasV2Required = true;
+                  break;
+                }
                 errors.push(`${df.name}: ${fErr?.message || fErr}`);
               }
             }
           } catch (driveErr) {
-            if (notify) toast(`Sync Drive: ${driveErr?.message || driveErr}`, 'warn');
+            if (driveErr && driveErr.code === 'NEEDS_GAS_V2') {
+              gasV2Required = true;
+              toast(driveErr.message, 'warn');
+            } else if (notify) {
+              toast(`Sync Drive: ${driveErr?.message || driveErr}`, 'warn');
+            }
           }
+        } else if (notify) {
+          toast('Google Drive Apps Script belum dikonfigurasi. Atur di Modul Admin → Tab Sync Multi-PC.', 'warn');
         }
 
         if (addedCount > 0) {
           await saveSimrsSourcesToIdb(currentSources);
           rebuildFromSources(currentSources, true);
+          scheduleCloudBridgePush(`Sync Drive (${addedCount} file)`);
           toast(`Otomatis memuat ${addedCount} file baru (${fmtNum(addedRows)} baris) dari Drive/Vault ✓`);
+        } else if (gasV2Required) {
+          if (notify) toast('Update Code.gs v2.1 di script.google.com (Kelola deployment → Versi baru) agar file Excel di Drive bisa ditarik otomatis.', 'warn');
         } else if (errors.length && notify) {
           toast(`Sebagian file gagal dibaca: ${errors[0]}`, 'warn');
         } else if (notify) {
           const totFiles = Object.keys(currentSources).length;
-          toast(totFiles > 0 ? `Data sudah mutakhir (${totFiles} file tersinkron).` : 'Belum ditemukan file Excel/CSV SIMRS di folder Drive 01_Rekapitulasi_SIMRS.', totFiles === 0 ? 'warn' : 'info');
+          if (totFiles > 0) {
+            scheduleCloudBridgePush('Sync Bridge Beranda');
+            toast(`Data sudah mutakhir (${totFiles} file tersinkron ke Beranda & Cloud ✓).`);
+          } else {
+            toast('Belum ditemukan file Excel/CSV SIMRS di folder Drive SIRadSINJAI_RSUD_Sinjai.', 'warn');
+          }
         }
       } finally {
         if (btn) btn.classList.remove('opacity-70');
@@ -3788,6 +3824,7 @@
       if (okFiles > 0) {
         await saveSimrsSourcesToIdb(nextSources);
         rebuildFromSources(nextSources, true);
+        scheduleCloudBridgePush(`Import Multi-File (${okFiles} file)`);
         closeImport();
         toast(`Berhasil memuat & menyimpan permanen ${okFiles}/${files.length} file (${fmtNum(totalRows)} baris) ✓`);
         if (failMsgs.length) toast(`Catatan: ${failMsgs.join('; ')}`, 'warn');
@@ -3805,7 +3842,7 @@
       });
     };
 
-    const autoLoadPersistedAndDriveData = async () => {
+    const autoLoadPersistedAndDriveData = async (forceNotify = false) => {
       const saved = await loadSimrsSourcesFromIdb();
       let loadedAny = false;
       if (saved && Object.keys(saved).length > 0) {
@@ -3814,8 +3851,8 @@
       if (!loadedAny) {
         loadSample(false);
       }
-      // Run background check for newly uploaded 2024/2025/2026 files in Admin Vault & Google Drive
-      setTimeout(() => { syncDriveData(false); }, 450);
+      // Run background (or forced visible) check for 2024/2025/2026 files in Admin Vault & Google Drive
+      setTimeout(() => { syncDriveData(Boolean(forceNotify)); }, forceNotify ? 150 : 450);
     };
 
     /* =========================================================================
@@ -4173,6 +4210,7 @@
     ]);
 
     const loadSample = (notify = false) => {
+      state.isSampleData = true;
       state.rawRows = deepClone(SAMPLE_RAW_OKT26);
       state.parsedRows = buildParsedRows(state.rawRows);
       setText('activeDatasetLabel', `Dataset: Simulasi OKT26.xlsx (Format SIMRS) (${fmtNum(state.rawRows.length)} baris)`);
@@ -4280,6 +4318,7 @@
 
       return {
         version: '1.2',
+        isSample: Boolean(state.isSampleData),
         source: 'RadRekap Modular 1 (Modul 1–2)',
         updatedAt: new Date().toISOString(),
         datasetLabel: $('activeDatasetLabel')?.textContent || '-',
@@ -4330,7 +4369,16 @@
 
     const syncBridgeNow = (notify = false) => {
       const payload = buildBridgePayload();
-      persist(CONFIG.STORAGE_BRIDGE_SHARED, payload);
+      let skipSampleOverwrite = false;
+      if (payload.isSample && !notify) {
+        try {
+          const prev = JSON.parse(localStorage.getItem(CONFIG.STORAGE_BRIDGE_SHARED) || 'null');
+          if (prev && !prev.isSample && !/Simulasi OKT26/i.test(String(prev.datasetLabel || '')) && Number(prev.simrsSummary?.totalExams || 0) > 0) {
+            skipSampleOverwrite = true;
+          }
+        } catch (e) {}
+      }
+      if (!skipSampleOverwrite) persist(CONFIG.STORAGE_BRIDGE_SHARED, payload);
       const sumEl = $('bridgeSummaryText');
       if (sumEl) {
         const s = payload.simrsSummary;
@@ -4533,6 +4581,7 @@
       const qs = new URLSearchParams(window.location.search);
       const qMod = qs.get('mod');
       const qTab = qs.get('tab');
+      const qAutoSync = qs.get('autosync') === '1';
       if (qMod === 'modul3' || qMod === 'modul4') { window.location.replace('RadRekap_Modular_34.html' + window.location.search); return; }
       const targetMod = qMod === 'modul2' ? 'modul2' : 'modul1';
       if (targetMod === 'modul1') {
@@ -4543,7 +4592,7 @@
         switchModule('modul2');
       }
       // Otomatis memuat data tersimpan (2024/2025/2026) & menyinkronkan file baru dari Drive/Vault
-      autoLoadPersistedAndDriveData();
+      autoLoadPersistedAndDriveData(qAutoSync);
       window.addEventListener('load', () => {
         if (state.activeModule === 'modul1') renderActiveTab();
         else if (state.activeModule === 'modul2') renderReport();

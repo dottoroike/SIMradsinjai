@@ -204,6 +204,21 @@
     <!-- Mood Picker Mobile -->
     <div id="moodPickerMobile" class="flex xl:hidden items-center justify-center gap-2 px-3 py-2 rounded-full bg-white/75 backdrop-blur-md border border-white/95 shadow-sm w-fit mx-auto"></div>
 
+    <!-- Contextual Drive Sync Banner (hanya tampil bila Drive terhubung tapi data Beranda masih simulasi / Apps Script v1) -->
+    <div id="hubDriveSyncBanner" class="hidden rounded-2xl px-4 py-3 bg-amber-50/95 border border-amber-300/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5 min-w-0">
+        <span class="text-base leading-none mt-0.5">☁️</span>
+        <div class="min-w-0">
+          <div id="hubDriveSyncTitle" class="text-xs font-extrabold text-amber-950">Data Google Drive belum tersinkron ke Beranda</div>
+          <p id="hubDriveSyncDesc" class="text-[11px] text-amber-900/90 mt-0.5">Beranda masih menampilkan data contoh (Simulasi OKT26). Klik <b>Tarik Data Drive</b> untuk memuat file Excel 2024–2026 Anda.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="RadHub.open('m1','mod=modul1&autosync=1')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-sm transition cursor-pointer">☁️ Tarik Data Drive</button>
+        <button type="button" onclick="RadHub.open('admin','tab=sync')" class="superadmin-only px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 text-[11px] font-bold transition cursor-pointer">⚙️ Update Code.gs v2.1</button>
+      </div>
+    </div>
+
     <!-- =================================================================== -->
     <!-- LIGHT LIQUID GLASS HERO — SCOPE BULAN INI / MINGGU INI / HARI INI   -->
     <!-- =================================================================== -->
@@ -1485,18 +1500,57 @@
     /* ===================================================================== */
     /* CLOUD SYNC & PWA                                                      */
     /* ===================================================================== */
+    const isBridgeSampleOrEmpty = () => {
+      try {
+        const raw = localStorage.getItem(BRIDGE_KEY);
+        if (!raw) return true;
+        if (window.SiradSync && typeof SiradSync.isSampleBridgeJson === 'function' && SiradSync.isSampleBridgeJson(raw)) return true;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.simrsSummary || Number(parsed.simrsSummary.totalExams || 0) <= 0) return true;
+        if (parsed.isSample === true || /Simulasi OKT26/i.test(String(parsed.datasetLabel || ''))) return true;
+        return false;
+      } catch (e) {
+        return true;
+      }
+    };
+
+    const updateDriveSyncBanner = (forceV2Warn) => {
+      const box = document.getElementById('hubDriveSyncBanner');
+      const titleEl = document.getElementById('hubDriveSyncTitle');
+      const descEl = document.getElementById('hubDriveSyncDesc');
+      if (!box || !window.SiradSync) return;
+      const cfgSync = SiradSync.getConfig();
+      const configured = Boolean((cfgSync.webAppUrl || '').trim());
+      const needsV2 = Boolean(forceV2Warn || (configured && cfgSync.supportsRekapSync === false));
+      const isSample = isBridgeSampleOrEmpty();
+      if (!configured || (!needsV2 && !isSample)) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      if (needsV2) {
+        if (titleEl) titleEl.textContent = 'Google Apps Script Anda masih versi lama (v1) — belum bisa tarik file Excel Drive otomatis';
+        if (descEl) descEl.innerHTML = 'Buka <b>Admin → Sync Multi-PC</b>, salin <b>Code.gs v2.1</b>, tempel di <code>script.google.com</code> → <b>Terapkan → Kelola deployment → Edit → Versi baru</b>, lalu klik <b>Tarik Data Drive</b>.';
+      } else {
+        if (titleEl) titleEl.textContent = 'Beranda masih menampilkan data contoh (Simulasi OKT26)';
+        if (descEl) descEl.innerHTML = 'Klik <b>☁️ Tarik Data Drive</b> untuk mengunduh &amp; menghitung otomatis file Excel 2024–2026 dari folder Google Drive Anda.';
+      }
+    };
+
     const updateSyncPill = () => {
       const dot = document.getElementById('hubSyncDot');
       const lbl = document.getElementById('hubSyncLabel');
       if (!window.SiradSync || !dot || !lbl) return;
       const cfgSync = SiradSync.getConfig();
       if (cfgSync.webAppUrl) {
-        dot.className = 'w-2 h-2 rounded-full ' + (cfgSync.lastSyncAt ? 'bg-emerald-500' : 'bg-sky-500 animate-pulse');
-        lbl.textContent = cfgSync.lastSyncAt ? 'Tersinkron ✓' : 'Sync Siap';
+        const needsV2 = cfgSync.supportsRekapSync === false;
+        dot.className = 'w-2 h-2 rounded-full ' + (needsV2 ? 'bg-amber-500 animate-pulse' : (cfgSync.lastSyncAt ? 'bg-emerald-500' : 'bg-sky-500 animate-pulse'));
+        lbl.textContent = needsV2 ? 'Update GAS v2.1' : (cfgSync.lastSyncAt ? 'Tersinkron ✓' : 'Sync Siap');
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-slate-400';
         lbl.textContent = 'Cloud Sync';
       }
+      updateDriveSyncBanner(false);
     };
 
     const quickSync = async () => {
@@ -1506,10 +1560,37 @@
         return;
       }
       try {
-        hubToast('Menyinkronkan data ke Google Sheets...');
-        const res = await SiradSync.pushAll('Quick Sync Beranda');
+        hubToast('Menarik pembaruan dari Google Sheets & Drive...');
+        const pullRes = await SiradSync.pullAll();
+        renderTimeframeDashboard();
+        renderJagaHariIni();
         updateSyncPill();
-        hubToast(`Berhasil sinkron ${res.updatedKeys || 0} dataset ✓`);
+
+        if (!isBridgeSampleOrEmpty()) {
+          const pushRes = await SiradSync.pushAll('Quick Sync Beranda');
+          updateSyncPill();
+          hubToast(`Sinkron 2-arah selesai (${pullRes.restoredKeys || 0} tarik, ${pushRes.updatedKeys || 0} kirim) ✓`);
+          return;
+        }
+
+        // Beranda masih kosong / Simulasi OKT26 -> cek apakah ada file Excel SIMRS di Google Drive
+        try {
+          const driveFiles = await SiradSync.listDriveRekap();
+          updateSyncPill();
+          if (driveFiles.length > 0) {
+            hubToast(`Ditemukan ${driveFiles.length} file SIMRS di Drive! Membuka Modul 1 untuk memuat otomatis...`);
+            setTimeout(() => open('m1', 'mod=modul1&autosync=1'), 650);
+          } else {
+            hubToast('Cloud tersambung, namun belum ada file Excel/CSV SIMRS di folder Drive SIRadSINJAI_RSUD_Sinjai.', true);
+          }
+        } catch (drvErr) {
+          if (drvErr && drvErr.code === 'NEEDS_GAS_V2') {
+            updateDriveSyncBanner(true);
+            hubToast('Apps Script Anda masih v1 — perbarui Code.gs v2.1 di script.google.com agar Excel Drive bisa ditarik otomatis!', true);
+          } else {
+            hubToast('Gagal cek Drive: ' + (drvErr?.message || drvErr), true);
+          }
+        }
       } catch (err) {
         hubToast('Gagal sinkron: ' + (err?.message || err), true);
       }

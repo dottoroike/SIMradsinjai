@@ -119,6 +119,8 @@ function doGet(e) {
     if (action === 'ping') {
       return jsonOut({
         ok: true,
+        version: '2.1',
+        supportsRekapSync: true,
         app: 'SIRadSINJAI Cloud Sync',
         spreadsheetUrl: db.ss.getUrl(),
         driveFolderUrl: root.getUrl(),
@@ -168,6 +170,8 @@ function doGet(e) {
 
       return jsonOut({
         ok: true,
+        version: '2.1',
+        supportsRekapSync: true,
         state: state,
         files: files,
         audits: audits,
@@ -178,7 +182,6 @@ function doGet(e) {
     }
 
     if (action === 'listRekap') {
-      const rekapFolder = getOrCreateSubfolder('rekap');
       const seen = {};
       const list = [];
       const isDataFile = function (name, mime) {
@@ -189,31 +192,41 @@ function doGet(e) {
           || m.indexOf('excel') >= 0
           || m.indexOf('csv') >= 0;
       };
-      const pushFile = function (f, folderKey) {
+      const pushFile = function (f, folderLabel) {
         const id = f.getId();
         if (seen[id]) return;
         const name = f.getName();
         const mime = f.getMimeType();
         if (!isDataFile(name, mime)) return;
-        if (name === DB_SHEET_NAME) return;
+        if (name === DB_SHEET_NAME || id === db.ss.getId()) return;
         seen[id] = true;
         list.push({
           driveId: id,
           name: name,
           mimeType: mime,
           size: f.getSize(),
-          folder: folderKey,
+          folder: folderLabel,
           updatedAt: f.getLastUpdated().toISOString(),
           driveLink: f.getUrl()
         });
       };
-      // 1. Scan 01_Rekapitulasi_SIMRS folder directly (catches manual uploads in Drive too!)
-      const itRekap = rekapFolder.getFiles();
-      while (itRekap.hasNext()) pushFile(itRekap.next(), 'rekap');
-      // 2. Also scan root SIRadSINJAI folder in case user placed 2024/2025/2026 files in root
-      const itRoot = root.getFiles();
-      while (itRoot.hasNext()) pushFile(itRoot.next(), 'root');
-      // 3. Also check DriveVault sheet entries for any Excel/CSV uploaded to any folder
+      const scanFolder = function (folderObj, label, depth) {
+        try {
+          const it = folderObj.getFiles();
+          while (it.hasNext()) pushFile(it.next(), label);
+          if (depth < 2) {
+            const subIt = folderObj.getFolders();
+            while (subIt.hasNext()) {
+              const sub = subIt.next();
+              scanFolder(sub, sub.getName(), depth + 1);
+            }
+          }
+        } catch (scanErr) {}
+      };
+      // 1. Pastikan folder 01_Rekapitulasi_SIMRS ada lalu pindai seluruh root & subfolder (kedalaman 2)
+      getOrCreateSubfolder('rekap');
+      scanFolder(root, 'root', 0);
+      // 2. Periksa juga indeks DriveVault sheet untuk berkas Excel/CSV/Sheets yang tersimpan
       const vRows = db.vaultSheet.getDataRange().getValues();
       for (let i = 1; i < vRows.length; i++) {
         const fid = String(vRows[i][0] || '').trim();
@@ -223,7 +236,7 @@ function doGet(e) {
         try { pushFile(DriveApp.getFileById(fid), String(vRows[i][3] || 'rekap')); } catch (err) {}
       }
       list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
-      return jsonOut({ ok: true, files: list, serverTime: new Date().toISOString() });
+      return jsonOut({ ok: true, version: '2.1', files: list, serverTime: new Date().toISOString() });
     }
 
     if (action === 'download') {

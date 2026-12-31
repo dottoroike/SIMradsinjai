@@ -70,6 +70,30 @@
     saveJson(AUDIT_KEY, list.slice(0, 60));
   }
 
+  function isSampleBridgeJson(str) {
+    if (!str || typeof str !== 'string') return false;
+    try {
+      const obj = JSON.parse(str);
+      if (!obj || typeof obj !== 'object') return false;
+      if (obj.isSample === true) return true;
+      if (/Simulasi OKT26/i.test(String(obj.datasetLabel || ''))) return true;
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function hasRealBridgeJson(str) {
+    if (!str || typeof str !== 'string') return false;
+    if (isSampleBridgeJson(str)) return false;
+    try {
+      const obj = JSON.parse(str);
+      return Boolean(obj && obj.simrsSummary && Number(obj.simrsSummary.totalExams || 0) > 0);
+    } catch (e) {
+      return false;
+    }
+  }
+
   function collectLocalState() {
     const state = {};
     for (let i = 0; i < localStorage.length; i++) {
@@ -77,6 +101,7 @@
       if (!k || EXCLUDED_KEYS.has(k)) continue;
       if (k.startsWith('radrekap_') || k.startsWith('radjaspel_')) {
         const v = localStorage.getItem(k);
+        if (k === 'radrekap_bridge_v1' && isSampleBridgeJson(v)) continue;
         if (typeof v === 'string' && v.length <= 49000) {
           state[k] = v;
         }
@@ -138,10 +163,12 @@
       webAppUrl: url,
       secret,
       lastStatus: 'connected',
+      supportsRekapSync: Boolean(data.supportsRekapSync),
+      gasVersion: data.version || '1.0',
       spreadsheetUrl: data.spreadsheetUrl || cfg.spreadsheetUrl,
       driveFolderUrl: data.driveFolderUrl || cfg.driveFolderUrl
     });
-    logLocalAudit('GAS_PING_OK', `Terhubung (${data.keysCount || 0} dataset, ${data.filesCount || 0} berkas Drive)`, true);
+    logLocalAudit('GAS_PING_OK', `Terhubung (${data.keysCount || 0} dataset, ${data.filesCount || 0} berkas Drive, v${data.version || '1.0'})`, true);
     return data;
   }
 
@@ -195,6 +222,12 @@
     if (data.state && typeof data.state === 'object') {
       Object.entries(data.state).forEach(([k, v]) => {
         if (!EXCLUDED_KEYS.has(k) && (k.startsWith('radrekap_') || k.startsWith('radjaspel_')) && typeof v === 'string') {
+          if (k === 'radrekap_bridge_v1') {
+            const curLocal = localStorage.getItem(k);
+            if (isSampleBridgeJson(v) && hasRealBridgeJson(curLocal)) {
+              return; // Jangan timpa data real lokal dengan simulasi OKT26 dari cloud
+            }
+          }
           localStorage.setItem(k, v);
           restored++;
         }
@@ -227,6 +260,8 @@
       lastSyncAt: now,
       lastDirection: 'pull',
       lastStatus: 'synced',
+      supportsRekapSync: data.supportsRekapSync !== undefined ? Boolean(data.supportsRekapSync) : cfg.supportsRekapSync,
+      gasVersion: data.version || cfg.gasVersion || '1.0',
       spreadsheetUrl: data.spreadsheetUrl || cfg.spreadsheetUrl,
       driveFolderUrl: data.driveFolderUrl || cfg.driveFolderUrl
     });
@@ -292,6 +327,13 @@
     return data.file;
   }
 
+  function makeGasV2Error() {
+    const err = new Error('Apps Script Anda masih versi lama (v1) — belum mendukung tarik otomatis file Excel dari Drive. Buka Admin → Tab Sync Multi-PC, salin Code.gs v2.1, lalu di script.google.com klik Terapkan → Kelola deployment → Edit → Versi baru.');
+    err.code = 'NEEDS_GAS_V2';
+    saveConfig({ supportsRekapSync: false, gasVersion: '1.0' });
+    return err;
+  }
+
   async function listDriveRekap() {
     const cfg = getConfig();
     const url = validateGasUrl(cfg.webAppUrl);
@@ -299,7 +341,13 @@
     const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}${qs}`, { method: 'GET', redirect: 'follow' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await safeParseJson(res);
-    if (!data.ok) throw new Error(data.error || 'Gagal membaca daftar file Rekap di Drive');
+    if (!data.ok) {
+      if (/tidak dikenal.*listRekap|unknown.*listRekap/i.test(String(data.error || ''))) {
+        throw makeGasV2Error();
+      }
+      throw new Error(data.error || 'Gagal membaca daftar file Rekap di Drive');
+    }
+    saveConfig({ supportsRekapSync: true, gasVersion: data.version || '2.1' });
     return Array.isArray(data.files) ? data.files : [];
   }
 
@@ -310,7 +358,12 @@
     const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}${qs}`, { method: 'GET', redirect: 'follow' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await safeParseJson(res);
-    if (!data.ok) throw new Error(data.error || 'Gagal mengunduh file dari Drive');
+    if (!data.ok) {
+      if (/tidak dikenal.*download|unknown.*download/i.test(String(data.error || ''))) {
+        throw makeGasV2Error();
+      }
+      throw new Error(data.error || 'Gagal mengunduh file dari Drive');
+    }
     return data;
   }
 
@@ -326,6 +379,8 @@
     getConfig,
     saveConfig,
     isConfigured,
+    isSampleBridgeJson,
+    hasRealBridgeJson,
     collectLocalState,
     ping,
     pushAll,
