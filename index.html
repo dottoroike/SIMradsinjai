@@ -1765,6 +1765,21 @@
           NumberFlow.render('tvClockFlow', 0, { rawString: `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`, fast: true });
         }
       }, 1000);
+      window.addEventListener('sirad-cloud-pulled', (ev) => {
+        updateSyncPill();
+        if (isAuthed()) {
+          renderTimeframeDashboard();
+          renderJagaHariIni();
+          const memoEl = document.getElementById('radarMemoInput');
+          if (memoEl && document.activeElement !== memoEl) {
+            try { memoEl.value = localStorage.getItem(MEMO_KEY) || ''; } catch (e) {}
+          }
+          if (tvOpen) syncTvOverlay();
+          const d = ev?.detail || {};
+          if (d.justConnected) hubToast(`Perangkat terhubung ke Cloud! ${d.restoredKeys || 0} dataset terbaru dimuat ✓`);
+          else if (Array.isArray(d.changedKeys) && d.changedKeys.length) hubToast('Data Beranda diperbarui otomatis dari Cloud ✓');
+        }
+      });
       window.addEventListener('storage', (ev) => {
         if (ev.key === BRIDGE_KEY || ev.key === STAFF_KEY) { renderTimeframeDashboard(); renderJagaHariIni(); }
         if (ev.key === SUPERADMIN_KEY) { applySuperadminClasses(); renderGrid(); }

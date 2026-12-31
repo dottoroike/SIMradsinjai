@@ -12,6 +12,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="sirad-sync.js"></script>
+  <script src="vendor/qr-offline.js" defer></script>
   <script>
     if (typeof tailwind !== 'undefined') {
       tailwind.config = {
@@ -656,6 +657,40 @@
             </div>
           </div>
 
+          <!-- Bagikan Link & QR Akses Staf + Auto-Sync Real-Time -->
+          <div class="bg-white rounded-xl border border-sky-200/80 dense-card p-5 space-y-3.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm text-slate-900">🔗 Bagikan Akses Data Terbaru ke Semua Staf (Link &amp; QR)</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">URL &amp; token <b>tidak ditaruh di GitHub publik</b>. Bagikan link atau QR di bawah <b>1× saja</b> ke grup WA Radiologi — staf klik sekali, lalu HP/PC mereka otomatis menarik data terbaru setiap kali dibuka.</p>
+              </div>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800 cursor-pointer shrink-0 select-none">
+                <input type="checkbox" id="gasAutoSyncChk" checked onchange="RadAdmin.toggleAutoSync(this.checked)" class="rounded border-emerald-300 text-emerald-600" />
+                <span>Auto-Sync Aktif</span>
+              </label>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="gasInviteUrlInput" readonly placeholder="Simpan URL Web App di atas terlebih dahulu untuk membuat Link Akses Staf..."
+                class="flex-1 px-3 py-2 rounded-xl text-[11px] font-mono bg-slate-50 border border-slate-200 text-slate-700 select-all" />
+              <button type="button" onclick="RadAdmin.copyInviteLink()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold whitespace-nowrap cursor-pointer">📋 Salin Link Staf</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="RadAdmin.toggleInviteQr()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold cursor-pointer">📱 Tampilkan / Sembunyikan QR</button>
+              <button type="button" id="btnDownloadInviteQr" onclick="RadAdmin.downloadInviteQr()" class="hidden px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer">⬇ Unduh QR (PNG)</button>
+              <button type="button" onclick="RadAdmin.publishAllNow()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer">🚀 Publikasikan Data ke Semua Perangkat</button>
+            </div>
+
+            <div id="gasInviteQrBox" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col sm:flex-row items-center gap-4">
+              <div id="gasInviteQrCanvas" class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs shrink-0"></div>
+              <div class="text-xs text-slate-600 space-y-1.5">
+                <div class="font-extrabold text-slate-900">Scan QR Akses SIRadSINJAI — Instalasi Radiologi RSUD Sinjai</div>
+                <p class="text-[11px] leading-relaxed">1. Arahkan kamera HP / pemindai QR ke kode di samping (dibuat 100% offline di browser Anda, tidak lewat server luar).<br/>2. Halaman <b>SIRadSINJAI</b> terbuka dan otomatis menyimpan koneksi Cloud + menarik seluruh data terbaru.<br/>3. Staf cukup scan <b>1 kali</b> — selanjutnya buka dari bookmark/ikon aplikasi selalu otomatis terupdate!</p>
+              </div>
+            </div>
+          </div>
+
           <!-- Upload Berkas via Apps Script -->
           <div class="bg-white rounded-xl border dense-card p-5 space-y-3">
             <div class="font-bold text-sm text-slate-900">📤 Upload Berkas Langsung ke Google Drive (via Apps Script)</div>
@@ -892,6 +927,17 @@
         if ($('gasUrl')) $('gasUrl').value = cfg.webAppUrl || '';
         if ($('gasSecret')) $('gasSecret').value = cfg.secret || '';
         if ($('gasDevice')) $('gasDevice').value = cfg.deviceName || 'PC Radiologi RSUD Sinjai';
+        if ($('gasAutoSyncChk')) $('gasAutoSyncChk').checked = cfg.autoSync !== false;
+        const invEl = $('gasInviteUrlInput');
+        if (invEl) {
+          try {
+            invEl.value = cfg.webAppUrl && typeof SiradSync.buildInviteUrl === 'function'
+              ? SiradSync.buildInviteUrl()
+              : '';
+          } catch (e) {
+            invEl.value = '';
+          }
+        }
 
         const pill = $('gasStatusPill');
         if (pill) {
@@ -1571,6 +1617,114 @@
             toast('Seluruh kode Code.gs berhasil disalin ke clipboard ✓');
           } catch (e) {
             toast('Gagal menyalin otomatis — gunakan tombol Unduh Code.gs.', true);
+          }
+        },
+        toggleAutoSync(enabled) {
+          if (!window.SiradSync) return;
+          SiradSync.saveConfig({ autoSync: Boolean(enabled) });
+          addAudit('AUTOSYNC_TOGGLE', enabled ? 'Auto-Sync Real-Time diaktifkan' : 'Auto-Sync Real-Time dijeda');
+          toast(enabled ? 'Auto-Sync Real-Time diaktifkan ✓' : 'Auto-Sync Real-Time dijeda.');
+        },
+        async copyInviteLink() {
+          if (!window.SiradSync || !SiradSync.isConfigured()) {
+            toast('Simpan URL Web App Google Apps Script terlebih dahulu.', true);
+            return;
+          }
+          try {
+            const url = SiradSync.buildInviteUrl();
+            if ($('gasInviteUrlInput')) $('gasInviteUrlInput').value = url;
+            await navigator.clipboard.writeText(url);
+            addAudit('INVITE_LINK_COPIED', 'Link Akses Staf disalin untuk dibagikan');
+            toast('Link Akses Staf disalin! Tinggal tempel ke grup WA Radiologi ✓');
+          } catch (err) {
+            toast('Gagal menyalin otomatis — klik kotak Link di sebelah kiri lalu tekan Ctrl+C.', true);
+          }
+        },
+        toggleInviteQr() {
+          const box = $('gasInviteQrBox');
+          const holder = $('gasInviteQrCanvas');
+          const dlBtn = $('btnDownloadInviteQr');
+          if (!box || !holder) return;
+          if (!box.classList.contains('hidden')) {
+            box.classList.add('hidden');
+            if (dlBtn) dlBtn.classList.add('hidden');
+            return;
+          }
+          if (!window.SiradSync || !SiradSync.isConfigured()) {
+            toast('Simpan URL Web App Google Apps Script terlebih dahulu.', true);
+            return;
+          }
+          if (typeof qrcode === 'undefined') {
+            toast('Pustaka QR offline belum termuat — coba refresh halaman.', true);
+            return;
+          }
+          try {
+            const inviteUrl = SiradSync.buildInviteUrl();
+            const qr = qrcode(0, 'M');
+            qr.addData(inviteUrl);
+            qr.make();
+            holder.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
+            const svg = holder.querySelector('svg');
+            if (svg) { svg.style.width = '184px'; svg.style.height = '184px'; svg.style.display = 'block'; }
+            box.classList.remove('hidden');
+            if (dlBtn) dlBtn.classList.remove('hidden');
+            addAudit('INVITE_QR_GENERATED', 'QR Akses Staf dibuat (100% offline)');
+          } catch (err) {
+            toast('Gagal membuat QR: ' + (err?.message || err), true);
+          }
+        },
+        downloadInviteQr() {
+          if (!window.SiradSync || !SiradSync.isConfigured() || typeof qrcode === 'undefined') return;
+          try {
+            const inviteUrl = SiradSync.buildInviteUrl();
+            const qr = qrcode(0, 'M');
+            qr.addData(inviteUrl);
+            qr.make();
+            const count = qr.getModuleCount();
+            const cell = 8;
+            const pad = 28;
+            const titleH = 44;
+            const size = count * cell + pad * 2;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size + titleH;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0f172a';
+            for (let r = 0; r < count; r++) {
+              for (let c = 0; c < count; c++) {
+                if (qr.isDark(r, c)) ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+              }
+            }
+            ctx.font = 'bold 14px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('SIRadSINJAI — Scan Akses Staf Radiologi', size / 2, size + 14);
+            ctx.fillStyle = '#64748b';
+            ctx.font = '11px Inter, sans-serif';
+            ctx.fillText('RSUD Sinjai • Scan 1× untuk sinkron otomatis', size / 2, size + 32);
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = 'QR_Akses_Staf_SIRadSINJAI.png';
+            a.click();
+            toast('QR Akses Staf (PNG) berhasil diunduh ✓');
+          } catch (err) {
+            toast('Gagal mengunduh QR: ' + (err?.message || err), true);
+          }
+        },
+        async publishAllNow() {
+          if (!window.SiradSync || !SiradSync.isConfigured()) {
+            toast('Simpan URL Web App Google Apps Script terlebih dahulu.', true);
+            return;
+          }
+          try {
+            toast('Mempublikasikan seluruh data terbaru ke Google Sheets untuk semua perangkat...');
+            const res = await SiradSync.pushAll('Publikasi Admin ke Semua Staf');
+            addAudit('PUBLISH_ALL_STAFF', `${res.updatedKeys || 0} dataset dipublikasikan ke Cloud`);
+            renderAll();
+            toast(`Berhasil mempublikasikan ${res.updatedKeys || 0} dataset! Semua staf akan otomatis menerima data terbaru ✓`);
+          } catch (err) {
+            toast('Gagal mempublikasikan: ' + (err?.message || err), true);
           }
         }
       };
