@@ -45,10 +45,20 @@ function getOrCreateRootFolder() {
   const props = PropertiesService.getScriptProperties();
   const savedId = props.getProperty('SIRAD_ROOT_FOLDER_ID');
   if (savedId) {
-    try { return DriveApp.getFolderById(savedId); } catch (e) {}
+    try {
+      const f = DriveApp.getFolderById(savedId);
+      if (f && !f.isTrashed()) return f;
+    } catch (e) {}
   }
   const iter = DriveApp.getFoldersByName(ROOT_FOLDER_NAME);
-  const folder = iter.hasNext() ? iter.next() : DriveApp.createFolder(ROOT_FOLDER_NAME);
+  while (iter.hasNext()) {
+    const cand = iter.next();
+    if (!cand.isTrashed()) {
+      props.setProperty('SIRAD_ROOT_FOLDER_ID', cand.getId());
+      return cand;
+    }
+  }
+  const folder = DriveApp.createFolder(ROOT_FOLDER_NAME);
   props.setProperty('SIRAD_ROOT_FOLDER_ID', folder.getId());
   return folder;
 }
@@ -57,7 +67,11 @@ function getOrCreateSubfolder(folderKey) {
   const root = getOrCreateRootFolder();
   const name = FOLDER_MAP[folderKey] || FOLDER_MAP.akreditasi;
   const iter = root.getFoldersByName(name);
-  return iter.hasNext() ? iter.next() : root.createFolder(name);
+  while (iter.hasNext()) {
+    const f = iter.next();
+    if (!f.isTrashed()) return f;
+  }
+  return root.createFolder(name);
 }
 
 function getOrCreateDb() {
@@ -65,14 +79,22 @@ function getOrCreateDb() {
   const savedId = props.getProperty('SIRAD_DB_SHEET_ID');
   let ss = null;
   if (savedId) {
-    try { ss = SpreadsheetApp.openById(savedId); } catch (e) {}
+    try {
+      const fCheck = DriveApp.getFileById(savedId);
+      if (fCheck && !fCheck.isTrashed()) ss = SpreadsheetApp.openById(savedId);
+    } catch (e) {}
   }
   if (!ss) {
     const root = getOrCreateRootFolder();
     const files = root.getFilesByName(DB_SHEET_NAME);
-    if (files.hasNext()) {
-      ss = SpreadsheetApp.openById(files.next().getId());
-    } else {
+    while (files.hasNext()) {
+      const cand = files.next();
+      if (!cand.isTrashed()) {
+        ss = SpreadsheetApp.openById(cand.getId());
+        break;
+      }
+    }
+    if (!ss) {
       ss = SpreadsheetApp.create(DB_SHEET_NAME);
       const file = DriveApp.getFileById(ss.getId());
       try { file.moveTo(root); } catch (e) {}
@@ -119,7 +141,7 @@ function doGet(e) {
     if (action === 'ping') {
       return jsonOut({
         ok: true,
-        version: '2.1',
+        version: '2.2',
         supportsRekapSync: true,
         app: 'SIRadSINJAI Cloud Sync',
         spreadsheetUrl: db.ss.getUrl(),
@@ -170,7 +192,7 @@ function doGet(e) {
 
       return jsonOut({
         ok: true,
-        version: '2.1',
+        version: '2.2',
         supportsRekapSync: true,
         state: state,
         files: files,
@@ -192,51 +214,99 @@ function doGet(e) {
           || m.indexOf('excel') >= 0
           || m.indexOf('csv') >= 0;
       };
-      const pushFile = function (f, folderLabel) {
-        const id = f.getId();
-        if (seen[id]) return;
-        const name = f.getName();
-        const mime = f.getMimeType();
-        if (!isDataFile(name, mime)) return;
-        if (name === DB_SHEET_NAME || id === db.ss.getId()) return;
-        seen[id] = true;
-        list.push({
-          driveId: id,
-          name: name,
-          mimeType: mime,
-          size: f.getSize(),
-          folder: folderLabel,
-          updatedAt: f.getLastUpdated().toISOString(),
-          driveLink: f.getUrl()
-        });
+      const pushFile = function (f, folderLabel, inAppFolder) {
+        try {
+          if (!f || f.isTrashed()) return;
+          const id = f.getId();
+          if (seen[id]) return;
+          const name = f.getName();
+          const mime = f.getMimeType();
+          if (!isDataFile(name, mime)) return;
+          if (name === DB_SHEET_NAME || id === db.ss.getId()) return;
+          seen[id] = true;
+          list.push({
+            driveId: id,
+            name: name,
+            mimeType: mime,
+            size: f.getSize(),
+            folder: folderLabel,
+            inAppFolder: Boolean(inAppFolder),
+            updatedAt: f.getLastUpdated().toISOString(),
+            driveLink: f.getUrl()
+          });
+        } catch (err) {}
       };
       const scanFolder = function (folderObj, label, depth) {
         try {
+          if (!folderObj || folderObj.isTrashed()) return;
           const it = folderObj.getFiles();
-          while (it.hasNext()) pushFile(it.next(), label);
+          while (it.hasNext()) pushFile(it.next(), label, true);
           if (depth < 2) {
             const subIt = folderObj.getFolders();
             while (subIt.hasNext()) {
               const sub = subIt.next();
-              scanFolder(sub, sub.getName(), depth + 1);
+              if (!sub.isTrashed()) scanFolder(sub, sub.getName(), depth + 1);
             }
           }
         } catch (scanErr) {}
       };
-      // 1. Pastikan folder 01_Rekapitulasi_SIMRS ada lalu pindai seluruh root & subfolder (kedalaman 2)
+
+      // 1. Pindai SEMUA folder SIRadSINJAI_RSUD_Sinjai (tidak hanya 1 ID) + seluruh subfolder
       getOrCreateSubfolder('rekap');
-      scanFolder(root, 'root', 0);
-      // 2. Periksa juga indeks DriveVault sheet untuk berkas Excel/CSV/Sheets yang tersimpan
+      scanFolder(root, ROOT_FOLDER_NAME, 0);
+      const allRoots = DriveApp.getFoldersByName(ROOT_FOLDER_NAME);
+      while (allRoots.hasNext()) {
+        const rf = allRoots.next();
+        if (!rf.isTrashed() && rf.getId() !== root.getId()) scanFolder(rf, ROOT_FOLDER_NAME, 0);
+      }
+
+      // 2. Periksa indeks DriveVault sheet
       const vRows = db.vaultSheet.getDataRange().getValues();
       for (let i = 1; i < vRows.length; i++) {
         const fid = String(vRows[i][0] || '').trim();
         const fname = String(vRows[i][2] || '');
         const fmime = String(vRows[i][4] || '');
         if (!fid || seen[fid] || !isDataFile(fname, fmime)) continue;
-        try { pushFile(DriveApp.getFileById(fid), String(vRows[i][3] || 'rekap')); } catch (err) {}
+        try { pushFile(DriveApp.getFileById(fid), String(vRows[i][3] || 'rekap'), true); } catch (err) {}
       }
-      list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
-      return jsonOut({ ok: true, version: '2.1', files: list, serverTime: new Date().toISOString() });
+
+      const inAppCount = list.length;
+
+      // 3. Pindai juga file Excel/CSV/Google Sheets di seluruh My Drive (maks 40 file terbaru)
+      //    agar file 2024/2025/2026 yang diupload di luar folder SIRadSINJAI tetap terdeteksi!
+      try {
+        const q = "trashed = false and (mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' or mimeType = 'application/vnd.ms-excel' or mimeType = 'application/vnd.google-apps.spreadsheet' or mimeType = 'text/csv')";
+        const itAll = DriveApp.searchFiles(q);
+        let extra = 0;
+        while (itAll.hasNext() && extra < 40) {
+          const f = itAll.next();
+          const fid = f.getId();
+          if (seen[fid] || fid === db.ss.getId() || f.getName() === DB_SHEET_NAME) continue;
+          let parentName = 'Google Drive';
+          try {
+            const parents = f.getParents();
+            if (parents.hasNext()) parentName = parents.next().getName();
+          } catch (pe) {}
+          const looksSimrs = /202[0-9]|simrs|rekap|rad|sinjai|okt|nov|des|jan|feb|mar|apr|mei|jun|jul|agu|sep/i.test(f.getName() + ' ' + parentName);
+          pushFile(f, parentName, looksSimrs && parentName.toLowerCase().indexOf('rad') >= 0);
+          extra++;
+        }
+      } catch (searchErr) {}
+
+      list.sort(function (a, b) {
+        if (a.inAppFolder !== b.inAppFolder) return a.inAppFolder ? -1 : 1;
+        return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+      });
+      return jsonOut({
+        ok: true,
+        version: '2.2',
+        rootFolderName: ROOT_FOLDER_NAME,
+        driveFolderUrl: root.getUrl(),
+        inAppCount: inAppCount,
+        otherDriveCount: Math.max(0, list.length - inAppCount),
+        files: list,
+        serverTime: new Date().toISOString()
+      });
     }
 
     if (action === 'download') {
@@ -251,8 +321,11 @@ function doGet(e) {
         const sheetNames = [];
         ssFile.getSheets().forEach(function (sh) {
           const sn = sh.getName();
+          const lastR = sh.getLastRow();
+          const lastC = sh.getLastColumn();
+          if (lastR < 2 || lastC < 2) return;
           sheetNames.push(sn);
-          sheets[sn] = sh.getDataRange().getDisplayValues();
+          sheets[sn] = sh.getRange(1, 1, lastR, lastC).getDisplayValues();
         });
         return jsonOut({
           ok: true,
@@ -264,6 +337,10 @@ function doGet(e) {
           sheetNames: sheetNames,
           sheets: sheets
         });
+      }
+      const fSize = file.getSize();
+      if (fSize > 25 * 1024 * 1024) {
+        return jsonOut({ ok: false, error: 'Ukuran file "' + name + '" (' + Math.round(fSize / 1048576) + ' MB) melebihi batas 25 MB Apps Script. Gunakan Import SIMRS lokal.' });
       }
       const blob = file.getBlob();
       const bytes = blob.getBytes();

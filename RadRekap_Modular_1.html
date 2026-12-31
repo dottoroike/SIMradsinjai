@@ -819,6 +819,50 @@
 
   </main>
 
+  <!-- ==================== MODAL PEMINDAI & DIAGNOSTIK GOOGLE DRIVE ==================== -->
+  <div id="driveSyncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 bg-gradient-to-r from-sky-50 to-emerald-50/60 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2"><span>☁️</span><span>Sinkronisasi &amp; Pemindai Google Drive</span></h3>
+          <p id="driveModalSub" class="text-[11px] text-slate-600 mt-0.5">Memeriksa koneksi Apps Script &amp; memindai file Excel/CSV/Sheets SIMRS (2024, 2025, 2026)...</p>
+        </div>
+        <button type="button" onclick="RadApp.closeDriveModal()" class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto custom-scroll space-y-3 flex-1">
+        <div id="driveModalAlert" class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+        <!-- Daftar File Ditemukan di Drive -->
+        <div id="driveFilesWrap" class="hidden space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-slate-800" id="driveFilesHeading">File Ditemukan di Google Drive</div>
+            <a id="driveOpenFolderLink" href="#" target="_blank" rel="noopener" class="hidden text-[11px] font-bold text-sky-700 hover:underline">Buka Folder Drive ↗</a>
+          </div>
+          <div id="driveFilesList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40 max-h-56 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <!-- Log Progres & Diagnostik Live -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Log Diagnostik Live</span>
+            <button type="button" onclick="RadApp.copyDriveDiag()" class="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">📋 Salin Log</button>
+          </div>
+          <pre id="driveDiagLog" class="text-[11px] font-mono bg-slate-900 text-slate-100 rounded-xl p-3 max-h-44 overflow-y-auto whitespace-pre-wrap leading-relaxed"></pre>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="RadRekap_Modular_4_Admin.html?tab=sync" class="superadmin-only px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold">⚙️ Admin / Code.gs v2.2</a>
+          <button type="button" onclick="RadApp.syncDriveData(true)" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold cursor-pointer">↻ Pindai Ulang</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnImportSelectedDrive" onclick="RadApp.importSelectedDriveFiles()" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer">📥 Muat File Terpilih</button>
+          <button type="button" onclick="RadApp.closeDriveModal()" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL IMPORT SIMRS ==================== -->
   <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
@@ -3195,16 +3239,16 @@
      * 12. NATIVE OFFLINE .XLSX READER & IMPORT ENGINE
      * ========================================================================= */
     const COLUMN_DEFS = [
-      { key: 'tglMasuk', label: 'Tgl Masuk Penunjang', pats: ['tglmasukpenunjang', 'tgl masuk', 'tanggal masuk', 'tgl_masuk'] },
+      { key: 'tglMasuk', label: 'Tgl Masuk Penunjang', pats: ['tglmasukpenunjang', 'tgl masuk', 'tanggal masuk', 'tgl_masuk', 'tgl daftar', 'tanggal daftar', 'tgl pelayanan', 'tgl tindakan', 'tgl order', 'tanggal', 'tgl'] },
       { key: 'pendaftaranId', label: 'ID Pendaftaran', pats: ['pendaftaran id', 'pendaftaran_id', 'pendaftaranid'] },
       { key: 'noPendaftaran', label: 'No. Pendaftaran', pats: ['no pendaftaran', 'nopendaftaran', 'no_pendaftaran', 'no reg'] },
-      { key: 'pasienId', label: 'Pasien ID / No. RM', pats: ['pasien id', 'pasien_id', 'no rm', 'norm', 'no. rm'] },
+      { key: 'pasienId', label: 'Pasien ID / No. RM', pats: ['pasien id', 'pasien_id', 'no rm', 'norm', 'no. rm', 'rekam medis', 'no rekam medis', 'nama pasien', 'pasien'] },
       { key: 'tglLahir', label: 'Tanggal Lahir', pats: ['tanggal lahir', 'tgl lahir', 'tgllahir', 'tgl_lahir'] },
       { key: 'dokterRad', label: 'Dokter Radiologi', pats: ['dokter', 'dokter rad', 'dokter pembaca', 'radiolog'] },
       { key: 'namaKelompok', label: 'Nama Kelompok', pats: ['nama kelompok', 'namakelompok', 'kelompok'] },
       { key: 'jenisPemeriksaan', label: 'Jenis Pemeriksaan', pats: ['jenis pemeriksaan', 'jenispemeriksaan', 'modalitas'] },
       { key: 'tindakanId', label: 'ID Tindakan', pats: ['daftartindakan id', 'tindakan id', 'kode tindakan', 'tindakan_id'] },
-      { key: 'tindakanNama', label: 'Nama Tindakan', pats: ['daftartindakan nama', 'tindakan nama', 'nama tindakan', 'pemeriksaan'] },
+      { key: 'tindakanNama', label: 'Nama Tindakan', pats: ['daftartindakan nama', 'tindakan nama', 'nama tindakan', 'nama pemeriksaan', 'pemeriksaan', 'tindakan', 'layanan'] },
       { key: 'tarifSatuan', label: 'Tarif Satuan', pats: ['tarif satuan', 'tarifsatuan'] },
       { key: 'tarifTindakan', label: 'Tarif Tindakan', pats: ['tarif tindakan', 'tariftindakan', 'tarif', 'biaya', 'total'] },
       { key: 'kelasPelayanan', label: 'Kelas Pelayanan', pats: ['kelas pelayanan', 'kelaspelayanan', 'kelas'] },
@@ -3212,7 +3256,7 @@
       { key: 'statusContras', label: 'Status Contras', pats: ['status contras', 'status kontras', 'contras', 'kontras'] },
       { key: 'tglPeriksa', label: 'Tgl Periksa', pats: ['tgl periksa', 'tglperiksa', 'tanggal periksa'] },
       { key: 'tglVerifikasi', label: 'Tgl Verifikasi', pats: ['tgl verifikasi', 'tglverifikasi', 'tanggal verifikasi', 'verifikasi'] },
-      { key: 'carabayar', label: 'Cara Bayar', pats: ['carabayar', 'cara bayar', 'jenis bayar'] },
+      { key: 'carabayar', label: 'Cara Bayar', pats: ['carabayar', 'cara bayar', 'jenis bayar', 'pembayaran', 'jaminan', 'jenis pasien'] },
       { key: 'penjaminNama', label: 'Penjamin Nama', pats: ['penjamin nama', 'penjaminnama', 'penjamin', 'asuransi'] },
       { key: 'ruanganAsal', label: 'Ruangan Asal', pats: ['ruangan asal', 'ruanganasal', 'ruangan', 'unit asal', 'poli'] },
       { key: 'statusPeriksa', label: 'Status Periksa', pats: ['status periksa', 'statusperiksa', 'status'] }
@@ -3685,9 +3729,208 @@
       return true;
     };
 
+    let lastScannedDriveFiles = [];
+    let lastDriveDiagLines = [];
+
+    const openDriveModal = () => {
+      const m = $('driveSyncModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    };
+    const closeDriveModal = () => {
+      const m = $('driveSyncModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+    const resetDriveDiag = (subMsg) => {
+      lastDriveDiagLines = [];
+      if ($('driveModalSub') && subMsg) $('driveModalSub').textContent = subMsg;
+      if ($('driveDiagLog')) $('driveDiagLog').textContent = '';
+      const al = $('driveModalAlert');
+      if (al) { al.classList.add('hidden'); al.innerHTML = ''; }
+    };
+    const appendDriveDiag = (msg) => {
+      const ts = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      lastDriveDiagLines.push(`[${ts}] ${msg}`);
+      const el = $('driveDiagLog');
+      if (el) {
+        el.textContent = lastDriveDiagLines.join('\n');
+        el.scrollTop = el.scrollHeight;
+      }
+    };
+    const setDriveAlert = (htmlMsg, type = 'warn') => {
+      const al = $('driveModalAlert');
+      if (!al) return;
+      const cls = type === 'error'
+        ? 'bg-rose-50 border-rose-300 text-rose-900'
+        : (type === 'ok' ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-950');
+      al.className = `rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${cls}`;
+      al.innerHTML = htmlMsg;
+    };
+    const copyDriveDiag = async () => {
+      const txt = lastDriveDiagLines.join('\n') || 'Belum ada log diagnostik.';
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast('Log diagnostik Drive disalin ke clipboard ✓');
+      } catch {
+        toast('Gagal menyalin otomatis — blok teks di kotak hitam lalu Ctrl+C.', 'warn');
+      }
+    };
+    const fmtDriveSize = (b) => {
+      const n = Number(b || 0);
+      if (!n) return 'Google Sheet';
+      if (n < 1024) return n + ' B';
+      if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+      return (n / 1048576).toFixed(2) + ' MB';
+    };
+    const renderDriveFilesList = (files, folderUrl) => {
+      lastScannedDriveFiles = Array.isArray(files) ? files : [];
+      const wrap = $('driveFilesWrap');
+      const listEl = $('driveFilesList');
+      const headEl = $('driveFilesHeading');
+      const btnSel = $('btnImportSelectedDrive');
+      const linkEl = $('driveOpenFolderLink');
+      if (linkEl && folderUrl) {
+        linkEl.href = folderUrl;
+        linkEl.classList.remove('hidden');
+      }
+      if (!wrap || !listEl) return;
+      if (!lastScannedDriveFiles.length) {
+        wrap.classList.add('hidden');
+        if (btnSel) btnSel.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      if (btnSel) btnSel.classList.remove('hidden');
+      const curSources = state.simrsSources || {};
+      const inApp = lastScannedDriveFiles.filter((f) => f.inAppFolder).length;
+      if (headEl) headEl.textContent = `Ditemukan ${lastScannedDriveFiles.length} file Excel/CSV/Sheets (${inApp} di folder SIRadSINJAI, ${lastScannedDriveFiles.length - inApp} di folder Drive lain)`;
+      listEl.innerHTML = lastScannedDriveFiles.map((df, idx) => {
+        const sKey = 'drive:' + df.driveId;
+        const loaded = curSources[sKey] && curSources[sKey].rows?.length;
+        const autoChk = Boolean(df.inAppFolder || /202[4-7]|simrs|rekap|rad/i.test(df.name || ''));
+        return `<label class="flex items-center justify-between gap-2.5 px-3 py-2 bg-white hover:bg-sky-50/50 cursor-pointer text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" class="drv-file-chk rounded border-slate-300 text-emerald-600" data-idx="${idx}" ${autoChk ? 'checked' : ''} />
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${esc(df.name)}</div>
+              <div class="text-[10.5px] text-slate-500 flex flex-wrap items-center gap-1.5">
+                <span class="px-1.5 py-0.2 rounded ${df.inAppFolder ? 'bg-sky-100 text-sky-800 font-bold' : 'bg-slate-100 text-slate-600'}">${esc(df.folder || 'Drive')}</span>
+                <span>${fmtDriveSize(df.size)}</span>
+                ${loaded ? `<span class="text-emerald-700 font-bold">✓ ${fmtNum(curSources[sKey].rows.length)} baris dimuat</span>` : ''}
+              </div>
+            </div>
+          </div>
+          ${df.driveLink ? `<a href="${esc(df.driveLink)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[10.5px] font-semibold text-sky-700 hover:underline shrink-0">Buka ↗</a>` : ''}
+        </label>`;
+      }).join('');
+    };
+
+    const inspectFailedFileHeaders = async (dl, df) => {
+      try {
+        if (dl.format === 'matrix' && dl.sheets) {
+          const sn = (dl.sheetNames || Object.keys(dl.sheets))[0];
+          const mat = dl.sheets[sn] || [];
+          const hIdx = detectHeaderRow(mat);
+          return `Sheet "${sn}" baris ${hIdx + 1}: [${(mat[hIdx] || []).filter((x) => safeStr(x)).slice(0, 8).join(', ')}]`;
+        }
+        if (dl.format === 'base64' && dl.base64 && typeof XLSX !== 'undefined') {
+          const wb = XLSX.read(base64ToArrayBuffer(dl.base64), { type: 'array', cellDates: false });
+          const sn = wb.SheetNames[0];
+          const mat = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' });
+          const hIdx = detectHeaderRow(mat);
+          return `Sheet "${sn}" baris ${hIdx + 1}: [${(mat[hIdx] || []).filter((x) => safeStr(x)).slice(0, 8).join(', ')}]`;
+        }
+      } catch {}
+      return 'header tidak terbaca';
+    };
+
+    const downloadAndIngestDriveFiles = async (filesToLoad, currentSources, showLog) => {
+      let addedCount = 0;
+      let addedRows = 0;
+      const errors = [];
+      let gasV2Required = false;
+      for (const df of filesToLoad) {
+        const sKey = 'drive:' + df.driveId;
+        const existing = currentSources[sKey];
+        if (existing && existing.updatedAt === df.updatedAt && existing.rows?.length) {
+          if (showLog) appendDriveDiag(`↺ Lewati (sudah mutakhir): ${df.name} (${fmtNum(existing.rows.length)} baris)`);
+          continue;
+        }
+        if (showLog) appendDriveDiag(`⬇ Mengunduh ${df.name} (${fmtDriveSize(df.size)})...`);
+        try {
+          const dl = await window.SiradSync.downloadDriveFile(df.driveId);
+          let rows = [];
+          if (dl.format === 'matrix' && dl.sheets) {
+            (dl.sheetNames || Object.keys(dl.sheets)).forEach((sn) => {
+              const r = parseMatrixIntoSimrsRows(dl.sheets[sn]);
+              if (r.length) rows = rows.concat(r);
+            });
+          } else if (dl.format === 'base64' && dl.base64) {
+            rows = await parseArrayBufferToSimrsRows(dl.fileName || df.name, base64ToArrayBuffer(dl.base64));
+          }
+          if (rows.length) {
+            currentSources[sKey] = { key: sKey, name: df.name, origin: 'Google Drive', updatedAt: df.updatedAt || new Date().toISOString(), rows };
+            addedCount++;
+            addedRows += rows.length;
+            if (showLog) appendDriveDiag(`✓ Berhasil: ${df.name} → ${fmtNum(rows.length)} baris SIMRS`);
+          } else {
+            const hInfo = await inspectFailedFileHeaders(dl, df);
+            const msg = `${df.name}: kolom SIMRS tidak cocok (${hInfo})`;
+            errors.push(msg);
+            if (showLog) appendDriveDiag(`⚠️ ${msg}`);
+          }
+        } catch (fErr) {
+          if (fErr && fErr.code === 'NEEDS_GAS_V2') {
+            gasV2Required = true;
+            if (showLog) appendDriveDiag(`❌ ${fErr.message}`);
+            break;
+          }
+          const msg = `${df.name}: ${fErr?.message || fErr}`;
+          errors.push(msg);
+          if (showLog) appendDriveDiag(`❌ ${msg}`);
+        }
+      }
+      return { addedCount, addedRows, errors, gasV2Required };
+    };
+
+    const importSelectedDriveFiles = async () => {
+      const checks = [...document.querySelectorAll('.drv-file-chk:checked')];
+      const chosen = checks.map((c) => lastScannedDriveFiles[Number(c.dataset.idx)]).filter(Boolean);
+      if (!chosen.length) {
+        setDriveAlert('Pilih minimal 1 file Excel/CSV/Google Sheet terlebih dahulu.', 'warn');
+        return;
+      }
+      const btn = $('btnImportSelectedDrive');
+      if (btn) btn.disabled = true;
+      try {
+        appendDriveDiag(`Memuat ${chosen.length} file pilihan dari Google Drive...`);
+        const currentSources = { ...(state.simrsSources || {}) };
+        // Force re-download if user explicitly selected files
+        const res = await downloadAndIngestDriveFiles(chosen, currentSources, true);
+        if (res.addedCount > 0) {
+          await saveSimrsSourcesToIdb(currentSources);
+          rebuildFromSources(currentSources, true);
+          scheduleCloudBridgePush(`Sync Drive (${res.addedCount} file)`);
+          renderDriveFilesList(lastScannedDriveFiles);
+          setDriveAlert(`<b>Berhasil!</b> ${res.addedCount} file (${fmtNum(res.addedRows)} baris) sudah tersimpan permanen di sistem dan disinkronkan ke Beranda &amp; Google Sheets ✓`, 'ok');
+          toast(`Berhasil memuat ${res.addedCount} file (${fmtNum(res.addedRows)} baris) dari Drive ✓`);
+        } else if (res.errors.length) {
+          setDriveAlert(`<b>Sebagian/semua file gagal dibaca:</b><br/>${esc(res.errors[0])}`, 'error');
+        } else {
+          scheduleCloudBridgePush('Sync Bridge Beranda');
+          setDriveAlert('Semua file terpilih sudah berada di sistem dan sudah mutakhir ✓', 'ok');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
     const syncDriveData = async (notify = false) => {
       const btn = $('btnSyncDriveM1');
       if (btn) btn.classList.add('opacity-70');
+      if (notify) {
+        openDriveModal();
+        resetDriveDiag('Menghubungi Google Apps Script & memindai folder Drive...');
+      }
       const currentSources = { ...(state.simrsSources || {}) };
       let addedCount = 0;
       let addedRows = 0;
@@ -3698,7 +3941,8 @@
       try {
         // 1. Auto-ingest Excel/CSV files from Local Admin Drive Vault (IndexedDB siradsinjai_admin_vault_db)
         const vaultList = loadObj('radrekap_admin_drive_files_v1', []);
-        if (Array.isArray(vaultList)) {
+        if (Array.isArray(vaultList) && vaultList.length) {
+          if (notify) appendDriveDiag(`Memeriksa Vault Lokal Admin (${vaultList.length} entri)...`);
           for (const f of vaultList) {
             if (!f || !isDataExt(f.name)) continue;
             const sKey = 'vault:' + (f.driveId || f.id || f.name);
@@ -3713,82 +3957,96 @@
                     currentSources[sKey] = { key: sKey, name: f.name, origin: 'Admin Vault', updatedAt: f.createdAt || new Date().toISOString(), rows };
                     addedCount++;
                     addedRows += rows.length;
+                    if (notify) appendDriveDiag(`✓ Vault Lokal: ${f.name} → ${fmtNum(rows.length)} baris`);
                   }
                 }
               } catch (vErr) {
                 errors.push(`${f.name}: ${vErr?.message || vErr}`);
+                if (notify) appendDriveDiag(`❌ Vault ${f.name}: ${vErr?.message || vErr}`);
               }
             }
           }
         }
 
         // 2. Auto-ingest 2024/2025/2026 files directly from Google Drive via Apps Script (SiradSync)
-        if (window.SiradSync && typeof window.SiradSync.isConfigured === 'function' && window.SiradSync.isConfigured() && typeof window.SiradSync.listDriveRekap === 'function') {
+        const hasSync = Boolean(window.SiradSync && typeof window.SiradSync.isConfigured === 'function' && window.SiradSync.isConfigured());
+        if (hasSync) {
+          const cfg = window.SiradSync.getConfig();
+          if (notify) appendDriveDiag(`URL Apps Script: ${(cfg.webAppUrl || '').slice(0, 62)}...`);
           try {
-            if (notify) toast('Memindai folder Google Drive SIRadSINJAI...');
-            const driveFiles = await window.SiradSync.listDriveRekap();
-            for (const df of driveFiles) {
-              const sKey = 'drive:' + df.driveId;
-              const existing = currentSources[sKey];
-              if (existing && existing.updatedAt === df.updatedAt && existing.rows?.length) continue;
-              try {
-                const dl = await window.SiradSync.downloadDriveFile(df.driveId);
-                let rows = [];
-                if (dl.format === 'matrix' && dl.sheets) {
-                  (dl.sheetNames || Object.keys(dl.sheets)).forEach((sn) => {
-                    const r = parseMatrixIntoSimrsRows(dl.sheets[sn]);
-                    if (r.length) rows = rows.concat(r);
-                  });
-                } else if (dl.format === 'base64' && dl.base64) {
-                  rows = await parseArrayBufferToSimrsRows(dl.fileName || df.name, base64ToArrayBuffer(dl.base64));
-                }
-                if (rows.length) {
-                  currentSources[sKey] = { key: sKey, name: df.name, origin: 'Google Drive', updatedAt: df.updatedAt || new Date().toISOString(), rows };
-                  addedCount++;
-                  addedRows += rows.length;
-                } else {
-                  errors.push(`${df.name} (kolom SIMRS tidak terdeteksi)`);
-                }
-              } catch (fErr) {
-                if (fErr && fErr.code === 'NEEDS_GAS_V2') {
-                  gasV2Required = true;
-                  break;
-                }
-                errors.push(`${df.name}: ${fErr?.message || fErr}`);
-              }
+            if (notify) appendDriveDiag('Memindai folder SIRadSINJAI_RSUD_Sinjai & Google Drive...');
+            const det = typeof window.SiradSync.listDriveRekapDetailed === 'function'
+              ? await window.SiradSync.listDriveRekapDetailed()
+              : { files: await window.SiradSync.listDriveRekap(), inAppCount: 0, otherDriveCount: 0, version: '2.1', driveFolderUrl: cfg.driveFolderUrl || '' };
+            const driveFiles = det.files || [];
+            if (notify) {
+              appendDriveDiag(`✓ Apps Script v${det.version || '2.2'} merespons — ditemukan ${driveFiles.length} file (${det.inAppCount} di folder SIRadSINJAI, ${det.otherDriveCount} di folder Drive lain).`);
+              renderDriveFilesList(driveFiles, det.driveFolderUrl);
+            }
+            // Otomatis unduh file yang berada di folder SIRadSINJAI (atau jika semua file di Drive cocok pola tahun/SIMRS)
+            const autoTargets = driveFiles.filter((df) => df.inAppFolder !== false);
+            if (autoTargets.length > 0) {
+              const r = await downloadAndIngestDriveFiles(autoTargets, currentSources, notify);
+              addedCount += r.addedCount;
+              addedRows += r.addedRows;
+              errors.push(...r.errors);
+              if (r.gasV2Required) gasV2Required = true;
+            } else if (notify && driveFiles.length > 0) {
+              setDriveAlert(`<b>File Excel ditemukan di luar folder <code>SIRadSINJAI_RSUD_Sinjai</code>!</b><br/>Centang file 2024/2025/2026 Anda pada daftar di atas, lalu klik tombol hijau <b>📥 Muat File Terpilih</b>.`, 'warn');
+            } else if (notify && driveFiles.length === 0) {
+              setDriveAlert(`<b>Folder Google Drive masih kosong dari file Excel/CSV/Google Sheets.</b><br/>Pastikan file Excel 2024/2025/2026 sudah diunggah ke folder <b>SIRadSINJAI_RSUD_Sinjai / 01_Rekapitulasi_SIMRS</b> di akun Google Drive yang sama dengan Apps Script Anda.`, 'warn');
             }
           } catch (driveErr) {
+            const errMsg = driveErr?.message || String(driveErr);
+            if (notify) appendDriveDiag(`❌ Gagal memindai Drive: ${errMsg}`);
             if (driveErr && driveErr.code === 'NEEDS_GAS_V2') {
               gasV2Required = true;
-              toast(driveErr.message, 'warn');
+              toast('Apps Script masih versi lama (v1) — perbarui ke Code.gs v2.2!', 'warn');
+              if (notify) {
+                setDriveAlert(`<b>Apps Script Anda di <code>script.google.com</code> masih versi lama (v1)!</b><br/>1) Klik tombol <b>⚙️ Admin / Code.gs v2.2</b> di bawah → salin kode terbaru.<br/>2) Tempel di <code>script.google.com</code> → Simpan → klik <b>Terapkan → Kelola deployment → ikon Edit (pensil) → Versi: Versi baru → Terapkan</b>.<br/>3) Kembali ke sini lalu klik <b>↻ Pindai Ulang</b>.`, 'error');
+              }
             } else if (notify) {
-              toast(`Sync Drive: ${driveErr?.message || driveErr}`, 'warn');
+              const isNet = /failed to fetch|networkerror|load failed/i.test(errMsg);
+              setDriveAlert(
+                isNet
+                  ? `<b>Koneksi ke Google Apps Script diblokir / gagal (${esc(errMsg)}).</b><br/>Periksa: (1) Koneksi internet aktif, (2) Di <code>script.google.com</code> → Kelola deployment → "Yang memiliki akses" wajib <b>Siapa saja (Anyone)</b>, (3) Matikan AdBlock/Tracking Protection jika memblokir <code>script.google.com</code>.`
+                  : `<b>Gagal memindai Google Drive:</b> ${esc(errMsg)}`,
+                'error'
+              );
+              toast(`Sync Drive: ${errMsg}`, 'warn');
             }
           }
         } else if (notify) {
-          toast('Google Drive Apps Script belum dikonfigurasi. Atur di Modul Admin → Tab Sync Multi-PC.', 'warn');
+          appendDriveDiag('❌ URL Web App Google Apps Script belum diatur di browser ini.');
+          setDriveAlert('<b>Google Apps Script belum terhubung.</b> Buka <b>Modul Admin → Tab Sync Multi-PC</b> untuk menempel URL Web App <code>/exec</code> Anda.', 'error');
+          toast('Google Drive Apps Script belum dikonfigurasi.', 'warn');
         }
 
         if (addedCount > 0) {
           await saveSimrsSourcesToIdb(currentSources);
           rebuildFromSources(currentSources, true);
           scheduleCloudBridgePush(`Sync Drive (${addedCount} file)`);
+          if (notify) {
+            renderDriveFilesList(lastScannedDriveFiles);
+            setDriveAlert(`<b>Sinkronisasi Berhasil!</b> ${addedCount} file baru (${fmtNum(addedRows)} baris) berhasil dimuat permanen dan disinkronkan ke Beranda &amp; Google Sheets ✓`, 'ok');
+          }
           toast(`Otomatis memuat ${addedCount} file baru (${fmtNum(addedRows)} baris) dari Drive/Vault ✓`);
         } else if (gasV2Required) {
-          if (notify) toast('Update Code.gs v2.1 di script.google.com (Kelola deployment → Versi baru) agar file Excel di Drive bisa ditarik otomatis.', 'warn');
-        } else if (errors.length && notify) {
-          toast(`Sebagian file gagal dibaca: ${errors[0]}`, 'warn');
-        } else if (notify) {
-          const totFiles = Object.keys(currentSources).length;
-          if (totFiles > 0) {
-            scheduleCloudBridgePush('Sync Bridge Beranda');
-            toast(`Data sudah mutakhir (${totFiles} file tersinkron ke Beranda & Cloud ✓).`);
-          } else {
-            toast('Belum ditemukan file Excel/CSV SIMRS di folder Drive SIRadSINJAI_RSUD_Sinjai.', 'warn');
+          if (notify && !$('driveModalAlert')?.innerHTML) {
+            setDriveAlert('Update <b>Code.gs v2.2</b> di <code>script.google.com</code> (Kelola deployment → Versi baru) agar file Excel Drive bisa dipindai otomatis.', 'error');
           }
+        } else if (errors.length && notify) {
+          setDriveAlert(`<b>Sebagian file gagal dibaca:</b><br/>${esc(errors[0])}<br/><span class="text-[11px] opacity-80">Lihat detail header kolom di Log Diagnostik di bawah.</span>`, 'error');
+          toast(`Sebagian file gagal dibaca: ${errors[0]}`, 'warn');
+        } else if (notify && Object.keys(currentSources).length > 0 && !$('driveModalAlert')?.innerHTML) {
+          const totFiles = Object.keys(currentSources).length;
+          scheduleCloudBridgePush('Sync Bridge Beranda');
+          setDriveAlert(`<b>Data sudah mutakhir ✓</b> (${totFiles} file tersimpan di sistem &amp; disinkronkan ke Beranda).`, 'ok');
+          toast(`Data sudah mutakhir (${totFiles} file tersinkron ✓).`);
         }
       } finally {
         if (btn) btn.classList.remove('opacity-70');
+        if (notify && $('driveModalSub')) $('driveModalSub').textContent = 'Pemindaian selesai — periksa daftar file atau log diagnostik di bawah.';
       }
       return addedCount;
     };
@@ -4467,6 +4725,9 @@
       setDocEvalPenjMode,
       loadSample: (notify) => loadSample(Boolean(notify)),
       syncDriveData,
+      closeDriveModal,
+      importSelectedDriveFiles,
+      copyDriveDiag,
       clearSavedSimrs,
       openImport,
       closeImport,

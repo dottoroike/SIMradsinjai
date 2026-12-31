@@ -215,7 +215,7 @@
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="RadHub.open('m1','mod=modul1&autosync=1')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-sm transition cursor-pointer">☁️ Tarik Data Drive</button>
-        <button type="button" onclick="RadHub.open('admin','tab=sync')" class="superadmin-only px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 text-[11px] font-bold transition cursor-pointer">⚙️ Update Code.gs v2.1</button>
+        <button type="button" onclick="RadHub.open('admin','tab=sync')" class="superadmin-only px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 text-[11px] font-bold transition cursor-pointer">⚙️ Update Code.gs v2.2</button>
       </div>
     </div>
 
@@ -1530,7 +1530,7 @@
       box.classList.remove('hidden');
       if (needsV2) {
         if (titleEl) titleEl.textContent = 'Google Apps Script Anda masih versi lama (v1) — belum bisa tarik file Excel Drive otomatis';
-        if (descEl) descEl.innerHTML = 'Buka <b>Admin → Sync Multi-PC</b>, salin <b>Code.gs v2.1</b>, tempel di <code>script.google.com</code> → <b>Terapkan → Kelola deployment → Edit → Versi baru</b>, lalu klik <b>Tarik Data Drive</b>.';
+        if (descEl) descEl.innerHTML = 'Buka <b>Admin → Sync Multi-PC</b>, salin <b>Code.gs v2.2</b>, tempel di <code>script.google.com</code> → <b>Terapkan → Kelola deployment → Edit → Versi baru</b>, lalu klik <b>Tarik Data Drive</b>.';
       } else {
         if (titleEl) titleEl.textContent = 'Beranda masih menampilkan data contoh (Simulasi OKT26)';
         if (descEl) descEl.innerHTML = 'Klik <b>☁️ Tarik Data Drive</b> untuk mengunduh &amp; menghitung otomatis file Excel 2024–2026 dari folder Google Drive Anda.';
@@ -1545,7 +1545,7 @@
       if (cfgSync.webAppUrl) {
         const needsV2 = cfgSync.supportsRekapSync === false;
         dot.className = 'w-2 h-2 rounded-full ' + (needsV2 ? 'bg-amber-500 animate-pulse' : (cfgSync.lastSyncAt ? 'bg-emerald-500' : 'bg-sky-500 animate-pulse'));
-        lbl.textContent = needsV2 ? 'Update GAS v2.1' : (cfgSync.lastSyncAt ? 'Tersinkron ✓' : 'Sync Siap');
+        lbl.textContent = needsV2 ? 'Update GAS v2.2' : (cfgSync.lastSyncAt ? 'Tersinkron ✓' : 'Sync Siap');
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-slate-400';
         lbl.textContent = 'Cloud Sync';

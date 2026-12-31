@@ -328,18 +328,18 @@
   }
 
   function makeGasV2Error() {
-    const err = new Error('Apps Script Anda masih versi lama (v1) — belum mendukung tarik otomatis file Excel dari Drive. Buka Admin → Tab Sync Multi-PC, salin Code.gs v2.1, lalu di script.google.com klik Terapkan → Kelola deployment → Edit → Versi baru.');
+    const err = new Error('Apps Script di script.google.com masih versi lama (v1) — belum mendukung pindai & tarik file Excel Drive. Buka Admin → Sync Multi-PC, salin Code.gs v2.2, lalu di script.google.com klik Terapkan → Kelola deployment → Edit (pensil) → Versi: Versi baru → Terapkan.');
     err.code = 'NEEDS_GAS_V2';
     saveConfig({ supportsRekapSync: false, gasVersion: '1.0' });
     return err;
   }
 
-  async function listDriveRekap() {
+  async function listDriveRekapDetailed() {
     const cfg = getConfig();
     const url = validateGasUrl(cfg.webAppUrl);
     const qs = new URLSearchParams({ action: 'listRekap', secret: cfg.secret || '' });
     const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}${qs}`, { method: 'GET', redirect: 'follow' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' dari Google Apps Script');
     const data = await safeParseJson(res);
     if (!data.ok) {
       if (/tidak dikenal.*listRekap|unknown.*listRekap/i.test(String(data.error || ''))) {
@@ -347,8 +347,24 @@
       }
       throw new Error(data.error || 'Gagal membaca daftar file Rekap di Drive');
     }
-    saveConfig({ supportsRekapSync: true, gasVersion: data.version || '2.1' });
-    return Array.isArray(data.files) ? data.files : [];
+    saveConfig({
+      supportsRekapSync: true,
+      gasVersion: data.version || '2.2',
+      driveFolderUrl: data.driveFolderUrl || cfg.driveFolderUrl
+    });
+    return {
+      version: data.version || '2.2',
+      rootFolderName: data.rootFolderName || 'SIRadSINJAI_RSUD_Sinjai',
+      driveFolderUrl: data.driveFolderUrl || cfg.driveFolderUrl || '',
+      inAppCount: Number(data.inAppCount ?? (Array.isArray(data.files) ? data.files.length : 0)),
+      otherDriveCount: Number(data.otherDriveCount || 0),
+      files: Array.isArray(data.files) ? data.files : []
+    };
+  }
+
+  async function listDriveRekap() {
+    const det = await listDriveRekapDetailed();
+    return det.files;
   }
 
   async function downloadDriveFile(fileId) {
@@ -387,6 +403,7 @@
     pullAll,
     uploadToDrive,
     listDriveRekap,
+    listDriveRekapDetailed,
     downloadDriveFile,
     getAuditLog
   };
