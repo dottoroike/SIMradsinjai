@@ -682,7 +682,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
           <div>
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">1. Kategori Data (Sumbu X)</label>
-            <select id="repDimension" onchange="RadApp.renderReport()" class="w-full px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-slate-50/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30"></select>
+            <select id="repDimension" onchange="RadApp.onRepDimChange()" class="w-full px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-slate-50/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30"></select>
           </div>
           <div>
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">2. Nilai / Metrik (Sumbu Y)</label>
@@ -702,7 +702,7 @@
               <select id="repSort" onchange="RadApp.renderReport()" class="w-full px-2 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-slate-50/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30">
                 <option value="desc">Tertinggi</option>
                 <option value="asc">Terendah</option>
-                <option value="label">Nama / Urut</option>
+                <option value="label">Kronologis / Urut</option>
               </select>
             </div>
             <div>
@@ -1228,9 +1228,20 @@
         stf_12: 'T4', stf_13: 'T4',
         stf_14: 'T5', stf_15: 'T5', stf_16: 'T5'
       },
-      // Konfigurasi Modul 2: Pelaporan Dinamis
+      // Konfigurasi Modul 2: Pelaporan Dinamis (Lengkap dengan Analisis Waktu Multi-Skala)
       REP_DIMENSIONS: [
         { id: 'modality', label: 'Modalitas (X-Ray, USG, CT-Scan, dll.)' },
+        { id: 'tahun', label: '⏱️ Waktu: Per Tahun (Tren Tahunan)' },
+        { id: 'semester', label: '⏱️ Waktu: Per Semester (S1 / S2)' },
+        { id: 'triwulan', label: '⏱️ Waktu: Per Triwulan / Kuartal (TW1–TW4)' },
+        { id: 'bulan', label: '⏱️ Waktu: Per Bulan (Kronologis Bulan & Tahun)' },
+        { id: 'bulanNama', label: '⏱️ Waktu: Per Nama Bulan (Jan–Des · Bandingkan Tahun)' },
+        { id: 'minggu', label: '⏱️ Waktu: Per Minggu (Tren Mingguan)' },
+        { id: 'tanggal', label: '⏱️ Waktu: Per Hari / Tanggal (Tren Harian)' },
+        { id: 'hari', label: '⏱️ Waktu: Per Hari dalam Seminggu (Senin–Minggu)' },
+        { id: 'jenisHari', label: '⏱️ Waktu: Hari Kerja vs Akhir Pekan' },
+        { id: 'shift', label: '⏱️ Waktu: Per Shift (Pagi / Siang / Malam)' },
+        { id: 'jam', label: '⏱️ Waktu: Per Jam (00:00–23:00)' },
         { id: 'carabayar', label: 'Cara Bayar (5 Kategori Resmi)' },
         { id: 'penjamin', label: 'Sub-Penjamin (Detail SIMRS)' },
         { id: 'instalasi', label: 'Pintu Masuk (IGD / RJ / RI)' },
@@ -1240,9 +1251,6 @@
         { id: 'dokterPengirim', label: 'Dokter Pengirim (DPJP)' },
         { id: 'tindakan', label: 'Nama Tindakan Pemeriksaan' },
         { id: 'kontras', label: 'Status Kontras' },
-        { id: 'shift', label: 'Shift Pelayanan (Pagi/Siang/Malam)' },
-        { id: 'tanggal', label: 'Tren Harian (Tanggal)' },
-        { id: 'jam', label: 'Jam Pelayanan (00:00–23:00)' },
         { id: 'usia', label: 'Kelompok Usia Pasien' }
       ],
       REP_METRICS: [
@@ -1258,11 +1266,15 @@
       ],
       REP_BREAKDOWNS: [
         { id: 'NONE', label: 'Tanpa Pecahan (1 Seri)' },
+        { id: 'tahun', label: '⏱️ Pecah per Tahun (Bandingkan Antar Tahun)' },
+        { id: 'triwulan', label: '⏱️ Pecah per Triwulan (TW1–TW4)' },
+        { id: 'bulan', label: '⏱️ Pecah per Bulan' },
+        { id: 'hari', label: '⏱️ Pecah per Hari (Senin–Minggu)' },
+        { id: 'shift', label: '⏱️ Pecah per Shift' },
         { id: 'carabayar', label: 'Pecah per Cara Bayar' },
         { id: 'modality', label: 'Pecah per Modalitas' },
         { id: 'instalasi', label: 'Pecah per Pintu Masuk' },
         { id: 'kontras', label: 'Pecah per Status Kontras' },
-        { id: 'shift', label: 'Pecah per Shift' },
         { id: 'dokterRad', label: 'Pecah per Dokter Radiologi' }
       ],
       REP_CHARTS: [
@@ -1278,6 +1290,13 @@
       ],
       REP_PRESETS: [
         { id: 'custom', label: '— Pilih Template Cepat —' },
+        { id: 'yoy_year', label: '📅 Tren Per Tahun (Bar)', dim: 'tahun', met: 'count', brk: 'NONE', cht: 'bar', sort: 'label', lim: 'ALL' },
+        { id: 'yoy_month_compare', label: '📈 Perbandingan Bulanan Antar Tahun (Line)', dim: 'bulanNama', met: 'count', brk: 'tahun', cht: 'line', sort: 'label', lim: 'ALL' },
+        { id: 'monthly_trend', label: '📊 Tren Per Bulan Kronologis (Area)', dim: 'bulan', met: 'count', brk: 'NONE', cht: 'area', sort: 'label', lim: 'ALL' },
+        { id: 'monthly_billing', label: '💰 Billing Per Bulan × Modalitas (Stacked)', dim: 'bulan', met: 'billing', brk: 'modality', cht: 'stacked', sort: 'label', lim: 'ALL' },
+        { id: 'quarterly_mod', label: '🗓️ Tren Per Triwulan × Modalitas (Stacked)', dim: 'triwulan', met: 'count', brk: 'modality', cht: 'stacked', sort: 'label', lim: 'ALL' },
+        { id: 'weekly_trend', label: '📆 Tren Per Minggu (Line)', dim: 'minggu', met: 'count', brk: 'NONE', cht: 'line', sort: 'label', lim: 'ALL' },
+        { id: 'weekday_inst', label: '📌 Pola Hari Senin–Minggu × Pintu Masuk', dim: 'hari', met: 'count', brk: 'instalasi', cht: 'stacked', sort: 'label', lim: 'ALL' },
         { id: 'mod_cb', label: 'Modalitas × Cara Bayar (Stacked)', dim: 'modality', met: 'count', brk: 'carabayar', cht: 'stacked', sort: 'desc', lim: 'ALL' },
         { id: 'mod_bill', label: 'Total Billing per Modalitas (Donat)', dim: 'modality', met: 'billing', brk: 'NONE', cht: 'doughnut', sort: 'desc', lim: 'ALL' },
         { id: 'cb_bill', label: 'Total Billing per Cara Bayar (Bar)', dim: 'carabayar', met: 'billing', brk: 'NONE', cht: 'bar', sort: 'desc', lim: 'ALL' },
@@ -2840,8 +2859,14 @@
     };
 
     /* =========================================================================
-     * 8. MODUL 2: PELAPORAN & GRAFIK DINAMIS
+     * 8. MODUL 2: PELAPORAN & GRAFIK DINAMIS (TERMASUK ANALISIS WAKTU LENGKAP)
      * ========================================================================= */
+    const TIME_DIMS = new Set(['tahun', 'semester', 'triwulan', 'bulan', 'bulanNama', 'minggu', 'tanggal', 'hari', 'jenisHari', 'shift', 'jam']);
+    const GROWTH_DIMS = new Set(['tahun', 'semester', 'triwulan', 'bulan', 'minggu', 'tanggal']);
+    const MONTHS_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const MONTHS_FULL_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const DAYS_ID = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
     const initReportDropdowns = () => {
       const fill = (id, arr) => { const el = $(id); if (el) el.innerHTML = arr.map((x) => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join(''); };
       fill('repPreset', CONFIG.REP_PRESETS);
@@ -2851,9 +2876,58 @@
       fill('repChartType', CONFIG.REP_CHARTS);
     };
 
+    const parseDateParts = (dateKey) => {
+      const p = String(dateKey || '').split('-').map(Number);
+      if (p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+      return { y: p[0], m: p[1], d: p[2], dt: new Date(p[0], p[1] - 1, p[2]) };
+    };
+
+    const getIsoWeekKey = (dateKey) => {
+      const dp = parseDateParts(dateKey);
+      if (!dp) return '';
+      const d = new Date(Date.UTC(dp.y, dp.m - 1, dp.d));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${pad2(weekNo)}`;
+    };
+
     const getDimValue = (r, dim) => {
       switch (dim) {
         case 'modality': return r.modality || 'Lainnya';
+        case 'tahun': return r.yearStr || (r.dateKey ? r.dateKey.slice(0, 4) : '');
+        case 'semester': {
+          const mk = r.monthKey || (r.dateKey ? r.dateKey.slice(0, 7) : '');
+          if (!mk || mk.length < 7) return '';
+          const m = Number(mk.slice(5, 7)) || 1;
+          return `${mk.slice(0, 4)}-S${m <= 6 ? '1' : '2'}`;
+        }
+        case 'triwulan': {
+          const mk = r.monthKey || (r.dateKey ? r.dateKey.slice(0, 7) : '');
+          if (!mk || mk.length < 7) return '';
+          const m = Number(mk.slice(5, 7)) || 1;
+          return `${mk.slice(0, 4)}-Q${Math.ceil(m / 3)}`;
+        }
+        case 'bulan': return r.monthKey || (r.dateKey ? r.dateKey.slice(0, 7) : '');
+        case 'bulanNama': {
+          const mk = r.monthKey || (r.dateKey ? r.dateKey.slice(0, 7) : '');
+          return (mk && mk.length >= 7) ? mk.slice(5, 7) : '';
+        }
+        case 'minggu': return getIsoWeekKey(r.dateKey);
+        case 'tanggal': return r.dateKey || '';
+        case 'hari': {
+          const dp = parseDateParts(r.dateKey);
+          if (!dp) return '';
+          const dow = dp.dt.getDay(); // 0=Sun..6=Sat -> convert to 1=Mon..7=Sun
+          return String(dow === 0 ? 7 : dow);
+        }
+        case 'jenisHari': {
+          const dp = parseDateParts(r.dateKey);
+          if (!dp) return '';
+          const dow = dp.dt.getDay();
+          return (dow === 0 || dow === 6) ? 'Akhir Pekan (Sab–Min)' : 'Hari Kerja (Sen–Jum)';
+        }
         case 'carabayar': return r.carabayar || 'UMUM';
         case 'penjamin': return r.penjaminNama || r.carabayar;
         case 'instalasi': return r.instalasi || 'LAIN';
@@ -2864,11 +2938,39 @@
         case 'tindakan': return r.tindakanNama || '-';
         case 'kontras': return r.statusContras || 'Non-Kontras';
         case 'shift': return r.shift || 'Pagi';
-        case 'tanggal': return r.dateKey || '';
         case 'jam': return `${pad2(r.hour)}:00`;
         case 'usia': return r.ageGroup || 'Tidak Diketahui';
         default: return r.modality || 'Lainnya';
       }
+    };
+
+    const formatDimLabel = (dim, key) => {
+      const k = String(key || '');
+      if (!k) return '-';
+      if (dim === 'tanggal') return fmtDateId(k);
+      if (dim === 'bulan' && /^\d{4}-\d{2}$/.test(k)) {
+        const [y, m] = k.split('-');
+        return `${MONTHS_SHORT_ID[Math.max(0, Math.min(11, Number(m) - 1))]} ${y}`;
+      }
+      if (dim === 'bulanNama' && /^\d{2}$/.test(k)) {
+        return MONTHS_FULL_ID[Math.max(0, Math.min(11, Number(k) - 1))] || k;
+      }
+      if (dim === 'triwulan' && /^\d{4}-Q[1-4]$/.test(k)) {
+        const [y, q] = k.split('-Q');
+        return `TW${q} ${y}`;
+      }
+      if (dim === 'semester' && /^\d{4}-S[1-2]$/.test(k)) {
+        const [y, s] = k.split('-S');
+        return `Sem ${s} ${y}`;
+      }
+      if (dim === 'minggu' && /^\d{4}-W\d{2}$/.test(k)) {
+        const [y, w] = k.split('-W');
+        return `Mgg ${w} '${y.slice(2)}`;
+      }
+      if (dim === 'hari' && /^[1-7]$/.test(k)) {
+        return DAYS_ID[Number(k)] || k;
+      }
+      return k;
     };
 
     const formatMetricValue = (val, kind) => {
@@ -2876,6 +2978,26 @@
       if (kind === 'mnt') return `${Math.round(val)} mnt`;
       if (kind === 'pct') return `${Number(val).toFixed(1)}%`;
       return fmtNum(Math.round(val));
+    };
+
+    const onRepDimChange = () => {
+      const dim = getVal('repDimension', 'modality');
+      if (TIME_DIMS.has(dim)) {
+        setVal('repSort', 'label');
+        setVal('repLimit', 'ALL');
+      }
+      renderReport();
+    };
+
+    const showAllTimeRange = (mode = 'all') => {
+      if (mode === 'all') {
+        setVal('filterYear', 'ALL');
+        setVal('filterMonth', 'ALL');
+      } else if (mode === 'allMonths') {
+        setVal('filterMonth', 'ALL');
+      }
+      applyFilters();
+      toast(mode === 'all' ? 'Filter diubah ke Semua Tahun & Semua Bulan ✓' : 'Filter diubah ke Semua Bulan ✓');
     };
 
     const applyPreset = (id) => {
@@ -2888,6 +3010,19 @@
       setVal('repSort', p.sort);
       setVal('repLimit', p.lim);
       setVal('repCustomTitle', '');
+      // Otomatis buka semua tahun/bulan untuk preset perbandingan tahunan atau bulanan agar grafik langsung penuh
+      if (p.dim === 'tahun' || p.brk === 'tahun') {
+        if (getVal('filterYear', 'ALL') !== 'ALL' || getVal('filterMonth', 'ALL') !== 'ALL') {
+          setVal('filterYear', 'ALL');
+          setVal('filterMonth', 'ALL');
+          applyFilters();
+          return;
+        }
+      } else if (['bulan', 'bulanNama', 'triwulan', 'semester', 'minggu'].includes(p.dim) && getVal('filterMonth', 'ALL') !== 'ALL') {
+        setVal('filterMonth', 'ALL');
+        applyFilters();
+        return;
+      }
       renderReport();
     };
 
@@ -2924,16 +3059,35 @@
       const sort = getVal('repSort', 'desc');
       const lim = getVal('repLimit', '10');
       const showVal = isChecked('repShowValues');
+      const isTimeDim = TIME_DIMS.has(dim);
 
       const dimMeta = CONFIG.REP_DIMENSIONS.find((d) => d.id === dim) || CONFIG.REP_DIMENSIONS[0];
       const metMeta = CONFIG.REP_METRICS.find((m) => m.id === met) || CONFIG.REP_METRICS[0];
       const chtMeta = CONFIG.REP_CHARTS.find((c) => c.id === cht) || CONFIG.REP_CHARTS[0];
       const isPie = ['pie', 'doughnut', 'polarArea'].includes(cht);
 
+      // Smart contextual hint (Pie breakdown warning OR multi-year / multi-month filter prompt!)
       const hintEl = $('repChartHint');
-      if (isPie && brk !== 'NONE') {
-        if (hintEl) { hintEl.textContent = 'Grafik Pie/Donat menampilkan 1 seri (total per kategori).'; hintEl.classList.remove('hidden'); }
-      } else if (hintEl) { hintEl.classList.add('hidden'); }
+      if (hintEl) {
+        const curY = getVal('filterYear', 'ALL');
+        const curM = getVal('filterMonth', 'ALL');
+        const availYears = new Set(state.parsedRows.filter((r) => r.role === 'UTAMA' && r.yearStr).map((r) => r.yearStr));
+        const hints = [];
+        if (isPie && brk !== 'NONE') {
+          hints.push('Grafik Pie/Donat menampilkan 1 seri (total per kategori).');
+        }
+        if ((dim === 'tahun' || brk === 'tahun') && curY !== 'ALL' && availYears.size > 1) {
+          hints.push(`Filter atas sedang terkunci di <b>Tahun ${esc(curY)}</b>. <button type="button" onclick="RadApp.showAllTimeRange('all')" class="ml-1 px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer">Tampilkan Semua Tahun (${[...availYears].sort().join(', ')})</button>`);
+        } else if (['bulan', 'bulanNama', 'triwulan', 'semester', 'minggu'].includes(dim) && curM !== 'ALL') {
+          hints.push(`Filter atas sedang terkunci pada <b>1 bulan saja</b>. <button type="button" onclick="RadApp.showAllTimeRange('allMonths')" class="ml-1 px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer">Buka Semua Bulan</button>`);
+        }
+        if (hints.length) {
+          hintEl.innerHTML = hints.join(' • ');
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.classList.add('hidden');
+        }
+      }
 
       const activeRows = state.filteredRows.filter((r) => r.role === 'UTAMA' || r.role === 'JASA_MEDIS');
       const groups = {};
@@ -2944,8 +3098,8 @@
         const dv = getDimValue(r, dim);
         if (dv === null || dv === '') return;
         const sv = brk === 'NONE' ? '__ALL__' : (getDimValue(r, brk) || 'Lainnya');
-        if (sv === null) return;
-        if (!groups[dv]) groups[dv] = { label: dv, all: [], bySeries: {} };
+        if (sv === null || sv === '') return;
+        if (!groups[dv]) groups[dv] = { key: dv, label: formatDimLabel(dim, dv), all: [], bySeries: {} };
         groups[dv].all.push(r);
         if (brk !== 'NONE') {
           seriesSet.add(sv);
@@ -2959,21 +3113,22 @@
         if (brk !== 'NONE') {
           seriesSet.forEach((s) => { seriesVals[s] = computeReportBucket(g.bySeries[s] || [], met); });
         }
-        return { label: g.label, val, seriesVals };
+        return { key: g.key, label: g.label, val, seriesVals };
       }).filter((x) => x.val > 0 || dim === 'jam');
 
       if (sort === 'desc') rowsOut.sort((a, b) => b.val - a.val);
       else if (sort === 'asc') rowsOut.sort((a, b) => a.val - b.val);
       else rowsOut.sort((a, b) => {
-        if (dim === 'shift') return ['Pagi', 'Siang', 'Malam'].indexOf(a.label) - ['Pagi', 'Siang', 'Malam'].indexOf(b.label);
-        return String(a.label).localeCompare(String(b.label));
+        if (dim === 'shift') return ['Pagi', 'Siang', 'Malam'].indexOf(a.key) - ['Pagi', 'Siang', 'Malam'].indexOf(b.key);
+        if (dim === 'jenisHari') return ['Hari Kerja (Sen–Jum)', 'Akhir Pekan (Sab–Min)'].indexOf(a.key) - ['Hari Kerja (Sen–Jum)', 'Akhir Pekan (Sab–Min)'].indexOf(b.key);
+        return String(a.key).localeCompare(String(b.key));
       });
 
       if (lim !== 'ALL') rowsOut = rowsOut.slice(0, Number(lim) || 10);
 
       const vals = rowsOut.map((x) => x.val);
       const sum = vals.reduce((a, b) => a + b, 0);
-      const avg = vals.length ? (['avgTat', 'medTat', 'slaPct'].includes(met) ? sum / vals.length : sum / vals.length) : 0;
+      const avg = vals.length ? sum / vals.length : 0;
       const maxRow = rowsOut.reduce((best, x) => (!best || x.val > best.val ? x : best), null);
       const minRow = rowsOut.reduce((best, x) => (!best || x.val < best.val ? x : best), null);
 
@@ -2985,7 +3140,8 @@
       setText('repStatMinVal', minRow ? formatMetricValue(minRow.val, metMeta.kind) : '-');
       setText('repStatMinLbl', minRow ? minRow.label : '-');
 
-      const autoTitle = `${metMeta.label} per ${dimMeta.label}`;
+      const cleanDimTitle = String(dimMeta.label || '').replace(/^⏱️\s*/, '');
+      const autoTitle = `${metMeta.label} per ${cleanDimTitle}`;
       const titleInput = $('repCustomTitle');
       if (titleInput && (!titleInput.value || titleInput.dataset.auto === '1')) {
         titleInput.value = autoTitle;
@@ -2996,21 +3152,28 @@
       setText('repSubtitle', subtitle);
       setText('repBadgeType', chtMeta.label);
 
-      const labels = rowsOut.map((x) => dim === 'tanggal' && x.label ? fmtDateId(x.label) : x.label);
-      const seriesList = [...seriesSet].sort();
-      const useMulti = brk !== 'NONE' && !isPie && seriesList.length > 0;
+      const labels = rowsOut.map((x) => x.label);
+      const seriesListRaw = [...seriesSet].sort((a, b) => {
+        if (brk === 'shift') return ['Pagi', 'Siang', 'Malam'].indexOf(a) - ['Pagi', 'Siang', 'Malam'].indexOf(b);
+        return String(a).localeCompare(String(b));
+      });
+      const seriesLabelMap = {};
+      seriesListRaw.forEach((s) => { seriesLabelMap[s] = formatDimLabel(brk, s); });
+      const useMulti = brk !== 'NONE' && !isPie && seriesListRaw.length > 0;
       const isHBar = cht === 'hbar';
       const isSingleVBar = cht === 'bar' && !useMulti;
+      // Untuk dimensi waktu (Bulan, Tahun, Minggu, Hari, Jam, dll.), tampilkan label sumbu X langsung di bawah batang agar mudah dibaca kronologis
+      const hideXAxisForLegend = isSingleVBar && !isTimeDim && rowsOut.length <= 12;
       const chartJsType = (cht === 'hbar' || cht === 'stacked') ? 'bar' : (cht === 'area' ? 'line' : cht);
       const isStacked = cht === 'stacked' && useMulti;
 
       const datasets = useMulti
-        ? seriesList.map((s, idx) => ({
-            label: s,
+        ? seriesListRaw.map((s, idx) => ({
+            label: seriesLabelMap[s],
             data: rowsOut.map((x) => x.seriesVals[s] || 0),
             backgroundColor: cht === 'line' ? CONFIG.PALETTE[idx % CONFIG.PALETTE.length] : (cht === 'area' ? CONFIG.PALETTE[idx % CONFIG.PALETTE.length] + '33' : (CONFIG.CB_COLOR[s] || CONFIG.PALETTE[idx % CONFIG.PALETTE.length])),
             borderColor: CONFIG.CB_COLOR[s] || CONFIG.PALETTE[idx % CONFIG.PALETTE.length],
-            borderWidth: ['line', 'area', 'radar'].includes(cht) ? 2 : 0,
+            borderWidth: ['line', 'area', 'radar'].includes(cht) ? 2.2 : 0,
             fill: cht === 'area',
             tension: 0.3,
             borderRadius: isStacked ? 2 : 5
@@ -3018,7 +3181,9 @@
         : [{
             label: metMeta.label,
             data: rowsOut.map((x) => x.val),
-            backgroundColor: isPie || isSingleVBar || isHBar ? rowsOut.map((_, i) => CONFIG.CB_COLOR[rowsOut[i].label] || CONFIG.PALETTE[i % CONFIG.PALETTE.length]) : (cht === 'area' ? 'rgba(13,148,136,0.18)' : '#0d9488'),
+            backgroundColor: (isPie || isHBar || hideXAxisForLegend || (isSingleVBar && rowsOut.length <= 6))
+              ? rowsOut.map((_, i) => CONFIG.CB_COLOR[rowsOut[i].key] || CONFIG.PALETTE[i % CONFIG.PALETTE.length])
+              : (cht === 'area' ? 'rgba(13,148,136,0.18)' : '#0d9488'),
             borderColor: isPie ? '#ffffff' : '#0d9488',
             borderWidth: isPie ? 2 : (['line', 'area', 'radar'].includes(cht) ? 2.2 : 0),
             fill: cht === 'area',
@@ -3031,19 +3196,18 @@
         x: { beginAtZero: true, stacked: isStacked, ticks: { callback: (v) => fmtValFn(v), font: { size: 10 } } },
         y: { stacked: isStacked, ticks: { font: { size: 11 } } }
       } : {
-        // Hilangkan teks label miring sumbu X pada batang vertikal satu seri (sudah tampil rapi di legend kotak warna)
-        x: { stacked: isStacked, ticks: { display: !isSingleVBar, font: { size: 10 }, maxRotation: 30 } },
+        x: { stacked: isStacked, ticks: { display: !hideXAxisForLegend, font: { size: 10 }, maxRotation: 40, autoSkip: rowsOut.length > 24 } },
         y: { beginAtZero: true, stacked: isStacked, ticks: { callback: (v) => fmtValFn(v), font: { size: 10 } } }
       });
 
       const legendCfg = {
-        display: true,
+        display: useMulti || isPie || hideXAxisForLegend,
         position: 'bottom',
         labels: {
           boxWidth: 11,
           padding: 10,
           font: { size: 11, weight: '500' },
-          generateLabels: (isSingleVBar || isPie)
+          generateLabels: (hideXAxisForLegend || isPie)
             ? (chart) => chart.data.labels.map((lbl, idx) => ({
                 text: String(lbl),
                 fillStyle: chart.data.datasets[0].backgroundColor[idx] || CONFIG.PALETTE[idx % CONFIG.PALETTE.length],
@@ -3054,7 +3218,7 @@
               }))
             : undefined
         },
-        onClick: isSingleVBar
+        onClick: hideXAxisForLegend
           ? (_e, item, legend) => {
               const chart = legend.chart;
               if (chart.toggleDataVisibility) { chart.toggleDataVisibility(item.index); chart.update(); }
@@ -3088,18 +3252,44 @@
         }
       });
 
-      // Render tabel pivot / dinamis
+      const showGrowth = !useMulti && GROWTH_DIMS.has(dim) && sort === 'label' && rowsOut.length > 1;
+      // Render tabel pivot / dinamis (dengan kolom Perubahan % untuk tren waktu kronologis)
       if (useMulti) {
-        setHtml('repTableHead', `<tr class="text-slate-600 border-b border-slate-200"><th class="px-3.5 font-semibold">${esc(dimMeta.label)}</th>${seriesList.map((s) => `<th class="px-2.5 font-semibold text-right whitespace-nowrap">${esc(s)}</th>`).join('')}<th class="px-3.5 font-semibold text-right">Total</th></tr>`);
-        setHtml('repTableBody', rowsOut.map((r) => `<tr class="hover:bg-slate-50/80"><td class="px-3.5 font-medium text-slate-800">${esc(dim === 'tanggal' ? fmtDateId(r.label) : r.label)}</td>${seriesList.map((s) => `<td class="px-2.5 text-right tabular-nums">${formatMetricValue(r.seriesVals[s] || 0, metMeta.kind)}</td>`).join('')}<td class="px-3.5 text-right tabular-nums font-bold text-teal-700">${formatMetricValue(r.val, metMeta.kind)}</td></tr>`).join('') || '<tr><td colspan="10" class="py-6 text-center text-slate-400">Tidak ada data.</td></tr>');
-        setHtml('repTableFoot', `<tr><td class="px-3.5">TOTAL</td>${seriesList.map((s) => `<td class="px-2.5 text-right tabular-nums">${formatMetricValue(rowsOut.reduce((a, r) => a + (r.seriesVals[s] || 0), 0), metMeta.kind)}</td>`).join('')}<td class="px-3.5 text-right tabular-nums text-teal-700">${formatMetricValue(sum, metMeta.kind)}</td></tr>`);
+        setHtml('repTableHead', `<tr class="text-slate-600 border-b border-slate-200"><th class="px-3.5 font-semibold">${esc(cleanDimTitle)}</th>${seriesListRaw.map((s) => `<th class="px-2.5 font-semibold text-right whitespace-nowrap">${esc(seriesLabelMap[s])}</th>`).join('')}<th class="px-3.5 font-semibold text-right">Total</th></tr>`);
+        setHtml('repTableBody', rowsOut.map((r) => `<tr class="hover:bg-slate-50/80"><td class="px-3.5 font-medium text-slate-800 whitespace-nowrap">${esc(r.label)}</td>${seriesListRaw.map((s) => `<td class="px-2.5 text-right tabular-nums">${formatMetricValue(r.seriesVals[s] || 0, metMeta.kind)}</td>`).join('')}<td class="px-3.5 text-right tabular-nums font-bold text-teal-700">${formatMetricValue(r.val, metMeta.kind)}</td></tr>`).join('') || '<tr><td colspan="10" class="py-6 text-center text-slate-400">Tidak ada data.</td></tr>');
+        setHtml('repTableFoot', `<tr><td class="px-3.5">TOTAL</td>${seriesListRaw.map((s) => `<td class="px-2.5 text-right tabular-nums">${formatMetricValue(rowsOut.reduce((a, r) => a + (r.seriesVals[s] || 0), 0), metMeta.kind)}</td>`).join('')}<td class="px-3.5 text-right tabular-nums text-teal-700">${formatMetricValue(sum, metMeta.kind)}</td></tr>`);
       } else {
-        setHtml('repTableHead', `<tr class="text-slate-600 border-b border-slate-200"><th class="px-3.5 font-semibold w-10">#</th><th class="px-3.5 font-semibold">${esc(dimMeta.label)}</th><th class="px-3.5 font-semibold text-right">${esc(metMeta.label)}</th><th class="px-3.5 font-semibold text-right">Proporsi</th></tr>`);
-        setHtml('repTableBody', rowsOut.map((r, i) => `<tr class="hover:bg-slate-50/80"><td class="px-3.5 text-slate-400">${i + 1}</td><td class="px-3.5 font-medium text-slate-800">${esc(dim === 'tanggal' ? fmtDateId(r.label) : r.label)}</td><td class="px-3.5 text-right tabular-nums font-bold text-teal-700">${formatMetricValue(r.val, metMeta.kind)}</td><td class="px-3.5 text-right tabular-nums text-slate-500">${sum > 0 && !['avgTat', 'medTat', 'slaPct'].includes(met) ? ((r.val / sum) * 100).toFixed(1) + '%' : '-'}</td></tr>`).join('') || '<tr><td colspan="4" class="py-6 text-center text-slate-400">Tidak ada data.</td></tr>');
-        setHtml('repTableFoot', `<tr><td colspan="2" class="px-3.5">${['avgTat', 'medTat', 'slaPct'].includes(met) ? 'RATA-RATA' : 'TOTAL'}</td><td class="px-3.5 text-right tabular-nums text-teal-700">${formatMetricValue(['avgTat', 'medTat', 'slaPct'].includes(met) ? avg : sum, metMeta.kind)}</td><td class="px-3.5 text-right tabular-nums">${!['avgTat', 'medTat', 'slaPct'].includes(met) ? '100.0%' : '-'}</td></tr>`);
+        setHtml('repTableHead', `<tr class="text-slate-600 border-b border-slate-200"><th class="px-3.5 font-semibold w-10">#</th><th class="px-3.5 font-semibold">${esc(cleanDimTitle)}</th><th class="px-3.5 font-semibold text-right">${esc(metMeta.label)}</th><th class="px-3.5 font-semibold text-right">Proporsi</th>${showGrowth ? '<th class="px-3.5 font-semibold text-right whitespace-nowrap">Perubahan</th>' : ''}</tr>`);
+        setHtml('repTableBody', rowsOut.map((r, i) => {
+          let growthCell = '';
+          if (showGrowth) {
+            if (i === 0 || !rowsOut[i - 1].val) {
+              growthCell = '<td class="px-3.5 text-right tabular-nums text-slate-400">—</td>';
+            } else {
+              const diff = ((r.val - rowsOut[i - 1].val) / rowsOut[i - 1].val) * 100;
+              const cls = diff > 0 ? 'text-emerald-700' : (diff < 0 ? 'text-rose-600' : 'text-slate-500');
+              const sign = diff > 0 ? '+' : '';
+              const arrow = diff > 0 ? ' ▲' : (diff < 0 ? ' ▼' : '');
+              growthCell = `<td class="px-3.5 text-right tabular-nums font-semibold ${cls} whitespace-nowrap">${sign}${diff.toFixed(1)}%${arrow}</td>`;
+            }
+          }
+          return `<tr class="hover:bg-slate-50/80"><td class="px-3.5 text-slate-400">${i + 1}</td><td class="px-3.5 font-medium text-slate-800 whitespace-nowrap">${esc(r.label)}</td><td class="px-3.5 text-right tabular-nums font-bold text-teal-700">${formatMetricValue(r.val, metMeta.kind)}</td><td class="px-3.5 text-right tabular-nums text-slate-500">${sum > 0 && !['avgTat', 'medTat', 'slaPct'].includes(met) ? ((r.val / sum) * 100).toFixed(1) + '%' : '-'}</td>${growthCell}</tr>`;
+        }).join('') || `<tr><td colspan="${showGrowth ? 5 : 4}" class="py-6 text-center text-slate-400">Tidak ada data.</td></tr>`);
+        setHtml('repTableFoot', `<tr><td colspan="2" class="px-3.5">${['avgTat', 'medTat', 'slaPct'].includes(met) ? 'RATA-RATA' : 'TOTAL'}</td><td class="px-3.5 text-right tabular-nums text-teal-700">${formatMetricValue(['avgTat', 'medTat', 'slaPct'].includes(met) ? avg : sum, metMeta.kind)}</td><td class="px-3.5 text-right tabular-nums">${!['avgTat', 'medTat', 'slaPct'].includes(met) ? '100.0%' : '-'}</td>${showGrowth ? '<td class="px-3.5 text-right text-slate-400">—</td>' : ''}</tr>`);
       }
 
-      state.lastReport = { title: displayTitle, subtitle, dimLabel: dimMeta.label, metLabel: metMeta.label, metKind: metMeta.kind, rowsOut, seriesList: useMulti ? seriesList : [], sum };
+      state.lastReport = {
+        title: displayTitle,
+        subtitle,
+        dimLabel: cleanDimTitle,
+        metLabel: metMeta.label,
+        metKind: metMeta.kind,
+        rowsOut,
+        seriesList: useMulti ? seriesListRaw : [],
+        seriesLabelMap,
+        showGrowth,
+        sum
+      };
     };
 
     const getCanvasWhitePng = (canvasId, title, subtitle) => {
@@ -3165,10 +3355,19 @@
     const exportReportExcel = () => {
       if (!state.lastReport) return;
       const rep = state.lastReport;
-      const headers = rep.seriesList.length ? [rep.dimLabel, ...rep.seriesList, 'Total'] : ['No', rep.dimLabel, rep.metLabel];
-      const body = rep.rowsOut.map((r, i) => rep.seriesList.length
-        ? [r.label, ...rep.seriesList.map((s) => r.seriesVals[s] || 0), r.val]
-        : [i + 1, r.label, r.val]);
+      const sLbl = (s) => (rep.seriesLabelMap && rep.seriesLabelMap[s]) || s;
+      const headers = rep.seriesList.length
+        ? [rep.dimLabel, ...rep.seriesList.map(sLbl), 'Total']
+        : (rep.showGrowth ? ['No', rep.dimLabel, rep.metLabel, 'Perubahan (%)'] : ['No', rep.dimLabel, rep.metLabel]);
+      const body = rep.rowsOut.map((r, i) => {
+        if (rep.seriesList.length) return [r.label, ...rep.seriesList.map((s) => r.seriesVals[s] || 0), r.val];
+        if (rep.showGrowth) {
+          const prev = i > 0 ? rep.rowsOut[i - 1].val : 0;
+          const pct = prev ? Number((((r.val - prev) / prev) * 100).toFixed(1)) : '';
+          return [i + 1, r.label, r.val, pct];
+        }
+        return [i + 1, r.label, r.val];
+      });
       exportSheets(`Laporan_Dinamis_${getActivePeriodLabel().replace(/\s+/g, '_')}`, {
         Laporan: [
           [rep.title],
@@ -4746,6 +4945,8 @@
       printBrowser,
       downloadPdf,
       applyPreset,
+      onRepDimChange,
+      showAllTimeRange,
       renderReport,
       selectSigner,
       pinReport,
